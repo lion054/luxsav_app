@@ -43,6 +43,11 @@ class TripCard extends StatelessWidget {
     final daysAway = plan.startDate.difference(DateTime.now()).inDays;
     final finished = plan.isFinished || plan.status == PlanStatus.finished;
     final booked = plan.status == PlanStatus.booked;
+    final status = booked
+        ? Loc.alized.status_booked
+        : plan.awaitingPayment
+        ? Loc.alized.booking_status_awaiting
+        : Loc.alized.status_draft;
     final image = plan.destination.image;
     final meta = [
       _dates,
@@ -52,8 +57,7 @@ class TripCard extends StatelessWidget {
     final label = [
       plan.title,
       meta,
-      if (!finished)
-        booked ? Loc.alized.status_booked : Loc.alized.status_draft,
+      if (!finished) status,
     ].join(', ');
 
     return Semantics(
@@ -108,9 +112,7 @@ class TripCard extends StatelessWidget {
                           const Spacer(),
                           if (!finished && !compact)
                             _Chip(
-                              booked
-                                  ? Loc.alized.status_booked
-                                  : Loc.alized.status_draft,
+                              status,
                               filled: booked,
                             ),
                         ],

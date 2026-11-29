@@ -1,3 +1,5 @@
+import 'package:luxsav_companion/widgets/party_sheet.dart';
+import 'package:luxsav_companion/services/tsoka_trip_service.dart';
 import 'package:luxsav_companion/widgets/morph_app_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:luxsav_companion/modules/plan/plan_cards.dart';
@@ -174,19 +176,37 @@ class _PackageCard extends StatelessWidget {
   final bool picked;
   final VoidCallback onTap;
 
+  /// luxsav.com's name for it when live; the style it leans to otherwise.
+  String get _name => TsokaTripService.isLive
+      ? packageNames[(package.number - 1) % packageNames.length]
+      : styleLabel(package.style);
+
   @override
   Widget build(BuildContext context) {
     final plan = package.plan;
+    final b = context.brand;
+    final highlights = package.highlights;
+    final stay = plan.stays.isEmpty ? null : plan.stays.first.service;
+    final rating = package.rating;
+    final stayCost = package.stayCost;
+    final expCost = package.experienceCost;
+    final small = TextStyles(context).description().copyWith(fontSize: 12.5);
+    final image =
+        // The stay first: it is what most sets one package apart.
+        stay?.image ??
+        highlights.map((s) => s.image).whereType<String>().firstOrNull ??
+        plan.destination.image;
+
     return InkWell(
       borderRadius: BorderRadius.circular(LuxRadius.card),
       onTap: onTap,
       child: Container(
         decoration: BoxDecoration(
-          color: context.brand.surface,
+          color: b.surface,
           borderRadius: BorderRadius.circular(LuxRadius.card),
           border: picked
-              ? Border.all(color: context.brand.primary, width: 2)
-              : context.brand.hairlineBorder,
+              ? Border.all(color: b.primary, width: 2)
+              : b.hairlineBorder,
         ),
         clipBehavior: Clip.antiAlias,
         child: Column(
@@ -195,44 +215,16 @@ class _PackageCard extends StatelessWidget {
             Stack(
               children: [
                 ServicePhoto(
-                  image:
-                      plan.allItems
-                          .map((i) => i.service.image)
-                          .firstWhere((i) => i != null, orElse: () => null) ??
-                      plan.destination.image,
+                  image: image,
                   category: ServiceCategory.package,
                   width: double.infinity,
-                  height: 190,
+                  height: 200,
                 ),
                 if (package.badge != null)
                   Positioned(
                     top: 12,
                     left: 12,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: package.badge == PackageBadge.topPick
-                            ? context.brand.ink
-                            : LuxColors.gold,
-                        borderRadius: BorderRadius.circular(40),
-                      ),
-                      child: Text(
-                        package.badge == PackageBadge.topPick
-                            ? 'Top Pick'
-                            : 'Best Value',
-                        style: TextStyles(context).regular().copyWith(
-                          fontSize: 11.5,
-                          letterSpacing: 1.2,
-                          fontWeight: FontWeight.w600,
-                          color: package.badge == PackageBadge.topPick
-                              ? LuxColors.white
-                              : LuxColors.charcoal,
-                        ),
-                      ),
-                    ),
+                    child: _Badge(badge: package.badge!),
                   ),
                 if (compare)
                   Positioned(
@@ -242,9 +234,9 @@ class _PackageCard extends StatelessWidget {
                       width: 32,
                       height: 32,
                       decoration: BoxDecoration(
-                        color: picked ? context.brand.primary : Colors.white,
+                        color: picked ? b.primary : Colors.white,
                         shape: BoxShape.circle,
-                        border: Border.all(color: context.brand.primary),
+                        border: Border.all(color: b.primary),
                       ),
                       child: Icon(
                         Icons.check,
@@ -257,54 +249,128 @@ class _PackageCard extends StatelessWidget {
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Package ${package.number}'.toUpperCase(),
-                          style: TextStyles(context).description().copyWith(
-                            fontSize: 11,
-                            letterSpacing: 1.4,
-                            fontWeight: FontWeight.w600,
-                            color: context.brand.accentText,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          styleLabel(package.style),
-                          style: TextStyles(context).cardName(fontSize: 26),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          '${Loc.alized.n_days(plan.dayCount)} · ${Loc.alized.n_services(plan.itemCount)}'
-                          '${plan.nights > 0 ? ' · ${Loc.alized.n_nights(plan.nights)}' : ''}',
-                          style: TextStyles(
-                            context,
-                          ).description().copyWith(fontSize: 12.5),
-                        ),
-                      ],
+                  Text(
+                    _name.toUpperCase(),
+                    style: small.copyWith(
+                      fontSize: 11,
+                      letterSpacing: 1.4,
+                      fontWeight: FontWeight.w600,
+                      color: b.accentText,
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  Column(
+                  const SizedBox(height: 2),
+                  Text(
+                    '${Loc.alized.n_days(plan.dayCount)} in ${plan.destination.name}',
+                    style: TextStyles(context).cardName(fontSize: 25),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    [
+                      if (plan.nights > 0) Loc.alized.n_nights(plan.nights),
+                      '${highlights.length} ${highlights.length == 1 ? 'experience' : 'experiences'}',
+                      partySummary(plan.party),
+                    ].join(' · '),
+                    style: small,
+                  ),
+                  if (rating != null) ...[
+                    const SizedBox(height: 6),
+                    RatingLine(rating, size: 12.5),
+                  ],
+                  if (stay != null) ...[
+                    const SizedBox(height: 12),
+                    _Line(
+                      icon: Icons.king_bed_outlined,
+                      text: stay.name,
+                      sub: Loc.alized.n_nights(plan.stays.first.nights),
+                    ),
+                  ],
+                  for (final h in highlights.take(3)) ...[
+                    const SizedBox(height: 8),
+                    _Line(
+                      icon: Icons.check_circle_outline_rounded,
+                      text: h.name,
+                      sub: h.durationHours == null
+                          ? null
+                          : '${h.durationHours} h',
+                    ),
+                  ],
+                  if (highlights.length > 3)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 6, left: 28),
+                      child: Text(
+                        '+ ${highlights.length - 3} more',
+                        style: small.copyWith(fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                  if (package.tags.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: [
+                        for (final t in package.tags)
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: b.fill,
+                              borderRadius: BorderRadius.circular(40),
+                            ),
+                            child: Text(
+                              t,
+                              style: small.copyWith(fontSize: 11.5),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ],
+                  if (stayCost > 0 && expCost > 0) ...[
+                    const SizedBox(height: 14),
+                    _Split(experiences: expCost, stay: stayCost),
+                  ],
+                  const SizedBox(height: 14),
+                  Container(height: 1, color: b.divider),
+                  const SizedBox(height: 12),
+                  Row(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      Text(
-                        ServiceLabels.money(package.perPerson),
-                        style: TextStyles(context)
-                            .price(fontSize: 24)
-                            .copyWith(color: context.brand.primary),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '${ServiceLabels.money(package.perPerson)} ${Loc.alized.unit_per_person}',
+                              style: TextStyles(
+                                context,
+                              ).price(fontSize: 22).copyWith(color: b.primary),
+                            ),
+                            Text(
+                              '${Loc.alized.total_label} ${ServiceLabels.money(package.total)}',
+                              style: small.copyWith(fontSize: 11.5),
+                            ),
+                          ],
+                        ),
                       ),
-                      Text(
-                        Loc.alized.unit_per_person,
-                        style: TextStyles(
-                          context,
-                        ).description().copyWith(fontSize: 12),
-                      ),
+                      if (!compare)
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              'View',
+                              style: TextStyles(context).regular().copyWith(
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w600,
+                                color: b.primary,
+                              ),
+                            ),
+                            Icon(Icons.chevron_right_rounded, color: b.primary),
+                          ],
+                        ),
                     ],
                   ),
                 ],
@@ -313,6 +379,117 @@ class _PackageCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _Badge extends StatelessWidget {
+  const _Badge({required this.badge});
+
+  final PackageBadge badge;
+
+  @override
+  Widget build(BuildContext context) {
+    final top = badge == PackageBadge.topPick;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: top ? context.brand.ink : LuxColors.gold,
+        borderRadius: BorderRadius.circular(40),
+      ),
+      child: Text(
+        top ? 'Top Pick' : 'Best Value',
+        style: TextStyles(context).regular().copyWith(
+          fontSize: 11.5,
+          letterSpacing: 1.2,
+          fontWeight: FontWeight.w600,
+          color: top ? LuxColors.white : LuxColors.charcoal,
+        ),
+      ),
+    );
+  }
+}
+
+/// One line of what is in a package: an icon, its name and a short note.
+class _Line extends StatelessWidget {
+  const _Line({required this.icon, required this.text, this.sub});
+
+  final IconData icon;
+  final String text;
+  final String? sub;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Icon(icon, size: 18, color: context.brand.accentText),
+      const SizedBox(width: 10),
+      Expanded(
+        child: Text(
+          text,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyles(context).regular().copyWith(fontSize: 13.5),
+        ),
+      ),
+      if (sub != null) ...[
+        const SizedBox(width: 8),
+        Text(
+          sub!,
+          style: TextStyles(context).description().copyWith(fontSize: 12),
+        ),
+      ],
+    ],
+  );
+}
+
+/// Where the money goes, as luxsav.com shows it: experiences and the stay.
+class _Split extends StatelessWidget {
+  const _Split({required this.experiences, required this.stay});
+
+  final double experiences;
+  final double stay;
+
+  @override
+  Widget build(BuildContext context) {
+    final total = experiences + stay;
+    final small = TextStyles(context).description().copyWith(fontSize: 11.5);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(4),
+          child: SizedBox(
+            height: 6,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  flex: (experiences / total * 1000).round().clamp(1, 1000),
+                  child: const ColoredBox(color: LuxColors.green),
+                ),
+                const SizedBox(width: 2),
+                Expanded(
+                  flex: (stay / total * 1000).round().clamp(1, 1000),
+                  child: const ColoredBox(color: LuxColors.gold),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 6),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                'Experiences ${ServiceLabels.money(experiences)}',
+                style: small,
+              ),
+            ),
+            Text('Stay ${ServiceLabels.money(stay)}', style: small),
+          ],
+        ),
+      ],
     );
   }
 }
@@ -411,17 +588,21 @@ class _CompareSheet extends StatelessWidget {
                 style: body(),
               ),
             ),
-            label(ServiceLabels.category(ServiceCategory.transport)),
-            row(
-              (o) => Text(
-                o.plan.transports.isEmpty
-                    ? '–'
-                    : PlanTransportSection.modeLabel(
-                        o.plan.transports.first.mode,
-                      ),
-                style: body(),
+            // Live, getting around is chosen when booking, so it isn't a
+            // difference between packages.
+            if (!TsokaTripService.isLive)
+              label(ServiceLabels.category(ServiceCategory.transport)),
+            if (!TsokaTripService.isLive)
+              row(
+                (o) => Text(
+                  o.plan.transports.isEmpty
+                      ? '–'
+                      : PlanTransportSection.modeLabel(
+                          o.plan.transports.first.mode,
+                        ),
+                  style: body(),
+                ),
               ),
-            ),
             label(Loc.alized.highlights),
             row(
               (o) => Column(

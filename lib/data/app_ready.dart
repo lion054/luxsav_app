@@ -1,3 +1,4 @@
+import 'package:luxsav_companion/services/payment_sync.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:luxsav_companion/data/catalogue.dart';
@@ -78,5 +79,7 @@ class AppReady {
       );
     }
     state.value = AppReadiness.ready;
+    // Trips waiting for a bank transfer or a later payment catch up.
+    PaymentSync.start();
   }
 }

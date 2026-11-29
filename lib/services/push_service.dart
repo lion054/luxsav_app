@@ -1,3 +1,4 @@
+import 'package:luxsav_companion/services/payment_sync.dart';
 import 'dart:async';
 
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -116,6 +117,8 @@ class PushService {
   }
 
   static void _inbox(RemoteMessage m) {
+    // A payment confirmed by LuxSav (a bank transfer, say) turns its trip booked.
+    unawaited(PaymentSync.now());
     final n = m.notification;
     if (n == null || !Get.isRegistered<NotificationsController>()) return;
     NotificationsController.find().fromPush(

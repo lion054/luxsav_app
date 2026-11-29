@@ -798,7 +798,8 @@ class GroundVehicle {
   final bool perPerson;
 }
 
-/// A car a traveller can have on some or all days: with a driver, or self-drive.
+/// A car a traveller can have on some or all days (with a driver, or
+/// self-drive), or a transport pass for the trip's days; each with its options.
 class GroundCar {
   const GroundCar({
     required this.id,
@@ -820,43 +821,62 @@ class GroundOptions {
   const GroundOptions({
     this.transferId,
     this.transferPrice = 0,
+    this.transferName = '',
     this.cars = const [],
+    this.passes = const [],
   });
 
   /// The destination's transfer, charged once per activity, return included.
   final int? transferId;
   final double transferPrice;
-  final List<GroundCar> cars;
+  final String transferName;
 
-  bool get isEmpty => transferId == null && cars.isEmpty;
+  /// Self-drive hire first, then chauffeured.
+  final List<GroundCar> cars;
+  final List<GroundCar> passes;
+
+  List<GroundCar> get selfDrive => [
+    for (final c in cars)
+      if (c.selfDrive) c,
+  ];
+  List<GroundCar> get chauffeured => [
+    for (final c in cars)
+      if (!c.selfDrive) c,
+  ];
+
+  bool get isEmpty => transferId == null && cars.isEmpty && passes.isEmpty;
 
   factory GroundOptions.fromJson(Map<String, dynamic> j) {
     final t = j['transfer'] as Map<String, dynamic>?;
     return GroundOptions(
       transferId: (t?['id'] as num?)?.toInt(),
       transferPrice: (t?['price'] as num?)?.toDouble() ?? 0,
-      cars: [
-        for (final c in (j['cars'] as List? ?? const []))
-          if (c is Map<String, dynamic>)
-            GroundCar(
-              id: (c['id'] as num).toInt(),
-              selfDrive: c['type'] == 'car_hire',
-              name: '${c['name'] ?? ''}',
-              perDay: (c['per_day'] as num?)?.toDouble() ?? 0,
-              vehicles: [
-                for (final o in (c['options'] as List? ?? const []))
-                  if (o is Map<String, dynamic>)
-                    GroundVehicle(
-                      '${o['value']}',
-                      '${o['name']}',
-                      (o['supplement'] as num?)?.toDouble() ?? 0,
-                      o['per_person'] == true,
-                    ),
-              ],
-            ),
-      ],
+      transferName: '${t?['name'] ?? ''}',
+      cars: _cars(j['cars']),
+      passes: _cars(j['passes']),
     );
   }
+
+  static List<GroundCar> _cars(Object? list) => [
+    for (final c in (list as List? ?? const []))
+      if (c is Map<String, dynamic>)
+        GroundCar(
+          id: (c['id'] as num).toInt(),
+          selfDrive: c['type'] == 'car_hire',
+          name: '${c['name'] ?? ''}',
+          perDay: (c['per_day'] as num?)?.toDouble() ?? 0,
+          vehicles: [
+            for (final o in (c['options'] as List? ?? const []))
+              if (o is Map<String, dynamic>)
+                GroundVehicle(
+                  '${o['value']}',
+                  '${o['name']}',
+                  (o['supplement'] as num?)?.toDouble() ?? 0,
+                  o['per_person'] == true,
+                ),
+          ],
+        ),
+  ];
 }
 
 /// How a traveller can pay LuxSav: the payment methods it switched on, by

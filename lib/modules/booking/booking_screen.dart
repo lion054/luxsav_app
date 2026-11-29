@@ -486,7 +486,7 @@ class _BookingScreenState extends State<BookingScreen> {
       );
       if (!mounted) return;
       _attempt = PortalCheckout.newAttemptKey();
-      if (paid == null) return _snack(Loc.alized.payment_later_note);
+      if (paid == null) return _awaitingPayment(bookings);
       await _finish(paid);
     } on CustomerApiException catch (e) {
       if (!mounted) return;
@@ -557,7 +557,7 @@ class _BookingScreenState extends State<BookingScreen> {
       if (paid == null) {
         // Bookings are made and waiting: they can be paid from My bookings.
         _attempt = PortalCheckout.newAttemptKey();
-        return _snack(Loc.alized.payment_later_note);
+        return _awaitingPayment(bookings);
       }
       await _finish(paid);
     } on CustomerApiException catch (e) {
@@ -615,6 +615,25 @@ class _BookingScreenState extends State<BookingScreen> {
     }
   }
 
+  /// Booked but not paid yet (a bank transfer, or "pay later"): the trip goes
+  /// into Trips as awaiting payment, and turns booked by itself once LuxSav
+  /// has the money (see [PlansController.syncPayments]).
+  Future<void> _awaitingPayment(List<PortalBooking> bookings) async {
+    final plan = widget.plan;
+    if (plan != null && bookings.isNotEmpty) {
+      await Get.find<PlansController>().save(
+        plan.copyWith(
+          status: PlanStatus.awaitingPayment,
+          bookingRef: bookings.first.reference,
+          bookingCodes: [for (final b in bookings) b.code],
+        ),
+      );
+    }
+    final token = Get.find<AccountController>().token;
+    if (token != null) unawaited(PushService.askAndRegister(token));
+    if (mounted) _snack(Loc.alized.payment_later_note);
+  }
+
   /// Everything paid: the trip keeps the portal's reference and shows as booked.
   Future<void> _finish(List<PortalBooking> paid) async {
     final reference = paid.first.reference;
@@ -626,6 +645,7 @@ class _BookingScreenState extends State<BookingScreen> {
       final booked = plan.copyWith(
         status: PlanStatus.booked,
         bookingRef: reference,
+        bookingCodes: [for (final b in paid) b.code],
       );
       await Get.find<PlansController>().save(booked);
       await NotificationsController.find().bookingConfirmed(booked, reference);

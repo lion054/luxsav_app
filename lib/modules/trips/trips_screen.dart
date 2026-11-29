@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:luxsav_companion/services/payment_sync.dart';
 import 'package:flutter/material.dart';
 import 'package:luxsav_companion/widgets/trip_card.dart';
 import 'package:get/get.dart';
@@ -32,6 +35,7 @@ class _TripsScreenState extends State<TripsScreen> {
   void initState() {
     widget.animationController.forward();
     super.initState();
+    unawaited(PaymentSync.now());
   }
 
   /// Upcoming: soonest first. Finished: most recent first.

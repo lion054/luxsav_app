@@ -1,3 +1,4 @@
+import 'package:luxsav_companion/services/pricing_service.dart';
 import 'package:luxsav_companion/services/tsoka_trip_service.dart';
 import 'package:luxsav_companion/modules/booking/my_bookings_screen.dart';
 import 'package:luxsav_companion/config/app_config.dart';
@@ -134,22 +135,27 @@ class _PlanEditorState extends State<_PlanEditor> {
 
   void _openBooking() {
     final plan = _c.plan;
+    // Live, getting around is priced in the booking's own Getting around
+    // section, so a car kept on the plan is not counted twice.
+    bool counted(QuoteLine l) =>
+        l.amount > 0 &&
+        !(TsokaTripService.isLive && l.kind == QuoteKind.transport);
+    final lines = _c.quote.lines.where(counted).toList();
     Get.to(
       () => BookingScreen(
         title: plan.title,
         subtitle:
             '${plan.destination.name}, ${plan.destination.country} · ${partySummary(plan.party)}',
         lines: [
-          for (final l in _c.quote.lines)
-            if (l.amount > 0)
-              (
-                label: l.dayIndex == null
-                    ? '${l.label} · ${Loc.alized.n_nights(plan.nights)}'
-                    : '${PlanTexts.day(l.dayIndex!)} · ${l.label}',
-                amount: l.amount,
-              ),
+          for (final l in lines)
+            (
+              label: l.dayIndex == null
+                  ? '${l.label} · ${Loc.alized.n_nights(plan.nights)}'
+                  : '${PlanTexts.day(l.dayIndex!)} · ${l.label}',
+              amount: l.amount,
+            ),
         ],
-        total: _c.quote.total,
+        total: lines.fold<double>(0, (sum, l) => sum + l.amount),
         plan: plan,
       ),
     );
@@ -238,7 +244,10 @@ class _PlanEditorState extends State<_PlanEditor> {
                       const SizedBox(height: 24),
                       PlanStaySection(controller: c),
                     ],
+                    // Live, getting around is chosen once, when booking
+                    // (the booking's Getting around), never here as well.
                     if (day == null &&
+                        !TsokaTripService.isLive &&
                         (plan.nights > 0 || plan.transports.isNotEmpty)) ...[
                       const SizedBox(height: 24),
                       PlanTransportSection(controller: c),
@@ -438,7 +447,7 @@ class _PlanEditorState extends State<_PlanEditor> {
             child: Text(Loc.alized.save_plan),
           ),
         ),
-      if (c.plan.status == PlanStatus.booked)
+      if (c.plan.status == PlanStatus.booked || c.plan.awaitingPayment)
         note(Loc.alized.booked_changes_note),
       for (final (traveller, date) in c.plan.birthdaysDuring)
         note(
@@ -564,6 +573,44 @@ class _PlanEditorState extends State<_PlanEditor> {
                 ),
               ),
             ],
+          ],
+        );
+      }
+      if (plan.awaitingPayment) {
+        // Booked on Tanova, waiting for the money: pay it from My bookings;
+        // the trip turns booked by itself once LuxSav has it.
+        return Row(
+          children: [
+            Icon(Icons.schedule_rounded, color: context.brand.accentText),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    Loc.alized.booking_status_awaiting,
+                    style: TextStyles(context).regular().copyWith(
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  Text(
+                    Loc.alized.booked_ref(plan.bookingRef ?? ''),
+                    style: TextStyles(
+                      context,
+                    ).description().copyWith(fontSize: 12.5),
+                  ),
+                ],
+              ),
+            ),
+            SizedBox(
+              width: 130,
+              child: CommonButton(
+                buttonText: Loc.alized.booking_pay_now,
+                onTap: () => Get.to(() => const MyBookingsScreen()),
+              ),
+            ),
           ],
         );
       }

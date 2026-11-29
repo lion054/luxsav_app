@@ -33,13 +33,56 @@ class TanovaOption {
     final out = <String>[];
     for (final i in plan.allItems) {
       final a = i.service;
-      if (!a.isExperience) continue;
+      if (!a.isExperience || a.subtype == 'restaurant') continue;
       final kind = a.type.isNotEmpty ? a.type : a.subtype;
       if (seen.add(kind)) out.add(kind);
     }
     return out.take(4).toList();
   }
+
+  /// The experiences in it, in the order they happen (meals left out).
+  List<ServiceItem> get highlights => [
+    for (final d in plan.days)
+      for (final i in d.sorted)
+        if (i.service.isExperience && i.service.subtype != 'restaurant')
+          i.service,
+  ];
+
+  /// What the stay and the experiences each come to, as Tanova priced them.
+  double get stayCost => quote.lines
+      .where((l) => l.kind == QuoteKind.stay)
+      .fold(0, (s, l) => s + l.amount);
+  double get experienceCost => quote.lines
+      .where((l) => l.kind == QuoteKind.activity)
+      .fold(0, (s, l) => s + l.amount);
+
+  /// The real ratings of what is in it, put together: the average score over
+  /// every review, and how many there are. Null when none has been reviewed.
+  ServiceRating? get rating {
+    var reviews = 0;
+    var sum = 0.0;
+    for (final s in [
+      ...highlights,
+      for (final st in plan.stays) st.service,
+    ]) {
+      final r = s.rating;
+      if (r == null || r.count == 0) continue;
+      reviews += r.count;
+      sum += r.score * r.count;
+    }
+    return reviews == 0 ? null : ServiceRating(sum / reviews, reviews);
+  }
 }
+
+/// The names luxsav.com gives its five packages, in order, so the app and the
+/// website call the same package the same thing.
+const packageNames = [
+  'The Signature Collection',
+  'The Explorer',
+  'Intimate Retreat',
+  'Classic Highlights',
+  'Slow Luxury',
+];
 
 /// Builds the five sample options Tanova would return for a search, and
 /// re-plans one around what the traveller has locked. Deterministic so the

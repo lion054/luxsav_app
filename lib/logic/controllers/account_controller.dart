@@ -1,3 +1,4 @@
+import 'package:luxsav_companion/services/payment_sync.dart';
 import 'dart:convert';
 
 import 'dart:async';
@@ -199,6 +200,8 @@ class AccountController extends GetxController {
     await _save();
     // Booking news reaches this phone if notifications are already allowed.
     unawaited(PushService.register(s.token));
+    // Trips waiting for their payment catch up on this phone.
+    unawaited(PaymentSync.now());
   }
 
   Future<void> signOut() async {

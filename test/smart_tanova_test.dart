@@ -695,23 +695,23 @@ void main() {
         findsNothing,
         reason: 'no packages passed in, so no second section',
       );
-      expect(find.text('PACKAGE 1'), findsOneWidget);
-      expect(find.text('Balanced'), findsOneWidget);
-      expect(find.text('Adventure'), findsOneWidget);
-      expect(find.text('Relaxed'), findsOneWidget);
+      // Each card is named by its style (live, by luxsav.com's package names).
+      expect(find.text('BALANCED'), findsOneWidget);
+      expect(find.text('ADVENTURE'), findsOneWidget);
+      expect(find.text('RELAXED'), findsOneWidget);
 
       await _tap(tester, find.text('Compare'));
       expect(
         find.text('Pick two or three options to compare.'),
         findsOneWidget,
       );
-      await _tap(tester, find.text('PACKAGE 3'));
+      await _tap(tester, find.text('ADVENTURE'));
       expect(
         find.text('COMPARE 2'),
         findsNothing,
         reason: 'one picked is not enough',
       );
-      await _tap(tester, find.text('PACKAGE 4'));
+      await _tap(tester, find.text('RELAXED'));
       await _tapButton(tester, 'Compare 2');
 
       expect(find.text('Package 3\nAdventure'), findsOneWidget);

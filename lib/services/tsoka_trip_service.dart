@@ -167,15 +167,28 @@ class TsokaTripService {
     final hotel = pkg['hotel'] as Map<String, dynamic>?;
     if (hotel != null) {
       final nights = days.length > 1 ? days.length - 1 : 0;
+      // The listing the app already has for it, for its photos and rating;
+      // the price is the one Tanova quoted for these nights.
+      final listed = hotel['id'] == null
+          ? null
+          : Catalogue.service('stay-${hotel['id']}');
       final stayService = ServiceItem(
         id: 'tsoka:$token:hotel',
         category: ServiceCategory.stay,
-        subtype: hotel['type'] as String? ?? 'room',
-        name: hotel['name'] as String? ?? '',
+        subtype: hotel['type'] as String? ?? listed?.subtype ?? 'room',
+        name: hotel['name'] as String? ?? listed?.name ?? '',
         destinationId: destination.id,
         price: (hotel['cost_per_night'] as num?)?.toDouble() ?? 0,
         priceUnit: 'per night',
-        image: hotel['image'] as String?,
+        image: hotel['image'] as String? ?? listed?.image,
+        imageSizes: listed?.imageSizes,
+        imageColour: listed?.imageColour,
+        rating: listed?.rating,
+        type: listed?.type ?? '',
+        description: listed?.description ?? '',
+        address: listed?.address ?? '',
+        cancellation: listed?.cancellation,
+        location: listed?.location,
       );
       liveItems.add(stayService);
       if (nights > 0) {

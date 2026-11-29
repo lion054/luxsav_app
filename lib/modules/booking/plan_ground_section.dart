@@ -7,13 +7,16 @@ import 'package:http/http.dart' as http;
 import 'package:luxsav_companion/constants/brand_tokens.dart';
 import 'package:luxsav_companion/constants/luxsav_brand.dart';
 import 'package:luxsav_companion/constants/text_styles.dart';
+import 'package:luxsav_companion/data/catalogue.dart';
 import 'package:luxsav_companion/models/trip_plan.dart';
 import 'package:luxsav_companion/modules/booking/portal_checkout.dart';
 import 'package:luxsav_companion/services/customer_api.dart';
 import 'package:intl/intl.dart';
 
-/// How the traveller gets around, chosen for a whole plan.
-enum GroundMode { transfers, own, car }
+/// How the traveller gets around, chosen for a whole plan: a car (self-drive
+/// or chauffeured) on some or all days, transfers to each activity, or a
+/// transport pass. [own] is only for a place with nothing on sale.
+enum GroundMode { transfers, own, car, pass }
 
 /// One experience in the plan, with when the traveller would like to start and
 /// where to be collected and brought back to.
@@ -102,14 +105,54 @@ class PlanGround extends ChangeNotifier {
       options = const GroundOptions();
     }
     loading = false;
-    if (options.transferId == null) mode = GroundMode.own;
+    _preselect();
     notifyListeners();
+  }
+
+  /// What the trip already says (a car chosen from its listing), else
+  /// transfers, else the first thing on sale; nothing on sale is own way.
+  void _preselect() {
+    final o = options;
+    final chosen = plan.transports.firstOrNull;
+    GroundCar? match(List<GroundCar> list) {
+      if (list.isEmpty) return null;
+      final id = RegExp(r'-(\d+)$').firstMatch(chosen!.service.id)?.group(1);
+      return list.where((c) => '${c.id}' == id).firstOrNull ?? list.first;
+    }
+
+    void pick(GroundMode m, GroundCar? c) {
+      mode = m;
+      car = c;
+      final name = chosen?.vehicle?.name;
+      vehicle = c == null || c.vehicles.isEmpty
+          ? null
+          : c.vehicles.where((v) => v.name == name).firstOrNull ??
+                c.vehicles.first;
+    }
+
+    if (chosen != null) {
+      switch (chosen.mode) {
+        case TransportMode.selfDrive when o.selfDrive.isNotEmpty:
+          return pick(GroundMode.car, match(o.selfDrive));
+        case TransportMode.withDriver when o.chauffeured.isNotEmpty:
+          return pick(GroundMode.car, match(o.chauffeured));
+        case TransportMode.pass when o.passes.isNotEmpty:
+          return pick(GroundMode.pass, match(o.passes));
+        case TransportMode.transfer when o.transferId != null:
+          return pick(GroundMode.transfers, null);
+        default:
+      }
+    }
+    if (o.transferId != null) return pick(GroundMode.transfers, null);
+    if (o.cars.isNotEmpty) return pick(GroundMode.car, o.cars.first);
+    if (o.passes.isNotEmpty) return pick(GroundMode.pass, o.passes.first);
+    pick(GroundMode.own, null);
   }
 
   void choose(GroundMode m, {GroundCar? withCar}) {
     HapticFeedback.selectionClick();
     mode = m;
-    car = m == GroundMode.car ? withCar : null;
+    car = m == GroundMode.car || m == GroundMode.pass ? withCar : null;
     vehicle = car == null || car!.vehicles.isEmpty ? null : car!.vehicles.first;
     notifyListeners();
   }
@@ -139,12 +182,17 @@ class PlanGround extends ChangeNotifier {
   void touch() => notifyListeners();
 
   bool byCar(PlanStop s) => mode == GroundMode.car && carDays.contains(s.date);
-  bool isOwn(PlanStop s) => !byCar(s) && (mode == GroundMode.own || s.ownWay);
+
+  /// With a pass, or nothing on sale, the traveller makes their own way.
+  bool isOwn(PlanStop s) =>
+      !byCar(s) &&
+      (mode == GroundMode.own || mode == GroundMode.pass || s.ownWay);
   bool needsTransfer(PlanStop s) =>
       !byCar(s) && !isOwn(s) && options.transferId != null;
 
   int get transferCount => stops.where(needsTransfer).length;
   int get carDayCount => mode == GroundMode.car ? carDays.length : 0;
+  int get passDayCount => mode == GroundMode.pass ? plan.days.length : 0;
 
   /// What the transport adds, as Tanova will price it.
   double get estimate {
@@ -156,6 +204,14 @@ class PlanGround extends ChangeNotifier {
           ? 0
           : v.supplement * (v.perPerson ? plan.party.size : 1);
       total += (c.perDay + supplement) * carDayCount;
+    }
+    // A pass is its option's price for each day (and each guest when per person).
+    if (c != null && mode == GroundMode.pass) {
+      final v = vehicle;
+      if (v != null) {
+        total +=
+            v.supplement * (v.perPerson ? plan.party.size : 1) * passDayCount;
+      }
     }
     return total;
   }
@@ -207,12 +263,13 @@ class PlanGround extends ChangeNotifier {
     final allDays = carDays.length == plan.days.length;
     return {
       'items': items,
-      if (mode == GroundMode.car && car != null)
+      if ((mode == GroundMode.car || mode == GroundMode.pass) && car != null)
         'transport': '${car!.id}${vehicle == null ? '' : ':${vehicle!.value}'}',
       if (mode == GroundMode.car) 'car_mode': allDays ? 'all' : 'days',
       if (mode == GroundMode.car && !allDays)
         'car_dates': [for (final d in carDays) _ymd(d)],
-      if (mode != GroundMode.own && options.transferId != null)
+      if ((mode == GroundMode.transfers || mode == GroundMode.car) &&
+          options.transferId != null)
         'transfer_id': options.transferId,
       'stops': [
         for (final s in stops)
@@ -309,32 +366,36 @@ class PlanGroundSection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const _Title('Getting around'),
+          if (g.options.isEmpty)
+            const _Note(
+              'LuxSav has no getting around on sale here yet, so you’ll make your own way to each activity.',
+            ),
+          for (final c in g.options.selfDrive)
+            _carChoice(g, c, Icons.key_rounded, 'Self-drive car hire'),
+          for (final c in g.options.chauffeured)
+            _carChoice(
+              g,
+              c,
+              Icons.directions_car_filled_rounded,
+              'Chauffeured car rental',
+            ),
           if (g.options.transferId != null)
             _Choice(
               selected: g.mode == GroundMode.transfers,
               icon: Icons.airport_shuttle_outlined,
               title: 'Transfers, return included',
               note:
-                  'US\$${g.options.transferPrice.toStringAsFixed(0)} per activity · collected and brought back',
+                  'US\$${g.options.transferPrice.toStringAsFixed(0)} per activity · collected and brought back'
+                  '${g.options.transferName.isEmpty ? '' : ' · ${g.options.transferName}'}',
               onTap: () => g.choose(GroundMode.transfers),
             ),
-          _Choice(
-            selected: g.mode == GroundMode.own,
-            icon: Icons.directions_walk_rounded,
-            title: 'Own transport',
-            note: 'No pick-ups needed · no charge',
-            onTap: () => g.choose(GroundMode.own),
-          ),
-          for (final c in g.options.cars)
+          for (final p in g.options.passes)
             _Choice(
-              selected: g.mode == GroundMode.car && g.car?.id == c.id,
-              icon: c.selfDrive
-                  ? Icons.key_rounded
-                  : Icons.directions_car_filled_rounded,
-              title: c.selfDrive ? 'Self-drive car' : 'Car with driver',
-              note:
-                  'from US\$${(c.perDay + (c.vehicles.isEmpty ? 0 : c.vehicles.map((v) => v.supplement).reduce((a, b) => a < b ? a : b))).toStringAsFixed(0)} a day · ${c.name}',
-              onTap: () => g.choose(GroundMode.car, withCar: c),
+              selected: g.mode == GroundMode.pass && g.car?.id == p.id,
+              icon: Icons.confirmation_number_outlined,
+              title: 'Transport pass',
+              note: 'from US\$${_from(p).toStringAsFixed(0)} a day · ${p.name}',
+              onTap: () => g.choose(GroundMode.pass, withCar: p),
             ),
           AnimatedSize(
             duration: const Duration(milliseconds: 280),
@@ -342,6 +403,8 @@ class PlanGroundSection extends StatelessWidget {
             alignment: Alignment.topCenter,
             child: g.mode == GroundMode.car && g.car != null
                 ? _CarDetails(ground: g)
+                : g.mode == GroundMode.pass && g.car != null
+                ? _PassDetails(ground: g)
                 : const SizedBox(width: double.infinity),
           ),
           const SizedBox(height: 10),
@@ -349,9 +412,11 @@ class PlanGroundSection extends StatelessWidget {
           if (g.stops.isNotEmpty) ...[
             const SizedBox(height: 26),
             const _Title('Pick-ups & times'),
-            if (g.mode == GroundMode.own)
-              const _Note(
-                'You’re using your own transport, so there are no pick-ups. Just tell us when you’d like each activity to start.',
+            if (g.mode == GroundMode.own || g.mode == GroundMode.pass)
+              _Note(
+                g.mode == GroundMode.pass
+                    ? 'With a pass you travel on your own, so there are no pick-ups. Just tell us when you’d like each activity to start.'
+                    : 'You’re making your own way, so there are no pick-ups. Just tell us when you’d like each activity to start.',
               )
             else
               _BasePickup(ground: g),
@@ -365,6 +430,22 @@ class PlanGroundSection extends StatelessWidget {
     },
   );
 }
+
+/// The lowest day rate of a car or pass: its own rate plus its cheapest option.
+double _from(GroundCar c) =>
+    c.perDay +
+    (c.vehicles.isEmpty
+        ? 0
+        : c.vehicles.map((v) => v.supplement).reduce((a, b) => a < b ? a : b));
+
+Widget _carChoice(PlanGround g, GroundCar c, IconData icon, String title) =>
+    _Choice(
+      selected: g.mode == GroundMode.car && g.car?.id == c.id,
+      icon: icon,
+      title: title,
+      note: 'from US\$${_from(c).toStringAsFixed(0)} a day · ${c.name}',
+      onTap: () => g.choose(GroundMode.car, withCar: c),
+    );
 
 class _Title extends StatelessWidget {
   const _Title(this.text);
@@ -612,6 +693,53 @@ class _CarDetails extends StatelessWidget {
   }
 }
 
+/// The pass's options (a daily pass, say) and what each costs.
+class _PassDetails extends StatelessWidget {
+  const _PassDetails({required this.ground});
+
+  final PlanGround ground;
+
+  @override
+  Widget build(BuildContext context) {
+    final g = ground;
+    final pass = g.car!;
+    if (pass.vehicles.isEmpty) return const SizedBox(width: double.infinity);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(2, 6, 0, 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Pass',
+            style: TextStyles(context).description().copyWith(fontSize: 12.5),
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final v in pass.vehicles)
+                ChoiceChip(
+                  selected: g.vehicle?.value == v.value,
+                  onSelected: (_) => g.chooseVehicle(v),
+                  label: Text(
+                    '${v.name} · US\$${v.supplement.toStringAsFixed(0)}'
+                    '${v.perPerson ? ' a person' : ''} a day',
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Covers getting about on all ${g.plan.days.length} days of the trip.',
+            style: TextStyles(context).description().copyWith(fontSize: 12),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// What getting around adds to the bill, as the choices stand.
 class _Estimate extends StatelessWidget {
   const _Estimate({required this.ground});
@@ -624,6 +752,8 @@ class _Estimate extends StatelessWidget {
     final parts = [
       if (g.carDayCount > 0)
         '${g.carDayCount} ${g.carDayCount == 1 ? 'day' : 'days'} with the car',
+      if (g.passDayCount > 0)
+        '${g.car?.name ?? 'Pass'} · ${g.passDayCount} ${g.passDayCount == 1 ? 'day' : 'days'}',
       if (g.transferCount > 0)
         '${g.transferCount} ${g.transferCount == 1 ? 'transfer' : 'transfers'} with return',
     ];
@@ -637,7 +767,7 @@ class _Estimate extends StatelessWidget {
         children: [
           Expanded(
             child: Text(
-              parts.isEmpty ? 'Own transport' : parts.join(' + '),
+              parts.isEmpty ? 'Making your own way' : parts.join(' + '),
               style: TextStyles(
                 context,
               ).regular().copyWith(fontSize: 13, color: LuxColors.green),

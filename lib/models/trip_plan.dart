@@ -1,7 +1,10 @@
 import 'package:luxsav_companion/data/catalogue.dart';
 import 'package:luxsav_companion/models/traveller.dart';
 
-enum PlanStatus { draft, booked, finished }
+/// [awaitingPayment]: booked on Tanova and waiting for the money (a bank
+/// transfer, or "pay later"); it is a trip already, and turns [booked] by
+/// itself once LuxSav has the payment.
+enum PlanStatus { draft, booked, finished, awaitingPayment }
 
 /// How a Tanova plan is put together. Each of the five options Tanova returns
 /// leans a different way, and re-planning keeps to the same style.
@@ -329,6 +332,10 @@ class TripPlan {
   final PlanStatus status;
   final String? bookingRef;
 
+  /// The portal's codes of the bookings this trip was booked as, so its
+  /// payment can be followed until it is in.
+  final List<String> bookingCodes;
+
   /// The style Tanova built this plan in; null for plans made by hand.
   final PlanStyle? style;
 
@@ -345,10 +352,13 @@ class TripPlan {
     this.budget,
     this.status = PlanStatus.draft,
     this.bookingRef,
+    this.bookingCodes = const [],
     this.style,
   });
 
   bool get isDraft => status == PlanStatus.draft;
+
+  bool get awaitingPayment => status == PlanStatus.awaitingPayment;
 
   int get dayCount => days.length;
   int get nights => days.length > 1 ? days.length - 1 : 0;
@@ -399,6 +409,7 @@ class TripPlan {
     Object? budget = _keep,
     PlanStatus? status,
     Object? bookingRef = _keep,
+    List<String>? bookingCodes,
     Object? style = _keep,
   }) => TripPlan(
     id: id,
@@ -415,6 +426,7 @@ class TripPlan {
     bookingRef: identical(bookingRef, _keep)
         ? this.bookingRef
         : bookingRef as String?,
+    bookingCodes: bookingCodes ?? this.bookingCodes,
     style: identical(style, _keep) ? this.style : style as PlanStyle?,
   );
 
@@ -435,6 +447,7 @@ class TripPlan {
     if (budget != null) 'budget': budget,
     'status': status.name,
     if (bookingRef != null) 'booking_ref': bookingRef,
+    if (bookingCodes.isNotEmpty) 'booking_codes': bookingCodes,
     if (style != null) 'style': style!.name,
   };
 
@@ -503,6 +516,9 @@ class TripPlan {
       budget: (j['budget'] as num?)?.toDouble(),
       status: PlanStatus.values.byName(j['status'] ?? 'draft'),
       bookingRef: j['booking_ref'],
+      bookingCodes: [
+        for (final c in (j['booking_codes'] as List? ?? const [])) '$c',
+      ],
       style: j['style'] == null ? null : PlanStyle.values.byName(j['style']),
     );
   }

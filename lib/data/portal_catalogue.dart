@@ -111,8 +111,18 @@ class PortalParser {
         'stays',
         'transports',
       ]) {
-        for (final j in (catalogue[key] as List? ?? const [])) {
-          services.add(service(j as Map<String, dynamic>, d));
+        final rows = (catalogue[key] as List? ?? const [])
+            .cast<Map<String, dynamic>>()
+            .where((j) => key != 'transports' || transportOrder(j) >= 0)
+            .toList();
+        // Getting around is self-drive car hire, chauffeured car rental,
+        // transfers and passes, in that order ("own transport" is no
+        // booking, so it is not listed).
+        if (key == 'transports') {
+          rows.sort((a, b) => transportOrder(a) - transportOrder(b));
+        }
+        for (final j in rows) {
+          services.add(service(j, d));
         }
       }
       for (final j in (catalogue['restaurants'] as List? ?? const [])) {
@@ -127,6 +137,15 @@ class PortalParser {
       restaurants: restaurants,
     );
   }
+
+  /// Where a transport sits in the list; -1 for one that is not listed.
+  static int transportOrder(Map<String, dynamic> j) => switch (j['subtype']) {
+    'car_hire' => 0,
+    'chauffeured_car' => 1,
+    'some_transfers' => 2,
+    'transport_pass' => 3,
+    _ => -1,
+  };
 
   static GeoPoint? _point(Object? lat, Object? lng) => lat is num && lng is num
       ? GeoPoint(lat.toDouble(), lng.toDouble())
