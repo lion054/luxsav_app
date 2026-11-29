@@ -177,6 +177,7 @@ class PortalParser {
       imageSizes: ImageSizes.fromJson(j['image_sizes']),
       imageColour: ImageSizes.parseHex(j['image_colour']),
       rating: ServiceRating.fromJson(j['rating']),
+      cancellation: cancellationText(j['cancellation']),
       description: j['description'] as String? ?? '',
       includes: includes.isEmpty ? '' : jsonEncode(includes),
       address: j['address'] as String? ?? '',

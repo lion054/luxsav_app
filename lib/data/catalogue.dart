@@ -194,6 +194,10 @@ class ServiceItem {
   /// Guests' own approved reviews; null when there are none (no score is
   /// ever shown without them).
   final ServiceRating? rating;
+
+  /// LuxSav's cancellation terms for it, in words ("30 days or fewer before
+  /// the trip: 25% of the price."); null when none are set.
+  final String? cancellation;
   final String description;
   final String includes;
   final String address;
@@ -253,6 +257,7 @@ class ServiceItem {
     this.imageSizes,
     this.imageColour,
     this.rating,
+    this.cancellation,
     this.description = '',
     this.includes = '',
     this.address = '',
@@ -296,6 +301,7 @@ class ServiceItem {
     if (imageSizes != null) 'image_sizes': imageSizes!.toJson(),
     if (imageColour != null) 'image_colour': ImageSizes.hex(imageColour!),
     if (rating != null) 'rating': rating!.toJson(),
+    if (cancellation != null) 'cancellation': {'text': cancellation},
     'description': description,
     'includes': includes,
     'address': address,
@@ -323,6 +329,7 @@ class ServiceItem {
     imageSizes: ImageSizes.fromJson(j['image_sizes']),
     imageColour: ImageSizes.parseHex(j['image_colour']),
     rating: ServiceRating.fromJson(j['rating']),
+    cancellation: cancellationText(j['cancellation']),
     description: j['description'] as String? ?? '',
     includes: j['includes'] as String? ?? '',
     address: j['address'] as String? ?? '',
@@ -947,4 +954,10 @@ class ServiceRating {
     if (s is! num || c is! num || c < 1) return null;
     return ServiceRating(s.toDouble(), c.toInt());
   }
+}
+
+/// The words of a cancellation ladder from the portal, or null.
+String? cancellationText(Object? j) {
+  final t = j is Map ? j['text'] : null;
+  return t is String && t.trim().isNotEmpty ? t.trim() : null;
 }

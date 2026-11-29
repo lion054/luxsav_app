@@ -310,6 +310,19 @@ class _BookingCard extends StatelessWidget {
                 style: TextStyles(context).description().copyWith(fontSize: 13),
               ),
             ),
+          if (b.cancellation case final c? when b.status.isPaid)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(
+                c.feePercent <= 0
+                    ? Loc.alized.cancel_free_now
+                    : Loc.alized.cancel_costs_now(
+                        '${c.feePercent.toStringAsFixed(0)}%',
+                        CurrencyController.charged(c.refundDue, b.currency),
+                      ),
+                style: TextStyles(context).description().copyWith(fontSize: 13),
+              ),
+            ),
           if (b.status != BookingStatus.cancelled)
             Align(
               alignment: Alignment.centerLeft,

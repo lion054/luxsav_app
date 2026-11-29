@@ -982,6 +982,28 @@ void main() {
       expect(find.text('RATE IT'), findsNothing, reason: 'rated once');
     });
 
+    testWidgets('a paid booking says what cancelling would cost today', (
+      tester,
+    ) async {
+      portal.bookings['cxl11111cxl22222'] = {
+        ...made('cxl11111cxl22222', 'paid'),
+        'cancellation': {
+          'text': '30 days or fewer before the trip: 25% of the price.',
+          'fee_percent': 25,
+          'fee': 54.5,
+          'refund_due': 163.5,
+        },
+      };
+      portal.paidCodes.add('cxl11111cxl22222');
+      await signedIn();
+      await boot(tester, const MyBookingsScreen());
+      expect(
+        find.textContaining('Cancelling now costs 25% of the price'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('163.5 would come back'), findsOneWidget);
+    });
+
     testWidgets('lists them with where each one stands', (tester) async {
       portal.bookings['aaaa1111bbbb2222'] = made('aaaa1111bbbb2222', 'paid');
       portal.paid = false;

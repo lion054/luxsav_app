@@ -252,6 +252,19 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                       ),
                     ),
                 ],
+                if (item.cancellation != null) ...[
+                  const SizedBox(height: 26),
+                  SectionHeader(
+                    title: Loc.alized.cancellation_title,
+                    padding: const EdgeInsets.only(bottom: 8),
+                  ),
+                  Text(
+                    item.cancellation!,
+                    style: TextStyles(
+                      context,
+                    ).regular().copyWith(fontSize: 14, height: 1.5),
+                  ),
+                ],
                 if (item.address.isNotEmpty) ...[
                   const SizedBox(height: 26),
                   SectionHeader(

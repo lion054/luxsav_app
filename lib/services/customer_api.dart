@@ -88,6 +88,7 @@ class PortalBooking {
     this.createdAt,
     this.voucher,
     this.canReview = false,
+    this.cancellation,
     this.raw = const {},
   });
 
@@ -112,6 +113,9 @@ class PortalBooking {
 
   /// Paid, has happened, and not reviewed yet: the app asks how it was.
   final bool canReview;
+
+  /// What cancelling would cost today; null when LuxSav set no terms.
+  final CancellationQuote? cancellation;
 
   /// The portal's answer as it came, kept so the wallet works offline.
   final Map<String, dynamic> raw;
@@ -146,6 +150,11 @@ class PortalBooking {
             )
           : null,
       canReview: j['can_review'] == true,
+      cancellation: j['cancellation'] is Map
+          ? CancellationQuote.fromJson(
+              Map<String, dynamic>.from(j['cancellation'] as Map),
+            )
+          : null,
       raw: j,
     );
   }
@@ -867,4 +876,27 @@ class ConciergeReply {
     ids: [for (final i in (j['ids'] as List? ?? const [])) '$i'],
     handoff: j['handoff'] == true,
   );
+}
+
+/// LuxSav's cancellation terms for a booking, and what they mean today.
+class CancellationQuote {
+  const CancellationQuote({
+    required this.text,
+    required this.feePercent,
+    required this.fee,
+    required this.refundDue,
+  });
+
+  final String text;
+  final double feePercent;
+  final double fee;
+  final double refundDue;
+
+  factory CancellationQuote.fromJson(Map<String, dynamic> j) =>
+      CancellationQuote(
+        text: '${j['text'] ?? ''}',
+        feePercent: (j['fee_percent'] as num?)?.toDouble() ?? 0,
+        fee: (j['fee'] as num?)?.toDouble() ?? 0,
+        refundDue: (j['refund_due'] as num?)?.toDouble() ?? 0,
+      );
 }

@@ -3425,6 +3425,18 @@ class AppLocalizationsFr extends AppLocalizations {
   String get book_pick_date => 'Choose a date first.';
 
   @override
+  String get cancellation_title => 'Cancellation';
+
+  @override
+  String get cancel_free_now =>
+      'Cancelling now would be free of charge. Message LuxSav to cancel.';
+
+  @override
+  String cancel_costs_now(String percent, String refund) {
+    return 'Cancelling now costs $percent of the price; $refund would come back. Message LuxSav to cancel.';
+  }
+
+  @override
   String get booking_message => 'Message LuxSav about it';
 
   @override

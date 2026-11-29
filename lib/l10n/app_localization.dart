@@ -5802,6 +5802,24 @@ abstract class AppLocalizations {
   /// **'Choose a date first.'**
   String get book_pick_date;
 
+  /// No description provided for @cancellation_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancellation'**
+  String get cancellation_title;
+
+  /// No description provided for @cancel_free_now.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelling now would be free of charge. Message LuxSav to cancel.'**
+  String get cancel_free_now;
+
+  /// No description provided for @cancel_costs_now.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelling now costs {percent} of the price; {refund} would come back. Message LuxSav to cancel.'**
+  String cancel_costs_now(String percent, String refund);
+
   /// No description provided for @booking_message.
   ///
   /// In en, this message translates to:
