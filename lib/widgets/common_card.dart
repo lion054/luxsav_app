@@ -6,8 +6,7 @@ class CommonCard extends StatefulWidget {
   final double radius;
   final Widget? child;
 
-  const CommonCard({Key? key, this.color, this.radius = 16, this.child})
-    : super(key: key);
+  const CommonCard({super.key, this.color, this.radius = 16, this.child});
   @override
   State<CommonCard> createState() => _CommonCardState();
 }

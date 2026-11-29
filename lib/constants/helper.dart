@@ -1,46 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_rating_bar/flutter_rating_bar.dart';
-import 'package:get/get.dart';
-import 'package:intl/intl.dart';
-import 'package:luxsav_companion/constants/luxsav_brand.dart';
 import 'package:luxsav_companion/constants/themes.dart';
-import 'package:luxsav_companion/language/app_localizations.dart';
-import 'package:luxsav_companion/models/room_data.dart';
+import 'package:luxsav_companion/constants/luxsav_brand.dart';
 import 'package:luxsav_companion/widgets/custom_dialog.dart';
 
 abstract class Helper {
-  static String getRoomText(RoomData roomData) {
-    return "${roomData.numberRoom} ${Loc.alized.room_data} ${roomData.people} ${Loc.alized.people_data}";
-  }
-
-  static String getDateText(DateText dateText) {
-    String languageCode = Get.find<Loc>().locale.languageCode;
-    return "0${dateText.startDate} ${DateFormat('MMM', languageCode).format(DateTime.now())} - 0${dateText.endDate} ${DateFormat('MMM', languageCode).format(DateTime.now().add(const Duration(days: 2)))}";
-  }
-
-  static String getLastSearchDate(DateText dateText) {
-    String languageCode = Get.find<Loc>().locale.languageCode;
-    return "${dateText.startDate} - ${dateText.endDate} ${DateFormat('MMM', languageCode).format(DateTime.now().add(const Duration(days: 2)))}";
-  }
-
-  static String getPeopleandChildren(RoomData roomData) {
-    return "${Loc.alized.sleeps} ${roomData.numberRoom} ${Loc.alized.people_data} + ${roomData.numberRoom} ${Loc.alized.children} ";
-  }
-
-  static Widget ratingStar({double rating = 4.5}) {
-    return RatingBarIndicator(
-      rating: rating,
-      // Champagne gold, as luxsav.com uses for its star ratings. The review
-      // count always sits beside the stars, so they don't carry meaning alone.
-      itemBuilder: (context, index) =>
-          const Icon(Icons.star, color: LuxColors.gold),
-      itemCount: 5,
-      unratedColor: AppTheme.dividerColor,
-      itemSize: 18.0,
-      direction: Axis.horizontal,
-    );
-  }
-
   static Future<bool> showCommonPopup(
     String title,
     String descriptionText,
@@ -62,14 +25,14 @@ abstract class Helper {
             ? <Widget>[
                 CustomDialogActionButton(
                   buttonText: "NO",
-                  color: Colors.green,
+                  color: LuxColors.green,
                   onPressed: () {
                     Navigator.of(context).pop();
                   },
                 ),
                 CustomDialogActionButton(
                   buttonText: "YES",
-                  color: Colors.red,
+                  color: AppTheme.redErrorColor,
                   onPressed: () {
                     isOkClick = true;
                     Navigator.of(context).pop();
@@ -79,7 +42,7 @@ abstract class Helper {
             : <Widget>[
                 CustomDialogActionButton(
                   buttonText: "OK",
-                  color: Colors.green,
+                  color: LuxColors.green,
                   onPressed: () {
                     Navigator.of(context).pop();
                   },

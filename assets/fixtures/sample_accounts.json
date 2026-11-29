@@ -1,0 +1,7 @@
+{
+  "_note": "Dummy sign-in for the template. luxsav.com has no traveller accounts today, so nothing here talks to a server. Anyone not listed is a new traveller and is asked for their name. Any 6-digit code works, except the two below, which show the error states.",
+  "codes": {"wrong": "000000", "expired": "111111"},
+  "accounts": [
+    {"email": "amanda@luxsav.com", "phone": "+263770000000", "first": "Amanda", "last": "Moyo"}
+  ]
+}

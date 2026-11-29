@@ -1,0 +1,17 @@
+{
+  "_note": "Dummy people for the template: the signed-in traveller's companions. Used by Companions, the party sheet and the sample plans.",
+  "me": "t_amanda",
+  "travellers": [
+    {"id": "t_amanda", "name": "Amanda Moyo", "kind": "adult", "relation": "Me", "lead": true},
+    {"id": "t_david", "name": "David Moyo", "kind": "adult", "relation": "Partner"},
+    {"id": "t_leo", "name": "Leo Moyo", "kind": "child", "age": 9, "relation": "Child"},
+    {"id": "t_nomsa", "name": "Nomsa Moyo", "kind": "child", "age": 6, "relation": "Child"},
+    {"id": "t_priya", "name": "Priya Naidoo", "kind": "adult", "relation": "Friend"},
+    {"id": "t_sam", "name": "Sam Dube", "kind": "adult", "relation": "Friend"},
+    {"id": "t_tariro", "name": "Tariro Chikwanha", "kind": "adult", "relation": "Friend"}
+  ],
+  "groups": [
+    {"name": "Family of four", "ids": ["t_amanda", "t_david", "t_leo", "t_nomsa"]},
+    {"name": "Friends", "ids": ["t_amanda", "t_priya", "t_sam", "t_tariro", "t_david"]}
+  ]
+}

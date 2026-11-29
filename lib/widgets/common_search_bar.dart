@@ -9,13 +9,13 @@ class CommonSearchBar extends StatelessWidget {
   final IconData? iconData;
 
   const CommonSearchBar({
-    Key? key,
+    super.key,
     this.text,
     this.enabled = false,
     this.height = 48,
     this.iconData,
     this.ishsow = true,
-  }) : super(key: key);
+  });
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -47,7 +47,7 @@ class CommonSearchBar extends StatelessWidget {
                     hintText: text,
                     hintStyle: TextStyles(context).description().copyWith(
                       color: AppTheme.secondaryTextColor,
-                      fontSize: 18,
+                      fontSize: 16,
                     ),
                   ),
                 ),

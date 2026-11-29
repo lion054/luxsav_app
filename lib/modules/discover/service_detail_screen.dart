@@ -1,0 +1,522 @@
+import 'package:flutter/material.dart';
+import 'package:luxsav_companion/widgets/pill_button.dart';
+import 'package:get/get.dart';
+import 'package:luxsav_companion/constants/luxsav_brand.dart';
+import 'package:luxsav_companion/constants/text_styles.dart';
+import 'package:luxsav_companion/constants/themes.dart';
+import 'package:luxsav_companion/data/catalogue.dart';
+import 'package:luxsav_companion/language/app_localizations.dart';
+import 'package:luxsav_companion/modules/booking/booking_screen.dart';
+import 'package:luxsav_companion/modules/discover/destination_screen.dart';
+import 'package:luxsav_companion/modules/discover/discover_widgets.dart';
+import 'package:luxsav_companion/modules/discover/image_viewer_screen.dart';
+import 'package:luxsav_companion/modules/discover/package_itinerary.dart';
+import 'package:luxsav_companion/modules/discover/stage_timeline.dart';
+import 'package:luxsav_companion/modules/plan/add_to_plan_sheet.dart';
+import 'package:luxsav_companion/modules/today/restaurant_sheet.dart';
+import 'package:luxsav_companion/widgets/adaptive_image.dart';
+import 'package:luxsav_companion/widgets/common_button.dart';
+
+/// One screen for every kind of LuxSav service. Sections appear only when the
+/// platform has the data: vehicles for transport, room types for stays.
+class ServiceDetailScreen extends StatefulWidget {
+  const ServiceDetailScreen({super.key, required this.item});
+
+  final ServiceItem item;
+
+  @override
+  State<ServiceDetailScreen> createState() => _ServiceDetailScreenState();
+}
+
+class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
+  bool _expanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final item = widget.item;
+    // A restaurant stop from a day plan: not sold here, so no booking page.
+    if (Catalogue.restaurantOf(item) case final restaurant?) {
+      return RestaurantScreen(restaurant: restaurant);
+    }
+    final destination = item.destination;
+    final facts = <(IconData, String)>[
+      (ServiceLabels.icon(item.category), ServiceLabels.kind(item)),
+      if (ServiceLabels.duration(item).isNotEmpty)
+        (Icons.schedule, ServiceLabels.duration(item)),
+      if (item.packageNights != null)
+        (Icons.nights_stay_outlined, Loc.alized.n_nights(item.packageNights!)),
+      if (item.board != null)
+        (Icons.restaurant_outlined, boardLabel(item.board!)),
+      if (item.isExperience && (item.minAge ?? 0) >= 4)
+        (Icons.child_care, Loc.alized.ages_from(item.minAge!)),
+      if (item.isExperience && item.maxPax < 20)
+        (Icons.groups_outlined, Loc.alized.max_group(item.maxPax)),
+      if (item.isExperience && item.minPax > 1)
+        (Icons.groups_outlined, Loc.alized.min_group(item.minPax)),
+      (Icons.place_outlined, '${destination.name}, ${destination.country}'),
+    ];
+    final gallery = Catalogue.services(
+      destinationId: item.destinationId,
+    ).where((s) => s.image != null && s.id != item.id).take(6).toList();
+    final allImages = <String>[
+      if (item.image != null) item.image!,
+      ...gallery.map((s) => s.image!),
+    ];
+
+    return Scaffold(
+      backgroundColor: AppTheme.scaffoldBackgroundColor,
+      body: CustomScrollView(
+        slivers: [
+          SliverAppBar(
+            expandedHeight: item.image == null ? 190 : 300,
+            pinned: true,
+            stretch: true,
+            backgroundColor: AppTheme.scaffoldBackgroundColor,
+            surfaceTintColor: Colors.transparent,
+            automaticallyImplyLeading: false,
+            leading: const Padding(
+              padding: EdgeInsets.all(8),
+              child: PhotoBackButton(),
+            ),
+            actions: [
+              Padding(
+                padding: const EdgeInsets.all(8),
+                child: SaveButton(item: item, onPhoto: true),
+              ),
+            ],
+            flexibleSpace: FlexibleSpaceBar(
+              stretchModes: const [StretchMode.zoomBackground],
+              background: GestureDetector(
+                onTap: allImages.isEmpty
+                    ? null
+                    : () => Get.to(
+                        () => ImageViewerScreen(
+                          images: allImages,
+                          initialIndex: 0,
+                        ),
+                      ),
+                child: Hero(
+                  tag: 'service-photo-${item.id}',
+                  child: ServicePhoto.of(item, height: 300),
+                ),
+              ),
+            ),
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(24, 20, 24, 120),
+            sliver: SliverList.list(
+              children: [
+                Eyebrow(
+                  ServiceLabels.category(item.category),
+                  color: AppTheme.accentTextColor,
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  item.name,
+                  style: TextStyles(context).heading(fontSize: 32),
+                ),
+                const SizedBox(height: 14),
+                Wrap(
+                  spacing: 16,
+                  runSpacing: 8,
+                  children: [
+                    for (final (icon, label) in facts)
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            icon,
+                            size: 16,
+                            color: AppTheme.secondaryTextColor,
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            label,
+                            style: TextStyles(
+                              context,
+                            ).description().copyWith(fontSize: 13.5),
+                          ),
+                        ],
+                      ),
+                  ],
+                ),
+                if (item.rating != null) ...[
+                  const SizedBox(height: 10),
+                  RatingLine(item.rating!),
+                ],
+                if (item.category != ServiceCategory.package) ...[
+                  const SizedBox(height: 16),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: PillButton(
+                      label: Loc.alized.add_to_trip,
+                      icon: Icons.event_available_outlined,
+                      dense: false,
+                      onTap: () => AddToPlanSheet.show(context, item),
+                    ),
+                  ),
+                ],
+                if (item.description.isNotEmpty) ...[
+                  const SizedBox(height: 22),
+                  Text(
+                    item.description,
+                    maxLines: _expanded ? null : 5,
+                    overflow: _expanded ? null : TextOverflow.fade,
+                    style: TextStyles(
+                      context,
+                    ).regular().copyWith(fontSize: 15, height: 1.55),
+                  ),
+                  if (item.description.length > 260)
+                    TextButton(
+                      style: TextButton.styleFrom(
+                        padding: EdgeInsets.zero,
+                        foregroundColor: AppTheme.primaryColor,
+                      ),
+                      onPressed: () => setState(() => _expanded = !_expanded),
+                      child: Text(
+                        _expanded ? Loc.alized.less : Loc.alized.read_more,
+                      ),
+                    ),
+                ],
+                StageTimeline(item: item),
+                PackageItinerary(item: item),
+                if (item.vehicles.isNotEmpty) ...[
+                  const SizedBox(height: 26),
+                  SectionHeader(
+                    title: Loc.alized.vehicles,
+                    padding: const EdgeInsets.only(bottom: 10),
+                  ),
+                  for (final v in item.vehicles)
+                    _row(
+                      context,
+                      Icons.airport_shuttle_outlined,
+                      v.name,
+                      v.capacity == null
+                          ? null
+                          : Loc.alized.n_seats(v.capacity!),
+                      v.extra > 0
+                          ? '+ ${ServiceLabels.money(v.extra)}'
+                          : Loc.alized.included_label,
+                    ),
+                ],
+                if (item.rooms.isNotEmpty) ...[
+                  const SizedBox(height: 26),
+                  SectionHeader(
+                    title: Loc.alized.room_types,
+                    padding: const EdgeInsets.only(bottom: 10),
+                  ),
+                  for (final r in item.rooms)
+                    _row(
+                      context,
+                      Icons.king_bed_outlined,
+                      r.name,
+                      null,
+                      '${ServiceLabels.money(r.price)} ${Loc.alized.unit_per_night}',
+                    ),
+                ],
+                if (item.includes.isNotEmpty || item.itinerary.isNotEmpty) ...[
+                  const SizedBox(height: 26),
+                  SectionHeader(
+                    title: Loc.alized.whats_included,
+                    padding: const EdgeInsets.only(bottom: 8),
+                  ),
+                  for (final line in [
+                    ...ServiceLabels.includesOf(item.includes),
+                    ...PackageItinerary.includedLines(item),
+                  ])
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 6),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(top: 9, right: 10),
+                            child: Container(
+                              width: 5,
+                              height: 5,
+                              decoration: BoxDecoration(
+                                color: AppTheme.primaryColor,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                          ),
+                          Expanded(
+                            child: Text(
+                              line,
+                              style: TextStyles(
+                                context,
+                              ).regular().copyWith(fontSize: 15, height: 1.45),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+                if (item.address.isNotEmpty) ...[
+                  const SizedBox(height: 26),
+                  SectionHeader(
+                    title: Loc.alized.address_label,
+                    padding: const EdgeInsets.only(bottom: 8),
+                  ),
+                  Text(
+                    item.address,
+                    style: TextStyles(context).regular().copyWith(fontSize: 15),
+                  ),
+                ],
+                if (gallery.isNotEmpty) ...[
+                  const SizedBox(height: 26),
+                  SectionHeader(
+                    title: 'Gallery',
+                    padding: const EdgeInsets.only(bottom: 10),
+                  ),
+                  SizedBox(
+                    height: 140,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: gallery.length,
+                      separatorBuilder: (_, _) => const SizedBox(width: 10),
+                      itemBuilder: (_, i) => InkWell(
+                        borderRadius: BorderRadius.circular(
+                          LuxRadius.small + 2,
+                        ),
+                        onTap: () => Get.to(
+                          () => ImageViewerScreen(
+                            images: allImages,
+                            initialIndex: i + 1,
+                          ),
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(
+                            LuxRadius.small + 2,
+                          ),
+                          child: AdaptiveImage(
+                            gallery[i].image!,
+                            width: 200,
+                            height: 140,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+                if (item.address.isNotEmpty) ...[
+                  const SizedBox(height: 26),
+                  SectionHeader(
+                    title: Loc.alized.location,
+                    padding: const EdgeInsets.only(bottom: 10),
+                  ),
+                  _locationCard(context, item),
+                ],
+                const SizedBox(height: 26),
+                InkWell(
+                  borderRadius: BorderRadius.circular(LuxRadius.card),
+                  onTap: () =>
+                      Get.to(() => DestinationScreen(destination: destination)),
+                  child: Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(LuxRadius.card),
+                      border: AppTheme.hairlineBorder,
+                      color: AppTheme.backgroundColor,
+                    ),
+                    child: Row(
+                      children: [
+                        ServicePhoto(
+                          image: destination.image,
+                          category: item.category,
+                          width: 52,
+                          height: 52,
+                          radius: LuxRadius.small,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                Loc.alized.more_in(destination.name),
+                                style: TextStyles(
+                                  context,
+                                ).cardName(fontSize: 19),
+                              ),
+                              Text(
+                                destination.country,
+                                style: TextStyles(
+                                  context,
+                                ).description().copyWith(fontSize: 13),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Icon(
+                          Icons.chevron_right,
+                          color: AppTheme.secondaryTextColor,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+      bottomNavigationBar: Container(
+        padding: EdgeInsets.fromLTRB(
+          24,
+          12,
+          24,
+          12 + MediaQuery.of(context).padding.bottom,
+        ),
+        decoration: BoxDecoration(
+          color: AppTheme.backgroundColor,
+          border: Border(top: BorderSide(color: AppTheme.cardBorderColor)),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    item.price <= 0
+                        ? Loc.alized.no_charge
+                        : ServiceLabels.money(item.price),
+                    style: TextStyles(context).price(fontSize: 26),
+                  ),
+                  if (item.price > 0)
+                    Text(
+                      item.pricePerTrip != null
+                          ? '${ServiceLabels.unit(item.priceUnit)} · ${ServiceLabels.money(item.pricePerTrip!)} ${Loc.alized.unit_per_trip}'
+                          : ServiceLabels.unit(item.priceUnit),
+                      style: TextStyles(
+                        context,
+                      ).description().copyWith(fontSize: 12.5),
+                    ),
+                ],
+              ),
+            ),
+            SizedBox(
+              width: 150,
+              // Getting around is booked with a trip (a car on its days, a
+              // transfer to each activity), never on its own, as on luxsav.com.
+              child: CommonButton(
+                buttonText: item.category == ServiceCategory.transport
+                    ? Loc.alized.add_to_trip
+                    : Loc.alized.book_now,
+                onTap: () {
+                  if (item.category == ServiceCategory.transport) {
+                    AddToPlanSheet.show(context, item);
+                    return;
+                  }
+                  Get.to(
+                    () => BookingScreen(
+                      title: item.name,
+                      subtitle:
+                          '${item.destination.name}, ${item.destination.country}',
+                      item: item,
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _row(
+    BuildContext context,
+    IconData icon,
+    String title,
+    String? subtitle,
+    String trailing,
+  ) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: AppTheme.backgroundColor,
+        borderRadius: BorderRadius.circular(LuxRadius.small + 4),
+        border: AppTheme.hairlineBorder,
+      ),
+      child: Row(
+        children: [
+          Icon(icon, size: 20, color: AppTheme.accentTextColor),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: TextStyles(context).regular().copyWith(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                if (subtitle != null)
+                  Text(
+                    subtitle,
+                    style: TextStyles(
+                      context,
+                    ).description().copyWith(fontSize: 12.5),
+                  ),
+              ],
+            ),
+          ),
+          Text(
+            trailing,
+            style: TextStyles(
+              context,
+            ).regular().copyWith(fontSize: 14, fontWeight: FontWeight.w600),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Where it is: the address, and a way to open it in the phone's maps.
+  /// The portal's own position is used when it has one; otherwise the
+  /// address is searched. No pretend map.
+  Widget _locationCard(BuildContext context, ServiceItem item) {
+    final p = item.locationApprox ? null : item.location;
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(LuxRadius.card),
+        border: AppTheme.hairlineBorder,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(Icons.location_on_outlined, color: AppTheme.primaryColor),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  item.address,
+                  style: TextStyles(context).regular().copyWith(fontSize: 13.5),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          PillButton(
+            label: Loc.alized.open_in_maps,
+            icon: Icons.map_outlined,
+            onTap: () => openPlaceInMaps(
+              '${item.address}, ${item.destination.name}',
+              lat: p?.lat,
+              lng: p?.lng,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

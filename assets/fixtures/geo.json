@@ -1,0 +1,53 @@
+{
+  "_note": "Dummy, approximate positions so the template can show distances and a map. Destination centres come from the portal's TanovaEngine PLACE_COORDS. Activity positions are rough and not survey-grade: replace them with the platform's own map_lat / map_lng. Anything not listed is placed near its destination's centre and shown as approximate.",
+  "destinations": {
+    "Victoria Falls": [-17.9243, 25.8572],
+    "Inyanga": [-18.2097, 32.7556],
+    "Harare": [-17.8252, 31.0335],
+    "Capetown": [-33.9249, 18.4241],
+    "Dubai": [25.2048, 55.2708],
+    "Zanzibar": [-6.1659, 39.2026],
+    "Singapore": [1.3521, 103.8198]
+  },
+  "services": {
+    "activity-7": [-17.9290, 25.8583],
+    "activity-3": [-17.9244, 25.8569],
+    "activity-5": [-17.9293, 25.8571],
+    "activity-6": [-17.9355, 25.8425],
+    "activity-8": [-17.8935, 25.8305],
+    "activity-9": [-17.9370, 25.8070],
+    "activity-10": [-17.9370, 25.8070],
+    "activity-2": [-17.9285, 25.8390],
+    "day_trip-4": [-17.9300, 25.8580],
+    "day_trip-259": [-17.9300, 25.8580],
+    "day_trip-15": [-17.9060, 25.8230],
+    "day_trip-1": [-17.7980, 25.1530],
+    "day_trip-16": [-18.7573, 26.9550],
+
+    "day_trip-180": [-17.8298, 31.0510],
+    "day_trip-181": [-17.8285, 31.0500],
+    "day_trip-182": [-17.8300, 31.1250],
+    "day_trip-183": [-17.8640, 31.0480],
+    "day_trip-184": [-17.8577, 31.0389],
+    "activity-187": [-17.8010, 31.0480],
+    "activity-189": [-17.8160, 31.0425],
+    "activity-190": [-17.8850, 31.1460],
+    "activity-191": [-17.9180, 30.9850],
+    "activity-192": [-17.6540, 31.2900],
+    "activity-193": [-17.8292, 31.0522],
+    "activity-196": [-17.8302, 31.0535],
+    "activity-197": [-17.7700, 31.0300],
+
+    "activity-54": [-33.9250, 18.4180],
+    "activity-56": [-33.9190, 18.4030],
+    "activity-57": [-33.9020, 18.4210],
+    "activity-59": [-33.9480, 18.4030],
+    "activity-61": [-33.9080, 18.4230],
+    "activity-117": [25.1972, 55.2744],
+    "activity-119": [25.1980, 55.2790],
+    "activity-72": [-6.1580, 39.2900],
+    "activity-74": [-6.1600, 39.1900],
+    "activity-94": [1.3138, 103.8159],
+    "activity-98": [1.2863, 103.8593]
+  }
+}

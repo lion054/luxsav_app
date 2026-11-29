@@ -1,0 +1,157 @@
+{
+  "_note": "Dummy trip plans for the template, built from real catalogue ids. 'start_offset_days' is counted from today so the samples never go stale. An item with no 'who' is for everyone; 'who' lists the travellers doing it, which is how a group splits up. Items with no 'slot' use the service's usual slot.",
+  "plans": [
+    {
+      "id": "sample-vf-friends",
+      "title": "Victoria Falls with friends",
+      "destination": 1,
+      "start_offset_days": 12,
+      "status": "draft",
+      "budget": 4500,
+      "party": ["t_amanda", "t_priya", "t_sam", "t_tariro", "t_david"],
+      "stays": [
+        {"service": "stay-1", "rooms": 3, "from_night": 0, "nights": 3}
+      ],
+      "days": [
+        {
+          "note": "Land around noon.",
+          "items": [
+            {"service": "transport-3", "slot": "morning", "vehicle": "SUV", "note": "Airport pick-up"},
+            {"service": "activity-8"}
+          ]
+        },
+        {
+          "note": "Regroup for lunch at the lodge at 13:00.",
+          "items": [
+            {"service": "activity-7", "who": ["t_sam", "t_tariro"]},
+            {"service": "activity-3", "who": ["t_amanda", "t_priya", "t_david"]},
+            {"service": "activity-9"}
+          ]
+        },
+        {
+          "items": [
+            {"service": "day_trip-4", "who": ["t_sam", "t_tariro", "t_priya"]},
+            {"service": "activity-2", "who": ["t_amanda", "t_david"]},
+            {"service": "activity-10", "who": ["t_amanda", "t_david"]}
+          ]
+        },
+        {
+          "note": "Flight at 15:00, bags packed by 12:00.",
+          "items": [
+            {"service": "activity-6"}
+          ]
+        }
+      ],
+      "unscheduled": [
+        {"service": "activity-5"}
+      ]
+    },
+    {
+      "id": "sample-zanzibar-family",
+      "title": "Zanzibar family holiday",
+      "destination": 4,
+      "start_offset_days": 41,
+      "status": "booked",
+      "booking_ref": "TSK-2026-074887",
+      "budget": 5200,
+      "party": ["t_amanda", "t_david", "t_leo", "t_nomsa"],
+      "stays": [
+        {"service": "stay-15", "room": "Family Villa", "rooms": 1, "from_night": 0, "nights": 6}
+      ],
+      "days": [
+        {"items": [{"service": "activity-73"}]},
+        {
+          "items": [
+            {"service": "activity-72"},
+            {"service": "activity-77"}
+          ]
+        },
+        {"items": [{"service": "day_trip-78"}]},
+        {
+          "note": "David fishes; the rest of us take it slowly.",
+          "items": [
+            {"service": "day_trip-88", "who": ["t_david"]},
+            {"service": "activity-76", "who": ["t_amanda", "t_leo", "t_nomsa"]},
+            {"service": "activity-79", "who": ["t_amanda", "t_leo"]}
+          ]
+        },
+        {
+          "items": [
+            {"service": "activity-75"},
+            {"service": "activity-74"}
+          ]
+        },
+        {"note": "Beach day. Nothing planned.", "items": []},
+        {"items": [{"service": "activity-80"}]}
+      ]
+    },
+    {
+      "id": "sample-dubai-couple",
+      "title": "Dubai for two",
+      "destination": 3,
+      "start_offset_days": 78,
+      "status": "booked",
+      "booking_ref": "TSK-2026-081203",
+      "budget": 2500,
+      "party": ["t_amanda", "t_david"],
+      "stays": [
+        {"service": "stay-12", "room": "Sea-view Room", "rooms": 1, "from_night": 0, "nights": 4}
+      ],
+      "days": [
+        {"items": [{"service": "activity-117"}]},
+        {"items": [{"service": "activity-119"}]},
+        {"items": [{"service": "day_trip-122"}]},
+        {"items": [{"service": "activity-123"}]},
+        {"items": [{"service": "activity-126"}]}
+      ]
+    },
+    {
+      "id": "sample-capetown-finished",
+      "title": "Cape Town long weekend",
+      "destination": 2,
+      "start_offset_days": -70,
+      "status": "finished",
+      "booking_ref": "TSK-2026-052144",
+      "party": ["t_amanda", "t_david"],
+      "stays": [
+        {"service": "stay-19", "room": "Ocean-view Suite", "rooms": 1, "from_night": 0, "nights": 4}
+      ],
+      "days": [
+        {"items": [{"service": "activity-59"}]},
+        {"items": [{"service": "activity-61"}]},
+        {"items": [{"service": "day_trip-58"}]},
+        {"items": [{"service": "day_trip-62"}]},
+        {"items": [{"service": "activity-56"}]}
+      ]
+    },
+    {
+      "id": "sample-singapore-draft",
+      "title": "Singapore stopover",
+      "destination": 5,
+      "start_offset_days": 130,
+      "status": "draft",
+      "budget": 4500,
+      "party": ["t_amanda", "t_priya", "t_sam"],
+      "stays": [
+        {"service": "stay-17", "room": "Deluxe Room", "rooms": 2, "from_night": 0, "nights": 4}
+      ],
+      "days": [
+        {"items": [{"service": "activity-92"}]},
+        {"items": [{"service": "day_trip-93"}]},
+        {
+          "items": [
+            {"service": "activity-94"},
+            {"service": "activity-96"}
+          ]
+        },
+        {
+          "items": [
+            {"service": "activity-99", "slot": "evening"},
+            {"service": "activity-98"}
+          ]
+        },
+        {"items": []}
+      ]
+    }
+  ]
+}

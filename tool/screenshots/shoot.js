@@ -5,10 +5,10 @@ const [,, outDir, ...steps] = process.argv;
 (async () => {
   const b = await pw.chromium.launch({ executablePath: '/usr/bin/google-chrome',
     args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
-  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  const ctx = await b.newContext({ viewport: { width: 390, height: +(process.env.SHOT_H || 844) }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   const p = await ctx.newPage();
   p.on('pageerror', e => console.log('PAGEERROR', e.message.slice(0, 160)));
-  await p.goto('http://127.0.0.1:8765/', { waitUntil: 'load', timeout: 90000 });
+  await p.goto(process.env.SHOT_URL || 'http://127.0.0.1:8765/', { waitUntil: 'load', timeout: 90000 });
   for (const s of steps) {
     const [k, v] = s.split(/:(.*)/s);
     if (k === 'wait') await p.waitForTimeout(+v);

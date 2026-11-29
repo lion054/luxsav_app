@@ -10,13 +10,13 @@ class CommonAppbarView extends StatelessWidget {
   final IconData? iconData;
 
   const CommonAppbarView({
-    Key? key,
+    super.key,
     this.topPadding,
     this.onBackClick,
     this.titleText = '',
     this.backWidget,
     this.iconData,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -52,7 +52,10 @@ class CommonAppbarView extends StatelessWidget {
           ),
           Padding(
             padding: const EdgeInsets.only(top: 4, left: 24, right: 24),
-            child: Text(titleText, style: TextStyles(context).title()),
+            child: Text(
+              titleText,
+              style: TextStyles(context).heading(fontSize: 34),
+            ),
           ),
         ],
       ),

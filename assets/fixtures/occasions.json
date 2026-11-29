@@ -1,0 +1,32 @@
+{
+  "_note": "Public holidays and major festivals per country, for 'the biggest day in town'. Fixed dates ('month'/'day') repeat every year. Movable ones ('date', a full year-month-day) are curated for 2026 only and need a fresh date each year — Eid, Chinese New Year and Diwali move on the Islamic and lunar calendars.",
+  "countries": {
+    "Zimbabwe": [
+      {"name": "Independence Day", "month": 4, "day": 18},
+      {"name": "Africa Day", "month": 5, "day": 25},
+      {"name": "Christmas Day", "month": 12, "day": 25}
+    ],
+    "South Africa": [
+      {"name": "Freedom Day", "month": 4, "day": 27},
+      {"name": "Heritage Day", "month": 9, "day": 24},
+      {"name": "Christmas Day", "month": 12, "day": 25}
+    ],
+    "UAE": [
+      {"name": "UAE National Day", "month": 12, "day": 2},
+      {"name": "New Year's Day", "month": 1, "day": 1},
+      {"name": "Eid al-Fitr", "date": "2026-03-20"},
+      {"name": "Eid al-Adha", "date": "2026-05-27"}
+    ],
+    "Tanzania": [
+      {"name": "Union Day", "month": 4, "day": 26},
+      {"name": "Independence Day", "month": 12, "day": 9},
+      {"name": "Eid al-Fitr", "date": "2026-03-20"},
+      {"name": "Eid al-Adha", "date": "2026-05-27"}
+    ],
+    "Singapore": [
+      {"name": "National Day", "month": 8, "day": 9},
+      {"name": "Chinese New Year", "date": "2026-02-17"},
+      {"name": "Deepavali", "date": "2026-11-08"}
+    ]
+  }
+}

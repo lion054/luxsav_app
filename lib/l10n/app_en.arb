@@ -48,6 +48,14 @@
   "per_night": "/per night",
   "reviews": "reviews",
   "book_now": "Book now",
+  "payment_confirm_title": "Complete your payment",
+  "payment_confirm_body": "We opened the payment page in your browser. Once you've paid, come back here and confirm.",
+  "payment_checking": "Checking…",
+  "payment_confirm_button": "I've paid",
+  "payment_pending_message": "Payment hasn't come through yet — give it a moment and try again.",
+  "payment_failed_message": "We couldn't confirm the payment. Please try again.",
+  "payment_start_failed": "Couldn't start checkout. Please try again.",
+  "payment_open_failed": "Couldn't open the payment page.",
   "more_details": "More details",
   "summary": "Summary",
   "read_more": "read more",
@@ -105,6 +113,44 @@
   "i_m_a_guest_what": "I’m travelling. What safety tips should I follow?",
   "when_am_i_charged": "When am I charged for a booking?",
   "how_do_i_edit": "How do I edit or remove a payment method?",
+  "bookings_changes": "Bookings & changes",
+  "contact_us": "Contact us",
+  "faq_payment_methods_answer": "We accept Visa, Mastercard and bank transfer. You choose at checkout, and nothing is charged until you confirm.",
+  "faq_when_charged_answer": "You're charged once your booking is confirmed. Some stays are paid on arrival; a few experiences ask for a small deposit first.",
+  "faq_edit_payment_answer": "In Payment, choose a saved method to update or remove it. You can add a new method any time before you pay.",
+  "faq_safety_answer": "Book only through LuxSav, keep your tickets and vouchers saved offline, and use the in-app numbers to reach our team any time.",
+  "faq_change_booking_answer": "Yes — open the trip in Trips, choose the booking, and you'll see options to change dates or party size.",
+  "faq_cancel_request_answer": "Open the trip, choose the booking and tap cancel. We'll show your refund before you confirm.",
+  "faq_contact_answer": "Email hello@luxsav.com or call +27 64 691 7115. Our concierge answers around the clock.",
+  "chat_with_concierge": "Chat with your concierge",
+  "destination_chat_hint": "Ask your concierge…",
+  "destination_chat_greeting_active": "You're in {destination} — any plans for today? I can book something, change a pickup, or suggest what's nearby.",
+  "@destination_chat_greeting_active": {
+    "placeholders": {
+      "destination": {
+        "type": "String"
+      }
+    }
+  },
+  "destination_chat_greeting_planning": "Planning a trip to {destination}? Tell me what you're after — an activity, somewhere to stay, or a transfer.",
+  "@destination_chat_greeting_planning": {
+    "placeholders": {
+      "destination": {
+        "type": "String"
+      }
+    }
+  },
+  "adults": "Adults",
+  "pickup_label": "Pickup",
+  "dropoff_label": "Drop-off",
+  "driver_label": "Driver's name (optional)",
+  "rate_trip": "Rate this trip",
+  "rebook_trip": "Rebook",
+  "add_activities": "Add activities",
+  "remove": "Remove",
+  "how_was_your_trip": "How was your trip?",
+  "review_hint": "Share a few words (optional)",
+  "thanks_for_review": "Thanks — your review helps other travellers.",
   "you_can_cancel": "You can cancel a booking before or during your trip. To cancel:",
   "go_to_trips_and_choose_yotr_trip": "Go to Trips, choose your trip, then choose the booking you want to cancel.",
   "you_be_taken_to": "You’ll see the options to change or cancel it. Choose cancel to start the cancellation.",
@@ -167,7 +213,12 @@
   "@accommodation": {
     "description": "Stay type. Shown as \"Cottage\"."
   },
-  "today": "Today",
+  "home_tab": "Home",
+  "discover_tab": "Discover",
+  "discover_title": "Discover",
+  "account_wallet_title": "Wallet",
+  "account_wallet_row": "Vouchers & tickets",
+  "account_wallet_subtitle": "Available offline",
   "trip_tab": "Trip",
   "tanova": "Tanova",
   "you": "You",
@@ -203,5 +254,1944 @@
         "type": "int"
       }
     }
-  }
+  },
+  "saved_tab": "Saved",
+  "trips_tab": "Trips",
+  "my_account": "My Account",
+  "search_hint": "Search places, stays, activities",
+  "browse_by_service": "Browse by service",
+  "countries_title": "Countries",
+  "countries_subtitle": "Where LuxSav runs trips today",
+  "tanova_card_title": "Plan a whole trip in one go",
+  "tanova_card_desc": "Tell Tanova where, when and who’s coming. It builds the itinerary from real LuxSav stays, activities and transport.",
+  "plan_with_tanova": "Plan with Tanova",
+  "cat_activities": "Activities",
+  "cat_stays": "Stays",
+  "cat_packages": "Packages",
+  "cat_transport": "Transport",
+  "cat_activities_sub": "Day trips and experiences",
+  "cat_stays_sub": "Hotels and lodges",
+  "cat_packages_sub": "Multi-day, all arranged",
+  "cat_transport_sub": "Transfers, cars and passes",
+  "activity_label": "Activity",
+  "package_label": "Package",
+  "stay_label": "Stay",
+  "own_transport": "Self-drive",
+  "transfers": "Simple transfers",
+  "transport_pass": "Transport pass",
+  "car_hire": "Car hire, no driver",
+  "chauffeur": "Car hire with driver",
+  "unit_per_person": "per person",
+  "unit_per_night": "per night",
+  "unit_per_day": "per day",
+  "unit_per_trip": "per trip",
+  "no_charge": "No charge",
+  "save": "Save",
+  "saved": "Saved",
+  "country_capital": "Capital",
+  "country_currency": "Currency",
+  "country_languages": "Languages",
+  "country_time_zone": "Time zone",
+  "country_dialling_code": "Dialling code",
+  "destinations_label": "Destinations",
+  "all_destinations": "All destinations",
+  "no_results_title": "Nothing here yet",
+  "no_results_desc": "Try a destination, a country or a kind of trip, like “safari” or “transfer”.",
+  "none_here_yet_desc": "Tanova can still plan around what LuxSav has nearby.",
+  "vehicles": "Vehicles",
+  "room_types": "Room types",
+  "whats_included": "What’s included",
+  "address_label": "Address",
+  "included_label": "Included",
+  "saved_subtitle": "Places and services you’ve loved",
+  "saved_empty_title": "Nothing saved yet",
+  "saved_empty_desc": "Tap the heart on any stay, activity, package or transfer to keep it here.",
+  "start_exploring": "Start exploring",
+  "sample_trips_note": "Sample trips for this preview.",
+  "no_upcoming_trips": "No upcoming trips",
+  "no_finished_trips": "No finished trips yet",
+  "check_in": "Check-in",
+  "check_out": "Check-out",
+  "whats_your_contact": "What’s your phone number or email?",
+  "phone_or_email_hint": "Phone number or email",
+  "continue_btn": "Continue",
+  "or_divider": "or",
+  "continue_google": "Continue with Google",
+  "continue_apple": "Continue with Apple",
+  "auth_fine_print": "By continuing, you agree to LuxSav’s Terms and Privacy Policy. We may send you a one-time code by SMS or email to confirm it’s you.",
+  "preview_signin_note": "Preview: sign-in isn’t connected yet, so no code is sent and any code works.",
+  "enter_code_title": "Enter the 6-digit code",
+  "resend_code": "Resend code",
+  "verify": "Verify",
+  "sign_in": "Sign in",
+  "sign_out": "Sign out",
+  "sign_in_or_create": "Sign in or create an account",
+  "sign_in_benefit": "Keep your trips, saved places and bookings on every device.",
+  "luxsav_traveller": "LuxSav traveller",
+  "help": "Help",
+  "account_section": "Account",
+  "preferences_section": "Preferences",
+  "support_section": "Support",
+  "personal_info": "Personal info",
+  "login_security": "Login and security",
+  "travel_companions": "Travel companions",
+  "about_luxsav": "About LuxSav",
+  "luxsav_tagline": "Other apps stop at the sale. LuxSav runs the trip.",
+  "about_luxsav_intro": "LuxSav plans and runs every part of your trip — handpicked stays, experiences and transfers, and a concierge that follows you all the way.",
+  "made_for_tsoka_by_peachpy": "Made for Tsoka by Peachpy",
+  "version_label": "Version",
+  "wallet": "Wallet",
+  "wallet_subtitle": "Your tickets and vouchers, saved to this phone so they work with no signal.",
+  "booking_reference": "Booking reference",
+  "no_vouchers_title": "No tickets yet",
+  "no_vouchers_desc": "Book a trip and your vouchers appear here, ready to show offline.",
+  "legal": "Legal",
+  "places_label": "Places",
+  "not_in_preview": "Not available in this preview yet.",
+  "code_sent_to": "Sent to {contact}",
+  "@code_sent_to": {
+    "placeholders": {
+      "contact": {
+        "type": "String"
+      }
+    }
+  },
+  "destinations_in": "Destinations in {country}",
+  "@destinations_in": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "more_in": "More in {destination}",
+  "@more_in": {
+    "placeholders": {
+      "destination": {
+        "type": "String"
+      }
+    }
+  },
+  "no_results_for": "No results for “{query}”",
+  "@no_results_for": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "signed_in_with": "Signed in with {provider}",
+  "@signed_in_with": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "in_n_days": "{count, plural, =0{Today} =1{Tomorrow} other{In {count} days}}",
+  "@in_n_days": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "n_nights": "{count, plural, =0{Day trip} =1{1 night} other{{count} nights}}",
+  "@n_nights": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "n_services": "{count, plural, =1{1 service} other{{count} services}}",
+  "@n_services": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "n_days": "{count, plural, =1{1 day} other{{count} days}}",
+  "@n_days": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "n_hours": "{count, plural, =1{1 hour} other{{count} hours}}",
+  "@n_hours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "n_destinations": "{count, plural, =1{1 destination} other{{count} destinations}}",
+  "@n_destinations": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "n_results": "{count, plural, =0{No results} =1{1 result} other{{count} results}}",
+  "@n_results": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "n_trips": "{count, plural, =1{1 trip} other{{count} trips}}",
+  "@n_trips": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "n_vouchers": "{count, plural, =1{1 voucher} other{{count} vouchers}}",
+  "@n_vouchers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "n_saved": "{count, plural, =1{1 saved} other{{count} saved}}",
+  "@n_saved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "n_seats": "{count, plural, =1{1 seat} other{{count} seats}}",
+  "@n_seats": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "resend_code_in": "{count, plural, =1{Resend code in 1 second} other{Resend code in {count} seconds}}",
+  "@resend_code_in": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "none_here_yet": "No {category} in {destination} yet",
+  "@none_here_yet": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "destination": {
+        "type": "String"
+      }
+    }
+  },
+  "how_it_runs": "How it runs",
+  "stage_starts_at": "Starts at {time}",
+  "@stage_starts_at": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "ages_from": "Ages {age}+",
+  "@ages_from": {
+    "placeholders": {
+      "age": {
+        "type": "int"
+      }
+    }
+  },
+  "max_group": "Up to {count} per group",
+  "@max_group": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "min_group": "From {count} people",
+  "@min_group": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "stage_meet": "Meet your host",
+  "stage_meet_desc": "At the meeting point, with your voucher.",
+  "stage_briefing": "Safety briefing",
+  "stage_briefing_desc": "Your guide explains what to expect and checks your kit.",
+  "stage_welcome": "Welcome and introduction",
+  "stage_welcome_desc": "A short introduction before you begin.",
+  "stage_experience": "The experience",
+  "stage_experience_desc": "Your guide leads the way.",
+  "stage_break": "Break",
+  "stage_break_desc": "Time for a drink and a rest.",
+  "stage_wrap": "Wrap-up and photos",
+  "stage_wrap_desc": "Collect your photos and thank the team.",
+  "stage_finish": "Finish",
+  "stage_finish_desc": "Head back or carry on with your day.",
+  "stage_pickup": "Pick-up from your lodge",
+  "stage_pickup_desc": "Your driver collects you at the agreed time.",
+  "stage_travel": "Travel to the venue",
+  "stage_travel_desc": "Sit back and enjoy the scenery.",
+  "stage_main": "Main activity",
+  "stage_main_desc": "The heart of the day, with your guide.",
+  "stage_lunch": "Lunch",
+  "stage_lunch_desc": "A meal break with the group.",
+  "stage_return": "Return journey",
+  "stage_return_desc": "Heading back with a story to tell.",
+  "stage_dropoff": "Drop-off at your lodge",
+  "stage_dropoff_desc": "Back where you started.",
+  "party_title": "Who’s travelling?",
+  "party_subtitle": "Up to {max} travellers. Children’s ages set their rates.",
+  "@party_subtitle": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "add_adult": "Add adult",
+  "add_child": "Add child",
+  "from_companions": "Add from your companions",
+  "quick_fill": "Quick fill",
+  "traveller_name_hint": "Name (optional)",
+  "kind_adult": "Adult",
+  "kind_child": "Child",
+  "age_n": "Age {age}",
+  "@age_n": {
+    "placeholders": {
+      "age": {
+        "type": "int"
+      }
+    }
+  },
+  "n_adults": "{count, plural, =1{1 adult} other{{count} adults}}",
+  "@n_adults": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "n_children": "{count, plural, =1{1 child} other{{count} children}}",
+  "@n_children": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "party_full": "Up to {max} travellers per trip.",
+  "@party_full": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "done": "Done",
+  "change_party_hint": "Tap to change who’s coming",
+  "not_for_traveller": "{name} is under the minimum age ({age}+)",
+  "@not_for_traveller": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "age": {
+        "type": "int"
+      }
+    }
+  },
+  "add_companion": "Add companion",
+  "edit_companion": "Edit companion",
+  "relation_label": "Relationship",
+  "name_label": "Name",
+  "companions_empty": "No companions yet. Add the people you travel with.",
+  "companions_intro": "The people you usually travel with. Children’s ages matter for rates, so they’re saved here.",
+  "adult_required": "At least one adult needs to travel.",
+  "sign_in_for_companions": "Sign in to add your companions in one tap.",
+  "slot_morning": "Morning",
+  "slot_afternoon": "Afternoon",
+  "slot_evening": "Evening",
+  "slot_full_day": "All day",
+  "plan_day_n": "Day {n}",
+  "@plan_day_n": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "add_to_slot": "Add to {slot}",
+  "@add_to_slot": {
+    "placeholders": {
+      "slot": {
+        "type": "String"
+      }
+    }
+  },
+  "add_to_this_day": "Add to this day",
+  "everyone": "Everyone",
+  "n_going": "{count} going",
+  "@n_going": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "x_of_y": "{count} of {total}",
+  "@x_of_y": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "just_me": "Just me",
+  "whos_going": "Who’s going?",
+  "whos_going_hint": "Tick the people doing this. The others can do something else at the same time.",
+  "apply": "Apply",
+  "item_move": "Move to another day…",
+  "item_start_time": "Change start time",
+  "item_swap": "Swap for something similar",
+  "item_note_add": "Add a note",
+  "item_note_edit": "Edit note",
+  "item_lock": "Lock this",
+  "item_unlock": "Unlock",
+  "item_unschedule": "Move to unscheduled",
+  "item_remove": "Remove",
+  "item_details": "View details",
+  "unscheduled": "Unscheduled ideas",
+  "unscheduled_hint": "Added to this trip, but not on a day yet.",
+  "place_on_day": "Place on a day",
+  "day_add_after": "Add a day after this",
+  "day_remove": "Remove this day",
+  "day_clear": "Clear this day",
+  "day_copy": "Copy this day",
+  "day_note": "Day note",
+  "day_note_hint": "e.g. Regroup for lunch at 13:00",
+  "add_day": "Add a day",
+  "view_as": "View as",
+  "budget_spent_of": "{total} of {budget}",
+  "@budget_spent_of": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "budget": {
+        "type": "String"
+      }
+    }
+  },
+  "budget_left": "{amount} left",
+  "@budget_left": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "budget_over": "{amount} over budget",
+  "@budget_over": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cost_split": "Who pays what",
+  "cost_split_hint": "Each person’s own activities, plus an equal share of stays and transport.",
+  "where_it_goes": "Where it goes",
+  "needs_attention": "Needs attention",
+  "n_to_fix": "{count, plural, =1{1 thing to fix} other{{count} things to fix}}",
+  "@n_to_fix": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "issue_no_participants": "{item}: nobody is going.",
+  "@issue_no_participants": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "issue_min_age": "{item}: {traveller} is under the minimum age ({age}+).",
+  "@issue_min_age": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "traveller": {
+        "type": "String"
+      },
+      "age": {
+        "type": "int"
+      }
+    }
+  },
+  "issue_min_pax": "{item} needs at least {min} people. You have {actual} going.",
+  "@issue_min_pax": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "min": {
+        "type": "int"
+      },
+      "actual": {
+        "type": "int"
+      }
+    }
+  },
+  "issue_max_pax": "{item} takes at most {max} people. You have {actual} going.",
+  "@issue_max_pax": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "max": {
+        "type": "int"
+      },
+      "actual": {
+        "type": "int"
+      }
+    }
+  },
+  "issue_vehicle": "{item}: the vehicle seats {seats}, but {count} are riding.",
+  "@issue_vehicle": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "seats": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "issue_overlap": "{traveller} is down for both {a} and {b} at the same time.",
+  "@issue_overlap": {
+    "placeholders": {
+      "traveller": {
+        "type": "String"
+      },
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "issue_over_budget": "Over budget by {amount}.",
+  "@issue_over_budget": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "issue_long_day": "{traveller} has {hours} hours of activities on Day {day}.",
+  "@issue_long_day": {
+    "placeholders": {
+      "traveller": {
+        "type": "String"
+      },
+      "hours": {
+        "type": "int"
+      },
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "issue_nothing_planned": "{traveller} has nothing planned on Day {day}.",
+  "@issue_nothing_planned": {
+    "placeholders": {
+      "traveller": {
+        "type": "String"
+      },
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "issue_empty_day": "Day {day} is empty.",
+  "@issue_empty_day": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "issue_stay_gap": "{count, plural, =1{1 night has} other{{count} nights have}} no stay.",
+  "@issue_stay_gap": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "change_stay": "Change stay",
+  "choose_stay": "Choose a stay",
+  "no_stay": "No stay yet",
+  "n_rooms": "{count, plural, =1{1 room} other{{count} rooms}}",
+  "@n_rooms": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "save_plan": "Save plan",
+  "plan_saved": "Saved to your trips",
+  "undo": "Undo",
+  "redo": "Redo",
+  "reset_plan": "Reset to Tanova’s plan",
+  "booked_changes_note": "Changes to a booked trip are confirmed by LuxSav.",
+  "finished_readonly": "This trip has finished, so it can’t be edited.",
+  "add_sheet_title": "Add to Day {n} · {slot}",
+  "@add_sheet_title": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "slot": {
+        "type": "String"
+      }
+    }
+  },
+  "search_activities": "Search",
+  "tab_all": "All",
+  "add_n": "Add {count}",
+  "@add_n": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "for_who": "For",
+  "fit_fits_slot": "Fits {slot}",
+  "@fit_fits_slot": {
+    "placeholders": {
+      "slot": {
+        "type": "String"
+      }
+    }
+  },
+  "fit_fills_day": "Fills the day",
+  "fit_already": "Already in this trip",
+  "fit_over_budget": "Over budget by {amount}",
+  "@fit_over_budget": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "fit_clash": "Clashes with {name}",
+  "@fit_clash": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fit_under_age": "Not for {name} ({age}+)",
+  "@fit_under_age": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "age": {
+        "type": "int"
+      }
+    }
+  },
+  "fit_group_size": "Needs {min}–{max} people",
+  "@fit_group_size": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "fit_vehicle": "Too small for the group",
+  "nothing_to_add": "Nothing here yet.",
+  "removed_item": "Removed {name}",
+  "@removed_item": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "move_to_title": "Move to",
+  "add_to_trip": "Add to trip",
+  "choose_trip": "Which trip?",
+  "decide_later": "Decide later",
+  "use_as_stay": "Use as your stay",
+  "which_day": "Which day?",
+  "when_label": "When?",
+  "added_to_day": "Added to Day {n}",
+  "@added_to_day": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "added_to_unscheduled": "Saved for later",
+  "stay_updated": "Stay updated",
+  "view_action": "View",
+  "no_trip_here": "You don’t have a trip to {destination} yet.",
+  "@no_trip_here": {
+    "placeholders": {
+      "destination": {
+        "type": "String"
+      }
+    }
+  },
+  "start_day_plan": "Start a plan for this day",
+  "plan_started": "Plan started",
+  "lead_time_note": "Starts {time}",
+  "@lead_time_note": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "cancel": "Cancel",
+  "total_label": "Total",
+  "share_of_total": "{name}’s share",
+  "@share_of_total": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "edit_budget": "Edit budget",
+  "budget_optional_hint": "Leave empty for no budget",
+  "unsaved_plan_hint": "Save this plan to keep your changes.",
+  "booked_ref": "Booked · {ref}",
+  "@booked_ref": {
+    "placeholders": {
+      "ref": {
+        "type": "String"
+      }
+    }
+  },
+  "status_draft": "Draft",
+  "status_booked": "Booked",
+  "style_balanced": "Balanced",
+  "style_value": "Best value",
+  "style_adventure": "Adventure",
+  "style_relaxed": "Relaxed",
+  "style_explorer": "Explorer",
+  "trim_to_budget": "Trim to budget",
+  "replan_rest": "Re-plan around what’s locked",
+  "replan_hint": "Locked activities stay put. Tanova plans the rest again.",
+  "suggest_something": "Find something",
+  "share_itinerary": "Copy itinerary",
+  "itinerary_copied": "Itinerary copied",
+  "ask_tanova": "Ask Tanova",
+  "compare": "Compare",
+  "compare_n": "Compare {count}",
+  "@compare_n": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "compare_pick": "Pick two or three options to compare.",
+  "highlights": "Highlights",
+  "trip_length": "Length",
+  "plan_first_trip": "Plan my first trip",
+  "browse_first": "Browse first",
+  "welcome_subtitle": "Tell Tanova where, when and who’s coming, and it builds the whole trip around you.",
+  "skip_label": "Skip",
+  "next_label": "Next",
+  "back_label": "Back",
+  "pers_who": "Who do you usually travel with?",
+  "group_solo": "Just me",
+  "group_couple": "The two of us",
+  "group_family": "Family with kids",
+  "group_friends": "Friends",
+  "pers_love": "What do you love?",
+  "int_safari": "Safari",
+  "int_adventure": "Adventure",
+  "int_beach": "Beach and sea",
+  "int_culture": "Culture",
+  "int_food": "Food and wine",
+  "int_relaxing": "Relaxing",
+  "pers_pace": "How do you like to travel?",
+  "pace_relaxed": "Relaxed",
+  "pace_relaxed_desc": "A little each day, and time to breathe.",
+  "pace_balanced": "Balanced",
+  "pace_balanced_desc": "A good mix of doing and resting.",
+  "pace_packed": "Packed",
+  "pace_packed_desc": "See and do as much as possible.",
+  "pers_done": "Start planning",
+  "auth_title": "Log in or sign up",
+  "auth_reason_save": "Sign in to save your trip.",
+  "auth_reason_book": "Sign in to book your trip.",
+  "auth_reason_wallet": "Sign in to see your vouchers.",
+  "country_code_label": "Country code",
+  "use_passkey": "Use a passkey",
+  "code_wrong": "That code isn’t right. Check it and try again.",
+  "code_expired": "That code has expired.",
+  "code_locked": "Too many tries. Send a new code to try again.",
+  "send_new_code": "Send a new code",
+  "change_contact": "Wrong number or email? Change it",
+  "about_you_title": "Nice to meet you",
+  "marketing_optin": "Send me trip ideas and offers. I can stop any time.",
+  "biometrics_title": "Turn on Face ID?",
+  "biometrics_body": "Open LuxSav and your vouchers without waiting for a code next time.",
+  "turn_on": "Turn on",
+  "not_now": "Not now",
+  "kept_your_stuff": "Kept {drafts, plural, =1{1 draft} other{{drafts} drafts}} and {saved, plural, =1{1 saved place} other{{saved} saved places}}.",
+  "@kept_your_stuff": {
+    "placeholders": {
+      "drafts": {
+        "type": "int"
+      },
+      "saved": {
+        "type": "int"
+      }
+    }
+  },
+  "passkey_label": "Passkey",
+  "face_id_label": "Face ID",
+  "marketing_label": "Trip ideas and offers",
+  "delete_account": "Delete account",
+  "delete_account_title": "Delete your account?",
+  "delete_account_body": "This removes your profile, saved places, companions and trips from this phone. It can’t be undone.",
+  "delete_confirm": "Delete everything",
+  "signed_in_as": "Signed in as",
+  "notif_title": "Stay in the loop",
+  "notif_body": "Get a heads-up about pick-up times and changes to your trip. Nothing else.",
+  "allow_notifications": "Allow notifications",
+  "nu_morning_h": "Plan your day in {city}",
+  "@nu_morning_h": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "nu_afternoon_h": "Need an excursion in {city}, today?",
+  "@nu_afternoon_h": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "nu_afternoon_cta": "Plan my afternoon",
+  "nu_late_h": "Still time for an excursion in {city}?",
+  "@nu_late_h": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "nu_late_cta": "Plan the rest of today",
+  "nu_evening_h": "Tonight in {city}?",
+  "@nu_evening_h": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "nu_evening_cta": "Plan my evening",
+  "nu_tomorrow_h": "Plan tomorrow in {city}",
+  "@nu_tomorrow_h": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "nu_tomorrow_cta": "Plan tomorrow",
+  "nu_rain_h": "Rain in {city}? Here are dry ideas.",
+  "@nu_rain_h": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "nu_rain_cta": "Plan a dry day",
+  "nu_heat_h": "Hot in {city}? Get out on the water.",
+  "@nu_heat_h": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "nu_heat_cta": "Plan a cool day",
+  "nu_cold_h": "Chilly in {city}? Warm, indoor picks.",
+  "@nu_cold_h": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "nu_cold_cta": "Plan a warm day",
+  "nu_storm_h": "Storms in {city}. Indoor ideas, or wait it out.",
+  "@nu_storm_h": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "nu_storm_cta": "Plan an indoor day",
+  "nu_dur_hm": "{h} h {m} min",
+  "@nu_dur_hm": {
+    "placeholders": {
+      "h": {
+        "type": "int"
+      },
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "nu_dur_h": "{h} h",
+  "@nu_dur_h": {
+    "placeholders": {
+      "h": {
+        "type": "int"
+      }
+    }
+  },
+  "nu_dur_m": "{m} min",
+  "@nu_dur_m": {
+    "placeholders": {
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "wx_sunny": "Sunny",
+  "wx_clear": "Clear",
+  "wx_partly_cloudy": "Partly cloudy",
+  "wx_cloudy": "Cloudy",
+  "wx_foggy": "Foggy",
+  "wx_rainy": "Rain",
+  "wx_snowy": "Snow",
+  "wx_stormy": "Thunderstorms",
+  "wx_feels_hilo": "Feels {feels}° · H {hi}° · L {lo}°",
+  "@wx_feels_hilo": {
+    "placeholders": {
+      "feels": {
+        "type": "int"
+      },
+      "hi": {
+        "type": "int"
+      },
+      "lo": {
+        "type": "int"
+      }
+    }
+  },
+  "wx_wind": "Wind {kph} km/h",
+  "@wx_wind": {
+    "placeholders": {
+      "kph": {
+        "type": "int"
+      }
+    }
+  },
+  "wx_rain_chance": "{p}% chance of rain",
+  "@wx_rain_chance": {
+    "placeholders": {
+      "p": {
+        "type": "int"
+      }
+    }
+  },
+  "nu_why_outdoor": "Good conditions for getting out and about.",
+  "nu_why_rain": "Indoors while it rains: aquariums, museums, tastings.",
+  "nu_why_heat": "On the water while it’s hot: cruises, rivers, pools.",
+  "nu_why_cold": "Warm and indoors while it’s cold.",
+  "nu_why_storm": "Storms about. Stay under cover.",
+  "pick_rain": "Indoors while it rains",
+  "pick_cold": "Warm and indoors",
+  "pick_heat": "On the water in the heat",
+  "pick_sunset": "Best around sunset",
+  "pick_fits_time": "Fits the time you have",
+  "pick_interest": "Matches what you love",
+  "pick_near": "Close by",
+  "nu_see_all": "See all",
+  "nu_where_title": "Where are you today?",
+  "nu_where_body": "We only use your location to find what’s near you. It isn’t stored.",
+  "nu_use_location": "Use my location",
+  "nu_choose_place": "Or choose where you are",
+  "nu_denied_body": "Location is off for LuxSav. Choose where you are, or turn it on in settings.",
+  "nu_open_settings": "Open settings",
+  "nu_far_title": "Not in a LuxSav destination yet",
+  "nu_far_body": "Planning a trip? {city} is {temp}° and {cond}.",
+  "@nu_far_body": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      },
+      "temp": {
+        "type": "int"
+      },
+      "cond": {
+        "type": "String"
+      }
+    }
+  },
+  "nu_far_cta": "Plan a trip",
+  "nu_no_weather": "Weather isn’t available right now.",
+  "nu_updated_ago": "Updated {ago} ago",
+  "@nu_updated_ago": {
+    "placeholders": {
+      "ago": {
+        "type": "String"
+      }
+    }
+  },
+  "nu_try_again": "Try again",
+  "nu_place_time": "{city} time",
+  "@nu_place_time": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "nu_today_in": "Today in {city}",
+  "@nu_today_in": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "nu_next_up": "Next up · {time}",
+  "@nu_next_up": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "nu_change_place": "Change place",
+  "dp_title": "Plan my day",
+  "dp_day_label": "Day",
+  "dp_today": "Today",
+  "dp_tomorrow": "Tomorrow",
+  "dp_when_label": "When",
+  "dp_when_now": "From now",
+  "dp_when_anytime": "Any time",
+  "dp_when_morning": "Morning",
+  "dp_when_afternoon": "Afternoon",
+  "dp_when_full": "Full day",
+  "dp_when_past": "{when}, already past",
+  "@dp_when_past": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "dp_who_label": "Who’s going",
+  "dp_vibe_label": "What you like",
+  "dp_vibe_hint": "Pick a few, or none.",
+  "dp_budget_label": "Budget for the group",
+  "dp_budget_optional": "Optional. Leave empty for no limit.",
+  "dp_build": "Build my day",
+  "dp_no_weather": "We need the weather to plan a day. Try again in a moment.",
+  "dp_building_1": "Checking the weather in {city}…",
+  "@dp_building_1": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "dp_building_2": "Picking things that fit your time…",
+  "dp_building_3": "Working out the travel between them…",
+  "dp_options_h": "Ways to spend your day",
+  "dp_options_sub": "Chosen for the weather and the time left in {city}.",
+  "@dp_options_sub": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "dp_style_best": "Best fit",
+  "dp_style_easy": "Easiest",
+  "dp_style_adv": "Adventurous",
+  "dp_total_for": "{total} for {count, plural, =1{1 person} other{{count} people}}",
+  "@dp_total_for": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dp_travel_min": "{m} min travel",
+  "@dp_travel_min": {
+    "placeholders": {
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "dp_travel_unknown": "Allow time between stops",
+  "dp_stops_n": "{count, plural, =1{1 stop} other{{count} stops}}",
+  "@dp_stops_n": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dp_rain_likely": "Rain likely",
+  "dp_none_h": "Nothing fits that time",
+  "dp_none_body": "Try another part of the day, or plan tomorrow.",
+  "dp_change_time": "Change the time",
+  "dp_plan_tomorrow": "Plan tomorrow",
+  "dp_title_today_rest": "Rest of today in {city}",
+  "@dp_title_today_rest": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "dp_title_today_morning": "This morning in {city}",
+  "@dp_title_today_morning": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "dp_title_today_afternoon": "This afternoon in {city}",
+  "@dp_title_today_afternoon": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "dp_title_today_full": "Today in {city}",
+  "@dp_title_today_full": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "dp_title_tom_rest": "Tomorrow in {city}",
+  "@dp_title_tom_rest": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "dp_title_tom_morning": "Tomorrow morning in {city}",
+  "@dp_title_tom_morning": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "dp_title_tom_afternoon": "Tomorrow afternoon in {city}",
+  "@dp_title_tom_afternoon": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "dp_title_tom_full": "Tomorrow, all day in {city}",
+  "@dp_title_tom_full": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "dp_map_label": "Map of your day, {count, plural, =1{1 stop} other{{count} stops}}",
+  "@dp_map_label": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dp_route": "Your route",
+  "dp_travel_drive": "≈ {m} min by car",
+  "@dp_travel_drive": {
+    "placeholders": {
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "dp_travel_walk": "≈ {m} min on foot",
+  "@dp_travel_walk": {
+    "placeholders": {
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "dp_swap_indoor": "Swap for an indoor option",
+  "dp_swapped_indoor": "Swapped for {name}",
+  "@dp_swapped_indoor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dp_no_indoor": "No indoor option fits this time.",
+  "dp_rain_at": "Rain chance {p}% around this time.",
+  "@dp_rain_at": {
+    "placeholders": {
+      "p": {
+        "type": "int"
+      }
+    }
+  },
+  "dp_no_positions": "Map pins arrive with live data. Times here are estimates.",
+  "dp_show_on_map": "Show on map",
+  "nu_live_now": "Happening now · until {time}",
+  "@nu_live_now": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "nu_leave_by": "Leave by {time}",
+  "@nu_leave_by": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "nu_leave_by_travel": "Leave by {time} · {travel}",
+  "@nu_leave_by_travel": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "travel": {
+        "type": "String"
+      }
+    }
+  },
+  "nu_directions": "Directions",
+  "nu_voucher": "Voucher",
+  "nu_later": "Later: {time} {name}",
+  "@nu_later": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "nu_day_done": "That’s everything for today. Enjoy your evening.",
+  "nu_live_rain": "Rain around this time ({p}%). Review your day?",
+  "@nu_live_rain": {
+    "placeholders": {
+      "p": {
+        "type": "int"
+      }
+    }
+  },
+  "nu_review_day": "Review day",
+  "nu_no_voucher": "No voucher for this stop.",
+  "nu_close": "Close",
+  "hub_h": "What are we planning?",
+  "hub_plan_trip": "Plan a trip",
+  "hub_recent": "Recent plans",
+  "meet_title": "Meet Tanova",
+  "meet_1": "Plans a day, or a whole trip, around the weather, the time and who’s coming.",
+  "meet_2": "Splits the group when you want to do different things, and keeps to your budget.",
+  "meet_3": "You’re always in charge: change anything, undo it, or just ask.",
+  "meet_start": "Get started",
+  "wx_hilo": "H {hi}° · L {lo}°",
+  "@wx_hilo": {
+    "placeholders": {
+      "hi": {
+        "type": "int"
+      },
+      "lo": {
+        "type": "int"
+      }
+    }
+  },
+  "day_add": "Add",
+  "day_n_things": "{count, plural, =0{Nothing yet} =1{1 thing} other{{count} things}}",
+  "@day_n_things": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "day_open": "Show day",
+  "day_close": "Hide day",
+  "trip_where": "Where to?",
+  "trip_hint_incomplete": "Choose where and when to continue",
+  "trip_quick_budget": "Quick pick",
+  "nu_food_none": "No restaurants found close by.",
+  "nu_food_failed": "Couldn’t load places. Check your connection.",
+  "nu_kind_restaurant": "Restaurant",
+  "nu_kind_cafe": "Café",
+  "nu_places_credit": "LuxSav’s own places come first. The others are not listed by LuxSav. Places © OpenStreetMap contributors",
+  "wallet_add_google": "Add to Google Wallet",
+  "wallet_add_apple": "Add to Apple Wallet",
+  "wallet_added_google": "In Google Wallet",
+  "wallet_added_apple": "In Apple Wallet",
+  "wallet_add_all_google": "Add all to Google Wallet",
+  "wallet_add_all_apple": "Add all to Apple Wallet",
+  "wallet_all_added_google": "All in Google Wallet",
+  "wallet_all_added_apple": "All in Apple Wallet",
+  "wallet_show_code": "Show code",
+  "wallet_copy": "Copy",
+  "wallet_ref_copied": "Reference copied",
+  "wallet_preview_note": "Preview: the pass is created once LuxSav’s wallet service is connected.",
+  "wallet_stays": "Stays",
+  "wallet_scan_hint": "Show this code at the gate or the lodge.",
+  "wallet_ticket": "Ticket",
+  "wallet_all_trips": "All trips",
+  "wallet_failed": "Couldn’t add it to your wallet. Try again.",
+  "pick_start_day": "Pick your first day",
+  "pick_end_day": "Now pick your last day",
+  "from_label": "From",
+  "to_label": "To",
+  "confirm_dates": "Confirm dates",
+  "confirm_day": "Confirm day",
+  "choose_time": "Choose a time",
+  "confirm_time": "Confirm time",
+  "midday": "Midday",
+  "evening": "Evening",
+  "nu_sunrise_line": "Sunrise {time}",
+  "@nu_sunrise_line": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "nu_sunset_line": "Sunset {time}",
+  "@nu_sunset_line": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "nu_full_board": "Full board",
+  "nu_package_nights": "{nights} nights · full board",
+  "@nu_package_nights": {
+    "placeholders": {
+      "nights": {
+        "type": "int"
+      }
+    }
+  },
+  "notif_settings": "Notification settings",
+  "notif_empty_title": "You’re all caught up",
+  "notif_empty_body": "Trip updates, pickup reminders and offers will show up here.",
+  "notif_mark_all_read": "Mark all as read",
+  "notif_clear_all": "Clear all",
+  "notif_today": "Today",
+  "notif_earlier": "Earlier",
+  "notif_new": "New",
+  "notif_settings_intro": "Choose what Tanova tells you, and when.",
+  "notif_pref_trip_updates": "Trip updates",
+  "notif_pref_bookings": "Booking confirmations",
+  "notif_pref_pickup": "Reminders before pickup",
+  "notif_pref_offers": "Offers and inspiration",
+  "saved_drafts_title": "Trip drafts",
+  "saved_drafts_sub": "Plans you haven’t booked yet",
+  "saved_places_title": "Places and services",
+  "saved_import_trip": "Import a trip",
+  "trips_empty_booked": "No booked trips yet",
+  "trips_empty_booked_hint": "Book a plan and it lands here. Drafts stay in Saved.",
+  "trips_see_drafts": "See my drafts",
+  "draft_n_days": "{count, plural, =1{1-day draft} other{{count}-day draft}}",
+  "@draft_n_days": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "plan_transport_title": "Getting about",
+  "plan_transport_sub": "Transfers, or a car with or without a driver",
+  "transport_mode_transfer": "Simple transfers",
+  "transport_mode_driver": "Car hire with driver",
+  "transport_mode_self": "Car hire, no driver",
+  "transport_mode_transfer_sub": "Airport and activity pickups, one price each",
+  "transport_mode_driver_sub": "A driver and a car, fuel included",
+  "transport_mode_self_sub": "A car for you to drive",
+  "transport_from_price": "From {price}",
+  "@transport_from_price": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "n_transfers": "{count, plural, =1{1 transfer} other{{count} transfers}}",
+  "@n_transfers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "remove_transport": "Remove",
+  "no_transport": "No transport yet",
+  "transport_group_other": "Passes and own transport",
+  "notif_n_new": "{count, plural, =1{1 new} other{{count} new}}",
+  "@notif_n_new": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notif_booking_title": "Booking confirmed",
+  "notif_booking_body": "{title} is booked. Your reference is {reference}.",
+  "@notif_booking_body": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "notif_today_title": "Your trip to {city} starts today",
+  "@notif_today_title": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "notif_today_body": "Your vouchers are in Wallet, ready to show, even offline.",
+  "notif_soon_title": "{city} is {days, plural, =1{tomorrow} other{{days} days away}}",
+  "@notif_soon_title": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "notif_soon_body": "Check your plan and pickup times, and have your vouchers to hand.",
+  "notif_welcome_title": "Welcome to LuxSav",
+  "notif_welcome_body": "Tell Tanova where you’re going and it builds the trip. Booking reminders will show up here.",
+  "saved_remove_draft_title": "Remove this draft?",
+  "saved_remove_draft_body": "“{title}” will be deleted from this phone.",
+  "@saved_remove_draft_body": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "saved_remove_draft": "Remove draft",
+  "pdf_trip_plan": "Trip plan",
+  "pdf_scan_to_import": "Scan in the LuxSav app to import this trip",
+  "pdf_nothing_planned": "Nothing planned yet",
+  "pdf_stay_and_travel": "Where you stay and how you get about",
+  "pdf_cost": "What it costs",
+  "pdf_import_eyebrow": "Take it with you",
+  "pdf_import_title": "Import this trip into LuxSav",
+  "pdf_import_steps": "1. Open LuxSav Companion.\n2. Go to Saved and tap the scan icon.\n3. Scan this code. The trip arrives as a draft you can edit.",
+  "pdf_made_for": "Made for",
+  "pdf_by": "by",
+  "policies_title": "Privacy and policies",
+  "share_trip_title": "Share this trip",
+  "share_failed": "Couldn’t share it. Try again.",
+  "share_code_copied": "Trip code copied",
+  "share_qr_label": "QR code for this trip",
+  "share_too_long": "This trip is too big for a QR code. Share the PDF, or copy the trip code and send it.",
+  "share_scan_hint": "A friend scans this in LuxSav (Saved, then the scan icon) and gets the same plan as their own draft.",
+  "share_pdf": "Share as PDF",
+  "share_as_text": "Send as text",
+  "share_copy_code": "Copy trip code",
+  "share_privacy": "The code and PDF hold the plan and first names, not your contact details or booking reference.",
+  "import_not_luxsav": "That isn’t a LuxSav trip code.",
+  "import_intro": "Scan a friend’s trip code, or paste it",
+  "import_camera_off": "The camera isn’t available. Paste the trip code below instead.",
+  "import_paste_title": "Or paste a trip code",
+  "import_paste_hint": "luxsav://trip/…",
+  "import_paste": "Paste",
+  "import_button": "Import trip",
+  "import_found": "Trip found",
+  "import_add": "Add to my drafts",
+  "package_itinerary": "Itinerary",
+  "package_day_n": "Day {day}",
+  "@package_day_n": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "package_included": "What’s included",
+  "package_inc_stay": "{nights, plural, =1{1 night} other{{nights} nights}} of accommodation, {board}",
+  "@package_inc_stay": {
+    "placeholders": {
+      "nights": {
+        "type": "int"
+      },
+      "board": {
+        "type": "String"
+      }
+    }
+  },
+  "package_inc_transfers": "Airport and other transfers as listed",
+  "package_inc_meals": "Meals as listed in the itinerary",
+  "package_view_activity": "View activity",
+  "package_times_note": "Times are a guide. Your guide or lodge confirms them when you book.",
+  "board_full": "Full board",
+  "board_half": "Half board",
+  "board_bnb": "Bed and breakfast",
+  "transport_group_transfers": "Simple transfers",
+  "transport_group_driver": "Car hire with driver",
+  "transport_group_self": "Car hire, no driver",
+  "pdf_travellers": "Travellers",
+  "today_next_trip": "Your next trip",
+  "today_wallet": "Wallet",
+  "policies_subtitle": "Privacy, terms, cancellations and what’s what",
+  "notif_inbox_title": "Notifications",
+  "transport_short_transfer": "Transfers",
+  "transport_short_driver": "With driver",
+  "transport_short_self": "No driver",
+  "notif_birthday_title": "It's {name}'s birthday",
+  "@notif_birthday_title": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notif_birthday_body": "{date}, during your trip to {city}. Worth marking with a nice dinner?",
+  "@notif_birthday_body": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "notif_occasion_title": "{occasion} is coming up",
+  "@notif_occasion_title": {
+    "placeholders": {
+      "occasion": {
+        "type": "String"
+      }
+    }
+  },
+  "notif_occasion_body": "{country} marks it on {date}.",
+  "@notif_occasion_body": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "nu_tonight_heading": "Tonight",
+  "nu_tonight_birthday": "It's {name}'s birthday today",
+  "@nu_tonight_birthday": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "occasion_banner_today": "Today is {occasion} in {country}",
+  "@occasion_banner_today": {
+    "placeholders": {
+      "occasion": {
+        "type": "String"
+      },
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "occasion_banner_soon": "{occasion} in {days, plural, =1{1 day} other{{days} days}}, in {country}",
+  "@occasion_banner_soon": {
+    "placeholders": {
+      "occasion": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      },
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "plan_birthday_note": "It's {name}'s birthday on {date}, during this trip.",
+  "@plan_birthday_note": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "birthday_label": "Birthday",
+  "add_birthday": "Add a birthday",
+  "nu_add_stop": "Add a stop",
+  "nu_suggested_today": "Suggested for today",
+  "nu_suggested_tomorrow": "Suggested for tomorrow",
+  "nu_eat_nearby": "Eat nearby",
+  "pkg_from": "From",
+  "pkg_view_all": "View all packages",
+  "pkg_handpicked_sub": "Stays with everything arranged",
+  "rest_pick": "LuxSav pick",
+  "rest_open_until": "Open until {time}",
+  "@rest_open_until": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "rest_opens_at": "Opens {time}",
+  "@rest_opens_at": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "rest_hours": "Hours",
+  "rest_website": "Website",
+  "rest_offered_by": "Offered by {name}",
+  "@rest_offered_by": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rest_pay_there": "Pay at the restaurant",
+  "rest_price_from_us": "About {price} per person",
+  "@rest_price_from_us": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "dp_when_evening": "Evening",
+  "dp_title_today_evening": "This evening in {city}",
+  "@dp_title_today_evening": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "dp_title_tom_evening": "Tomorrow evening in {city}",
+  "@dp_title_tom_evening": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "dp_occasion_label": "What’s the occasion?",
+  "dp_occasion_hint": "Optional. Tanova plans around it, and books a table where it fits.",
+  "dp_occasion_any": "Just a day out",
+  "dp_th_night_out": "Night out",
+  "dp_th_night_out_sub": "Dinner, drinks and something lively",
+  "dp_th_dinner_date": "Dinner date",
+  "dp_th_dinner_date_sub": "Something scenic, then a table for two",
+  "dp_th_picnic": "Picnic",
+  "dp_th_picnic_sub": "A lovely spot, and lunch to match",
+  "dp_th_event": "Live event",
+  "dp_th_event_sub": "Shows, markets and festivals",
+  "dp_th_family": "Family day",
+  "dp_th_family_sub": "Easy for all ages, lunch included",
+  "dp_th_celebration": "Celebration",
+  "dp_th_celebration_sub": "A special evening, done properly",
+  "dp_th_foodie": "Foodie day",
+  "dp_th_foodie_sub": "Lunch, dinner and what’s in between",
+  "dp_title_theme": "{label} in {city}",
+  "@dp_title_theme": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "dp_title_theme_tom": "{label} in {city}, tomorrow",
+  "@dp_title_theme_tom": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "dp_excl_meals": "excluding meals",
+  "budget_min_note": "The minimum is {amount}, so that is what we’ll plan with.",
+  "@budget_min_note": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "dp_th_any": "Anything",
+  "dp_th_any_sub": "No occasion, just a great day",
+  "dt_eat_heading": "Where to eat",
+  "dt_trips_heading": "Day trips",
+  "dt_only_note": "Day trips run five hours or more, so none fit this time of day.",
+  "dt_only_heading": "Try one of these tables instead",
+  "dt_try_full_day": "See full-day trips",
+  "boot_offline_title": "Let’s get you connected",
+  "boot_offline_body": "LuxSav needs to load its destinations, stays and experiences once. After that it works with what it has saved, even with no signal.",
+  "boot_retry": "Try again",
+  "boot_loading": "Loading LuxSav…",
+  "stage_offset_start": "Start",
+  "stage_offset_min": "+{minutes} min",
+  "@stage_offset_min": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "nu_plan_with_tanova": "Plan with Tanova",
+  "results_built_for_you": "Built for you",
+  "results_ready_made": "Ready-made packages",
+  "results_ready_made_note": "Bookable as they are, and short enough to fit your dates and budget.",
+  "tanova_unreachable": "Tanova couldn’t reach the planner just now. Check your connection and try again.",
+  "dp_unreachable_h": "Tanova couldn’t plan your day",
+  "dp_unreachable_body": "The planner didn’t answer. Check your connection and try again.",
+  "dp_try_again": "Try again",
+  "auth_tab_login": "Log in",
+  "auth_tab_signup": "Create account",
+  "auth_email": "Email",
+  "auth_password": "Password",
+  "auth_password_new": "Choose a password",
+  "auth_password_rule": "At least 8 characters.",
+  "auth_phone_optional": "Phone number (optional)",
+  "auth_terms_agree": "I agree to the",
+  "auth_terms_link": "Terms of use",
+  "auth_terms_and": "and",
+  "auth_privacy_link": "Privacy policy",
+  "auth_forgot": "Forgot your password?",
+  "auth_forgot_sent": "If there is an account for that email, we’ve sent a link to choose a new password.",
+  "auth_email_first": "Enter your email first.",
+  "auth_login_cta": "Log in",
+  "auth_signup_cta": "Create account",
+  "auth_email_invalid": "Enter a valid email.",
+  "auth_name_needed": "Enter your first and last name.",
+  "auth_terms_needed": "Please agree to the terms to continue.",
+  "auth_password_short": "Use at least 8 characters.",
+  "auth_show": "Show password",
+  "auth_hide": "Hide password",
+  "auth_signup_note": "We’ll use your email for booking confirmations and receipts.",
+  "delete_account_password": "Your password",
+  "delete_account_password_needed": "Enter your password to delete your account.",
+  "save_failed": "We couldn’t save that. Check your connection and try again.",
+  "signed_in_email": "Signed in with your email and password",
+  "payment_wait_body": "We opened the payment page in your browser. Once you’ve paid, come back here. We’ll check for you.",
+  "payment_later": "Pay later",
+  "payment_later_note": "Your booking is saved. You can pay for it any time from My bookings.",
+  "payment_secure_note": "You’ll pay on a secure page and choose how. Nothing is charged until you pay there.",
+  "book_signin_reason": "Sign in to book. Your bookings are kept with your account.",
+  "book_not_here_title": "Nothing to pay ahead",
+  "book_not_here_body": "Nothing in this plan is booked ahead: meals are paid at the restaurant. Add a stay or an activity and the whole trip books here on one bill.",
+  "book_not_here_ok": "OK",
+  "book_not_bookable": "This one can’t be booked online right now. Please try another date or choose something else.",
+  "book_pick_date": "Choose a date first.",
+  "booking_message": "Message LuxSav about it",
+  "booking_message_text": "Hello LuxSav, about my booking {title} ({reference}):",
+  "@booking_message_text": {"placeholders": {"title": {"type": "String"}, "reference": {"type": "String"}}},
+  "chat_offline": "I could not reach LuxSav just now. Check your connection and try again.",
+  "chat_thinking": "Thinking…",
+  "chat_whatsapp": "Talk to LuxSav on WhatsApp",
+  "n_reviews": "{count, plural, =1{1 review} other{{count} reviews}}",
+  "@n_reviews": {"placeholders": {"count": {"type": "int"}}},
+  "rating_semantics": "Rated {score} out of 5 from {count, plural, =1{1 review} other{{count} reviews}}",
+  "@rating_semantics": {"placeholders": {"score": {"type": "String"}, "count": {"type": "int"}}},
+  "rate_booking": "Rate it",
+  "review_pending_note": "Thank you! LuxSav will publish your review shortly.",
+  "wallet_pickup": "Pick-up: {place}",
+  "@wallet_pickup": {"placeholders": {"place": {"type": "String"}}},
+  "wallet_checked_in": "Checked in",
+  "book_busy": "Booking…",
+  "pay_bank_transfer": "Bank transfer",
+  "payment_cancelled_message": "You left the payment page without paying. Nothing was charged. Open it again when you are ready.",
+  "open_in_maps": "Open in Maps",
+  "my_bookings": "My bookings",
+  "my_bookings_none_h": "No bookings yet",
+  "my_bookings_none_body": "When you book an activity, it appears here with its status.",
+  "booking_status_awaiting": "Awaiting payment",
+  "booking_status_partial": "Part paid",
+  "booking_status_paid": "Paid",
+  "booking_status_confirmed": "Confirmed",
+  "booking_status_completed": "Completed",
+  "booking_status_cancelled": "Cancelled",
+  "booking_pay_now": "Pay now",
+  "booking_cancel": "Cancel booking",
+  "booking_cancel_confirm": "Cancel this booking? Nothing has been charged.",
+  "booking_load_failed": "We couldn’t load your bookings. Check your connection and try again.",
+  "book_pay_now": "Pay now",
+  "waitlist_title": "That day is full",
+  "waitlist_offer": "Want us to tell you if a place opens up?",
+  "waitlist_yes": "Tell me",
+  "waitlist_no": "No thanks",
+  "waitlist_joined": "You’re on the list. We’ll tell you if a place opens up.",
+  "book_charged_usd_note": "Prices in other currencies are a guide. You’re charged in US dollars: {amount}.",
+  "@book_charged_usd_note": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "payment_step_of": "Payment {n} of {total}",
+  "@payment_step_of": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "payment_step_next": "Paid. Opening the next payment page…",
+  "payment_open_again": "Open the payment page again",
+  "payment_bank_note": "If you chose a bank transfer, your booking stays awaiting payment until the business confirms it arrived.",
+  "home_plan_prompt": "Plan a trip with Tanova",
+  "home_plan_prompt_sub": "Where, when and who’s coming",
+  "home_featured": "Featured · {place}",
+  "@home_featured": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "home_quick_plan": "Plan a trip",
+  "home_destinations_title": "Destinations",
+  "home_destinations_sub": "Where LuxSav takes you",
+  "home_experiences_title": "Experiences you’ll love",
+  "home_experiences_sub": "Hand-picked, priced and ready to book",
+  "home_near_title": "Travelling now?",
+  "home_near_sub": "See what’s good near you today",
+  "home_concierge_title": "Talk to a LuxSav concierge",
+  "home_concierge_sub": "Real people on WhatsApp, day and night",
+  "onb_skip": "Skip",
+  "onb_page": "{n} of {total}",
+  "@onb_page": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "onb_transport_eyebrow": "Seamless transport",
+  "onb_transport_title": "Elegance at\nevery mile",
+  "onb_transport_body": "From helicopter transfers to chauffeured cars and private drivers, every journey between your stay and your experiences is as refined as the places themselves.",
+  "onb_transport_f1": "Helicopter transfers and scenic flights",
+  "onb_transport_f2": "A car with driver, or self-drive",
+  "onb_transport_f3": "Every pick-up includes your return",
+  "onb_safari_eyebrow": "Wild, up close",
+  "onb_safari_title": "Days you’ll talk\nabout for years",
+  "onb_safari_body": "Game drives, walking safaris and sundowner cruises, chosen for your dates and priced before you book.",
+  "onb_safari_f1": "Game drives at first light",
+  "onb_safari_f2": "Guides who know every track",
+  "onb_safari_f3": "Sundowners on the water",
+  "onb_stays_eyebrow": "Where you’ll wake up",
+  "onb_stays_title": "Stays worth\nthe journey",
+  "onb_stays_body": "Lodges, desert camps and suites, matched to your budget, with every night, meal and transfer on one bill.",
+  "onb_stays_f1": "Hand-picked lodges, camps and suites",
+  "onb_stays_f2": "Meals and transfers arranged",
+  "onb_stays_f3": "One bill, paid once",
+  "home_daytrips_title": "Day trips",
+  "home_daytrips_sub": "Out by morning, back by sundowners",
+  "home_quick_daytrips": "Day trips"
 }

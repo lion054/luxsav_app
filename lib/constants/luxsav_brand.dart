@@ -1,47 +1,45 @@
 import 'package:flutter/material.dart';
 
-/// LuxSav brand colours, copied from the luxsav.com stylesheet
-/// (`public/css/tsoka/tsoka.css`, `:root`). The website is the source of truth:
-/// change a value there first, then here.
+/// LuxSav's colours: green and champagne gold on white, with charcoal text.
+/// The green, gold, charcoal and border come from luxsav.com's stylesheet
+/// (`public/css/tsoka/tsoka.css`, `:root`). The app is deliberately whiter than
+/// the website: backgrounds are pure white, and the quiet fills are a very
+/// light tint of the brand green rather than cream or beige.
 class LuxColors {
   LuxColors._();
 
-  /// `--lux-primary`. Primary buttons, selected tab, key headers.
+  /// `--lux-primary`. Primary buttons, selected tab, key headers, and accent
+  /// text and icons on white.
   static const green = Color(0xFF1F4D3A);
 
   /// `--lux-primary-hover`. Pressed states.
   static const greenHover = Color(0xFF2E6B53);
 
-  /// `--tsoka-gold`. The accent — only on dark surfaces, and to mark anything
-  /// Tanova suggested. Too pale for text on light backgrounds.
+  /// `--tsoka-gold`. The accent on dark and green surfaces, and on anything
+  /// Tanova suggested. Too pale for text or icons on white: use [green] there.
   static const gold = Color(0xFFD6B87A);
 
-  /// `--tsoka-gold-on-light`. Gold for text and icons on light backgrounds,
-  /// where [gold] fails contrast (the site uses this for the same reason).
-  static const goldOnLight = Color(0xFF7A5C28);
-
-  /// `--tsoka-ivory`. App background.
-  static const ivory = Color(0xFFF6F5F1);
-
-  /// `--tsoka-cream`. Section and alternate card backgrounds.
-  static const cream = Color(0xFFEAE7E0);
-
-  /// `--tsoka-charcoal`. Text.
-  static const charcoal = Color(0xFF1C1C1C);
-
-  /// `--lux-border`. Hairline borders.
-  static const border = Color(0xFFD9D9D9);
-
+  /// Backgrounds, cards and sheets.
   static const white = Color(0xFFFFFFFF);
 
-  /// Muted text on light backgrounds (5:1 on [ivory]).
-  static const mutedOnLight = Color(0xFF6B6A64);
+  /// A whisper of the brand green: chips, inputs, the weather panel and other
+  /// quiet fills on white.
+  static const tint = Color(0xFFF2F6F4);
 
-  // luxsav.com has no dark mode. These are derived from the brand so the
-  // app's existing dark mode stays usable; they need design sign-off.
-  static const darkSurface = Color(0xFF262624);
-  static const darkBorder = Color(0xFF3A3A36);
-  static const mutedOnDark = Color(0xFFA3A19A);
+  /// `--lux-text-main`. Text.
+  static const charcoal = Color(0xFF1C1C1C);
+
+  /// `--lux-text-secondary`. Secondary text on white (6.4:1).
+  static const muted = Color(0xFF5F5F5F);
+
+  /// `--lux-border`. Hairline borders and dividers.
+  static const border = Color(0xFFD9D9D9);
+
+  // luxsav.com has no dark mode. These are neutral, so the app's dark mode
+  // carries no warm cast; they need design sign-off.
+  static const darkSurface = Color(0xFF262626);
+  static const darkBorder = Color(0xFF3A3A3A);
+  static const mutedOnDark = Color(0xFFA3A3A3);
 }
 
 /// Corner radii, from luxsav.com (`--radius-*` and `.tsoka-btn`).

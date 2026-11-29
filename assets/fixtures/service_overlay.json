@@ -1,0 +1,1168 @@
+{
+  "_note": "Dummy planning data for the template. luxsav.com has no time of day, age limits, group limits or activity stages, so they live here, keyed by service id. Anything not listed falls back to the keyword rules in lib/data/service_overlay.dart. 'at' is minutes after the start time. Packages also carry board, nights and a day-by-day itinerary with clock times ('at' is HH:MM); the itineraries are placeholder content until luxsav.com supplies them.",
+  "services": {
+    "activity-7": {
+      "start": "08:30",
+      "stages": [
+        {
+          "at": 0,
+          "title": "Meet at the bridge",
+          "detail": "Check in with your voucher at the Victoria Falls Bridge visitor centre."
+        },
+        {
+          "at": 10,
+          "title": "Safety briefing and harness fitting",
+          "detail": "Guides check every harness and explain the signals."
+        },
+        {
+          "at": 25,
+          "title": "Walk to the launch platform",
+          "detail": "A short walk along the bridge approach with your guide."
+        },
+        {
+          "at": 40,
+          "title": "Zipline across the gorge",
+          "detail": "Fly above the Zambezi with the Falls in view."
+        },
+        {
+          "at": 55,
+          "title": "Photos and certificate",
+          "detail": "Collect your photos before you head back."
+        }
+      ]
+    },
+    "activity-3": {
+      "start": "08:00",
+      "stages": [
+        {
+          "at": 0,
+          "title": "Meet your guide",
+          "detail": "At the main park entrance, with your voucher."
+        },
+        {
+          "at": 20,
+          "title": "Livingstone statue and Devil's Cataract",
+          "detail": "The first viewpoints, where the river drops into the gorge."
+        },
+        {
+          "at": 70,
+          "title": "Main Falls and Rainbow Falls",
+          "detail": "The widest views, with plenty of time for photos. Bring a rain jacket."
+        },
+        {
+          "at": 130,
+          "title": "Danger Point",
+          "detail": "The edge of the gorge, with the Victoria Falls Bridge in view."
+        },
+        {
+          "at": 170,
+          "title": "Back at the entrance",
+          "detail": "Tea, shade and a drop-off if you booked one."
+        }
+      ]
+    },
+    "activity-9": {
+      "slot": "afternoon",
+      "start": "14:00",
+      "max_pax": 6,
+      "stages": [
+        {
+          "at": 0,
+          "title": "Arrival and welcome",
+          "detail": "Meet the handlers and hear how the elephants are looked after."
+        },
+        {
+          "at": 20,
+          "title": "Meet the elephants",
+          "detail": "Get close, ask questions and learn each elephant's name."
+        },
+        {
+          "at": 60,
+          "title": "Walk alongside",
+          "detail": "A slow walk through the bush at the elephants' own pace."
+        },
+        {
+          "at": 120,
+          "title": "Feeding time",
+          "detail": "Hand-feed the herd under the handlers' guidance."
+        },
+        {
+          "at": 165,
+          "title": "Farewell and photos",
+          "detail": "Group photos, then back to the meeting point."
+        }
+      ]
+    },
+    "activity-10": {
+      "slot": "afternoon",
+      "start": "12:00",
+      "stages": [
+        {
+          "at": 0,
+          "title": "Arrival and welcome",
+          "detail": "Meet the handlers and the herd."
+        },
+        {
+          "at": 30,
+          "title": "Time with the elephants",
+          "detail": "A close encounter, guided by the handlers."
+        },
+        {
+          "at": 90,
+          "title": "Lunch",
+          "detail": "A relaxed lunch with a view of the herd."
+        },
+        {
+          "at": 150,
+          "title": "Feeding and photos",
+          "detail": "Feed the elephants and take your photos."
+        },
+        {
+          "at": 175,
+          "title": "Farewell",
+          "detail": "Back to the meeting point."
+        }
+      ]
+    },
+    "activity-8": {
+      "start": "16:30",
+      "min_pax": 2,
+      "stages": [
+        {
+          "at": 0,
+          "title": "Board at the jetty",
+          "detail": "Welcome aboard and a safety talk from the crew."
+        },
+        {
+          "at": 15,
+          "title": "Cruise upriver",
+          "detail": "Welcome drink and snacks as the boat leaves the bank."
+        },
+        {
+          "at": 45,
+          "title": "Wildlife along the banks",
+          "detail": "Hippos, crocodiles and elephants come down to the water."
+        },
+        {
+          "at": 80,
+          "title": "Sunset over the Zambezi",
+          "detail": "The boat stops for the best of the light."
+        },
+        {
+          "at": 110,
+          "title": "Back at the jetty",
+          "detail": "Step off and head to dinner."
+        }
+      ]
+    },
+    "day_trip-4": {
+      "start": "07:00",
+      "stages": [
+        {
+          "at": 0,
+          "title": "Pick-up from your lodge",
+          "detail": "Your guide collects you and the group."
+        },
+        {
+          "at": 45,
+          "title": "Safety talk and kit",
+          "detail": "Life jackets, helmets and paddling instructions."
+        },
+        {
+          "at": 75,
+          "title": "Hike down to the river",
+          "detail": "A steep trail into the Batoka Gorge."
+        },
+        {
+          "at": 105,
+          "title": "First run of rapids",
+          "detail": "Raft through the first big rapids with your guide."
+        },
+        {
+          "at": 210,
+          "title": "Riverside lunch",
+          "detail": "Rest, eat and swap stories on the bank."
+        },
+        {
+          "at": 270,
+          "title": "Second run",
+          "detail": "More rapids, with time to swim in the calm stretches."
+        },
+        {
+          "at": 360,
+          "title": "Hike out",
+          "detail": "Climb out of the gorge, or take the optional carry."
+        },
+        {
+          "at": 405,
+          "title": "Drop-off at your lodge",
+          "detail": "Back with photos and a very good story."
+        }
+      ]
+    },
+    "activity-2": {
+      "max_pax": 6,
+      "stages": [
+        {
+          "at": 0,
+          "title": "Check-in and weigh-in",
+          "detail": "Passengers are seated by weight so the helicopter stays balanced."
+        },
+        {
+          "at": 15,
+          "title": "Safety briefing",
+          "detail": "Headsets, seat belts and what to expect."
+        },
+        {
+          "at": 25,
+          "title": "Take-off",
+          "detail": "Lift off over the Zambezi."
+        },
+        {
+          "at": 30,
+          "title": "Flight over the Falls",
+          "detail": "The whole spray plume and the gorge from above."
+        },
+        {
+          "at": 50,
+          "title": "Landing and certificate",
+          "detail": "Land, unbuckle and collect your flight certificate."
+        }
+      ]
+    },
+    "activity-6": {
+      "stages": [
+        {
+          "at": 0,
+          "title": "Meet and kit up",
+          "detail": "Harness, helmet and gloves, sized for everyone."
+        },
+        {
+          "at": 20,
+          "title": "Training platform",
+          "detail": "Practise the braking and the signals before the real thing."
+        },
+        {
+          "at": 40,
+          "title": "Canopy runs",
+          "detail": "Line after line through the rainforest treetops."
+        },
+        {
+          "at": 100,
+          "title": "Suspension bridge",
+          "detail": "The last crossing, high above the forest floor."
+        },
+        {
+          "at": 115,
+          "title": "Wrap-up and refreshments",
+          "detail": "Cold drinks and photos."
+        }
+      ]
+    },
+    "activity-5": {
+      "stages": [
+        {
+          "at": 0,
+          "title": "Meet your guide",
+          "detail": "Check in at the gorge edge."
+        },
+        {
+          "at": 10,
+          "title": "Safety briefing",
+          "detail": "Harness check and the flying fox signals."
+        },
+        {
+          "at": 25,
+          "title": "The flying fox",
+          "detail": "Swing out over Batoka Gorge."
+        },
+        {
+          "at": 50,
+          "title": "Photos",
+          "detail": "See your photos before you leave."
+        }
+      ]
+    },
+    "day_trip-1": {
+      "start": "06:30",
+      "stages": [
+        {
+          "at": 0,
+          "title": "Early pick-up",
+          "detail": "Collected from your lodge before sunrise."
+        },
+        {
+          "at": 60,
+          "title": "Border crossing to Botswana",
+          "detail": "Your guide handles the formalities. Bring your passport."
+        },
+        {
+          "at": 150,
+          "title": "Chobe river cruise",
+          "detail": "Elephants, buffalo and hippo at the water's edge."
+        },
+        {
+          "at": 240,
+          "title": "Lunch at the lodge",
+          "detail": "A long lunch in the shade."
+        },
+        {
+          "at": 330,
+          "title": "Game drive in the park",
+          "detail": "Follow the herds along the riverfront."
+        },
+        {
+          "at": 510,
+          "title": "Return to the border",
+          "detail": "Back through the border post."
+        },
+        {
+          "at": 570,
+          "title": "Drop-off",
+          "detail": "Home to your lodge."
+        }
+      ]
+    },
+    "day_trip-16": {
+      "start": "05:30",
+      "stages": [
+        {
+          "at": 0,
+          "title": "Early departure",
+          "detail": "A long drive south while the light comes up."
+        },
+        {
+          "at": 150,
+          "title": "Arrive at Hwange",
+          "detail": "Enter the park with your guide."
+        },
+        {
+          "at": 180,
+          "title": "Morning game drive",
+          "detail": "Waterholes and open plains, best for big herds."
+        },
+        {
+          "at": 360,
+          "title": "Picnic lunch",
+          "detail": "Lunch at a shaded picnic site."
+        },
+        {
+          "at": 420,
+          "title": "Afternoon drive",
+          "detail": "Back to the waterholes as the animals come to drink."
+        },
+        {
+          "at": 600,
+          "title": "Return journey",
+          "detail": "The long way home."
+        },
+        {
+          "at": 715,
+          "title": "Drop-off",
+          "detail": "Back at your lodge."
+        }
+      ]
+    },
+    "day_trip-122": {
+      "slot": "afternoon",
+      "start": "15:00",
+      "stages": [
+        {
+          "at": 0,
+          "title": "Hotel pick-up",
+          "detail": "A 4x4 collects your group."
+        },
+        {
+          "at": 45,
+          "title": "Dune drive",
+          "detail": "Ride over the dunes with an experienced driver."
+        },
+        {
+          "at": 105,
+          "title": "Sandboarding and camel photo stop",
+          "detail": "Try the dunes on foot, then meet the camels."
+        },
+        {
+          "at": 150,
+          "title": "Sunset at the camp",
+          "detail": "Watch the light change from the camp."
+        },
+        {
+          "at": 195,
+          "title": "Barbecue dinner and show",
+          "detail": "Dinner, henna and live entertainment."
+        },
+        {
+          "at": 330,
+          "title": "Back at your hotel",
+          "detail": "Drop-off after the show."
+        }
+      ]
+    },
+    "activity-74": {
+      "start": "16:30",
+      "stages": [
+        {
+          "at": 0,
+          "title": "Board at Stone Town harbour",
+          "detail": "Welcome aboard the dhow."
+        },
+        {
+          "at": 15,
+          "title": "Sail out",
+          "detail": "Wind in the sail and the old town behind you."
+        },
+        {
+          "at": 60,
+          "title": "Sunset",
+          "detail": "The best of the light over the Indian Ocean."
+        },
+        {
+          "at": 90,
+          "title": "Music and snacks",
+          "detail": "Live taarab music and local snacks on board."
+        },
+        {
+          "at": 115,
+          "title": "Back at the harbour",
+          "detail": "Step off in time for dinner."
+        }
+      ]
+    },
+    "activity-72": {
+      "slot": "morning",
+      "stages": [
+        {
+          "at": 0,
+          "title": "Pick-up",
+          "detail": "Collected from your hotel."
+        },
+        {
+          "at": 30,
+          "title": "Spice farm walk",
+          "detail": "Cloves, vanilla, cinnamon and more, growing wild."
+        },
+        {
+          "at": 90,
+          "title": "Taste and smell",
+          "detail": "Your guide picks fresh spices for you to try."
+        },
+        {
+          "at": 135,
+          "title": "Fruit tasting",
+          "detail": "Seasonal fruit under the trees."
+        },
+        {
+          "at": 170,
+          "title": "Drop-off",
+          "detail": "Back at your hotel."
+        }
+      ]
+    },
+    "activity-117": {
+      "slot": "afternoon",
+      "stages": [
+        {
+          "at": 0,
+          "title": "Check in at the Dubai Mall entrance",
+          "detail": "Scan your ticket and follow the signs to At the Top."
+        },
+        {
+          "at": 20,
+          "title": "Express lift",
+          "detail": "One of the fastest lifts in the world."
+        },
+        {
+          "at": 40,
+          "title": "Viewing deck",
+          "detail": "Skyline, desert and sea, with time for photos."
+        },
+        {
+          "at": 100,
+          "title": "Back down to the Mall",
+          "detail": "Shops and fountain views at the bottom."
+        }
+      ]
+    },
+    "activity-59": {
+      "stages": [
+        {
+          "at": 0,
+          "title": "Meet at the lower station",
+          "detail": "Show your ticket at the cableway."
+        },
+        {
+          "at": 15,
+          "title": "Cableway ride",
+          "detail": "The floor rotates so everyone gets the view."
+        },
+        {
+          "at": 30,
+          "title": "Summit trails",
+          "detail": "Short paths with views over the bay."
+        },
+        {
+          "at": 105,
+          "title": "Ride down",
+          "detail": "Back to the lower station."
+        }
+      ]
+    },
+    "activity-61": {
+      "stages": [
+        {
+          "at": 0,
+          "title": "Meet at the Nelson Mandela Gateway",
+          "detail": "Check in for the ferry."
+        },
+        {
+          "at": 20,
+          "title": "Ferry to Robben Island",
+          "detail": "A 30-minute crossing."
+        },
+        {
+          "at": 60,
+          "title": "Bus tour of the island",
+          "detail": "Landmarks and history with a local guide."
+        },
+        {
+          "at": 105,
+          "title": "Prison tour",
+          "detail": "Led by a former political prisoner."
+        },
+        {
+          "at": 165,
+          "title": "Return ferry",
+          "detail": "Back to the mainland."
+        }
+      ]
+    },
+    "activity-217": {
+      "min_age": 12,
+      "thrill": "thrill"
+    },
+    "activity-51": {
+      "max_pax": 6
+    },
+    "activity-63": {
+      "max_pax": 6
+    },
+    "day_trip-88": {
+      "max_pax": 6
+    },
+    "stay-2": {
+      "rooms": [
+        {
+          "name": "Standard Room",
+          "price": 462
+        },
+        {
+          "name": "Family Room",
+          "price": 640
+        },
+        {
+          "name": "Luxury Suite",
+          "price": 880
+        }
+      ]
+    },
+    "stay-15": {
+      "rooms": [
+        {
+          "name": "Garden Room",
+          "price": 300
+        },
+        {
+          "name": "Family Villa",
+          "price": 470
+        }
+      ]
+    },
+    "stay-12": {
+      "rooms": [
+        {
+          "name": "Classic Room",
+          "price": 50
+        },
+        {
+          "name": "Sea-view Room",
+          "price": 75
+        }
+      ]
+    },
+    "stay-17": {
+      "rooms": [
+        {
+          "name": "Deluxe Room",
+          "price": 400
+        },
+        {
+          "name": "Club Room",
+          "price": 520
+        }
+      ]
+    },
+    "stay-19": {
+      "rooms": [
+        {
+          "name": "Mountain-view Room",
+          "price": 300
+        },
+        {
+          "name": "Ocean-view Suite",
+          "price": 460
+        }
+      ]
+    },
+    "package-463": {
+      "board": "full_board",
+      "nights": 1,
+      "itinerary": [
+        {
+          "day": 1,
+          "title": "Arrive and see the Falls",
+          "stops": [
+            {
+              "at": "11:00",
+              "title": "Airport pickup",
+              "detail": "Met at Victoria Falls Airport and driven to your lodge.",
+              "kind": "transfer"
+            },
+            {
+              "at": "12:30",
+              "title": "Check in and lunch",
+              "detail": "A welcome drink, your room, then lunch at the lodge.",
+              "kind": "stay"
+            },
+            {
+              "at": "14:30",
+              "title": "Tour of Victoria Falls",
+              "detail": "A guided walk along the viewpoints: 3 hours.",
+              "kind": "activity",
+              "service": "activity-3"
+            },
+            {
+              "at": "19:30",
+              "title": "Dinner at the lodge",
+              "detail": "Three courses, included with your stay.",
+              "kind": "meal"
+            }
+          ]
+        },
+        {
+          "day": 2,
+          "title": "Breakfast and home",
+          "stops": [
+            {
+              "at": "07:30",
+              "title": "Breakfast",
+              "detail": "A cooked or continental breakfast at the lodge.",
+              "kind": "meal"
+            },
+            {
+              "at": "09:30",
+              "title": "Free time",
+              "detail": "The curio market and the lodge grounds.",
+              "kind": "free"
+            },
+            {
+              "at": "10:30",
+              "title": "Check out",
+              "detail": "Leave your bags with reception if you like.",
+              "kind": "stay"
+            },
+            {
+              "at": "11:30",
+              "title": "Transfer to the airport",
+              "detail": "Driven to Victoria Falls Airport for your flight.",
+              "kind": "transfer"
+            }
+          ]
+        }
+      ]
+    },
+    "package-464": {
+      "board": "full_board",
+      "nights": 2,
+      "itinerary": [
+        {
+          "day": 1,
+          "title": "Arrive and sundowner",
+          "stops": [
+            {
+              "at": "11:00",
+              "title": "Airport pickup",
+              "detail": "Met at Victoria Falls Airport and driven to your lodge.",
+              "kind": "transfer"
+            },
+            {
+              "at": "12:30",
+              "title": "Check in and lunch",
+              "detail": "A welcome drink, your room, then lunch at the lodge.",
+              "kind": "stay"
+            },
+            {
+              "at": "16:30",
+              "title": "Sundowner Cruise",
+              "detail": "Two hours on the upper Zambezi, drinks in hand.",
+              "kind": "activity",
+              "service": "activity-8"
+            },
+            {
+              "at": "19:30",
+              "title": "Dinner at the lodge",
+              "detail": "Three courses, included with your stay.",
+              "kind": "meal"
+            }
+          ]
+        },
+        {
+          "day": 2,
+          "title": "The Falls",
+          "stops": [
+            {
+              "at": "07:00",
+              "title": "Breakfast",
+              "detail": "A cooked or continental breakfast at the lodge.",
+              "kind": "meal"
+            },
+            {
+              "at": "08:00",
+              "title": "Tour of Victoria Falls",
+              "detail": "A guided walk along the viewpoints: 3 hours.",
+              "kind": "activity",
+              "service": "activity-3"
+            },
+            {
+              "at": "12:30",
+              "title": "Lunch at the lodge",
+              "detail": "Included with your stay.",
+              "kind": "meal"
+            },
+            {
+              "at": "14:30",
+              "title": "Free afternoon",
+              "detail": "Pool, spa or the town market.",
+              "kind": "free"
+            },
+            {
+              "at": "19:30",
+              "title": "Dinner at the lodge",
+              "detail": "Three courses, included with your stay.",
+              "kind": "meal"
+            }
+          ]
+        },
+        {
+          "day": 3,
+          "title": "Breakfast and home",
+          "stops": [
+            {
+              "at": "07:30",
+              "title": "Breakfast",
+              "detail": "A cooked or continental breakfast at the lodge.",
+              "kind": "meal"
+            },
+            {
+              "at": "10:00",
+              "title": "Check out",
+              "detail": "Leave your bags with reception if you like.",
+              "kind": "stay"
+            },
+            {
+              "at": "11:00",
+              "title": "Transfer to the airport",
+              "detail": "Driven to Victoria Falls Airport for your flight.",
+              "kind": "transfer"
+            }
+          ]
+        }
+      ]
+    },
+    "package-465": {
+      "board": "full_board",
+      "nights": 4,
+      "itinerary": [
+        {
+          "day": 1,
+          "title": "Arrive at the Falls",
+          "stops": [
+            {
+              "at": "11:00",
+              "title": "Airport pickup",
+              "detail": "Met at Victoria Falls Airport and driven to your lodge.",
+              "kind": "transfer"
+            },
+            {
+              "at": "12:30",
+              "title": "Check in and lunch",
+              "detail": "A welcome drink, your room, then lunch at the lodge.",
+              "kind": "stay"
+            },
+            {
+              "at": "14:30",
+              "title": "Tour of Victoria Falls",
+              "detail": "A guided walk along the viewpoints: 3 hours.",
+              "kind": "activity",
+              "service": "activity-3"
+            },
+            {
+              "at": "19:30",
+              "title": "Dinner at the lodge",
+              "detail": "Three courses, included with your stay.",
+              "kind": "meal"
+            }
+          ]
+        },
+        {
+          "day": 2,
+          "title": "Over and on the Zambezi",
+          "stops": [
+            {
+              "at": "07:00",
+              "title": "Breakfast",
+              "detail": "A cooked or continental breakfast at the lodge.",
+              "kind": "meal"
+            },
+            {
+              "at": "09:00",
+              "title": "Helicopter Flight over Victoria Falls",
+              "detail": "A short flight for the view from above.",
+              "kind": "activity",
+              "service": "activity-2"
+            },
+            {
+              "at": "12:30",
+              "title": "Lunch at the lodge",
+              "detail": "Included with your stay.",
+              "kind": "meal"
+            },
+            {
+              "at": "16:30",
+              "title": "Sundowner Cruise",
+              "detail": "Two hours on the upper Zambezi.",
+              "kind": "activity",
+              "service": "activity-8"
+            },
+            {
+              "at": "19:30",
+              "title": "Dinner at the lodge",
+              "detail": "Three courses, included with your stay.",
+              "kind": "meal"
+            }
+          ]
+        },
+        {
+          "day": 3,
+          "title": "Into Hwange",
+          "stops": [
+            {
+              "at": "06:30",
+              "title": "Breakfast",
+              "detail": "A cooked or continental breakfast at the lodge.",
+              "kind": "meal"
+            },
+            {
+              "at": "08:00",
+              "title": "Transfer to Hwange",
+              "detail": "About two hours by road; a stop for coffee on the way.",
+              "kind": "transfer"
+            },
+            {
+              "at": "10:30",
+              "title": "Check in at the safari camp",
+              "detail": "Settle in and have a light lunch.",
+              "kind": "stay"
+            },
+            {
+              "at": "15:30",
+              "title": "Afternoon game drive",
+              "detail": "An open vehicle and a guide, out until dusk.",
+              "kind": "activity"
+            },
+            {
+              "at": "19:30",
+              "title": "Dinner at the lodge",
+              "detail": "Three courses, included with your stay.",
+              "kind": "meal"
+            }
+          ]
+        },
+        {
+          "day": 4,
+          "title": "A full day in Hwange",
+          "stops": [
+            {
+              "at": "05:30",
+              "title": "Sunrise game drive",
+              "detail": "Out with the first light, when the animals are moving.",
+              "kind": "activity"
+            },
+            {
+              "at": "09:30",
+              "title": "Breakfast at camp",
+              "detail": "Back to camp for a cooked breakfast.",
+              "kind": "meal"
+            },
+            {
+              "at": "12:30",
+              "title": "Lunch and rest",
+              "detail": "Shade and a slow lunch through the heat of the day.",
+              "kind": "meal"
+            },
+            {
+              "at": "16:00",
+              "title": "Waterhole hide",
+              "detail": "Watch the herds come in to drink.",
+              "kind": "activity"
+            },
+            {
+              "at": "19:30",
+              "title": "Dinner at the lodge",
+              "detail": "Three courses, included with your stay.",
+              "kind": "meal"
+            }
+          ]
+        },
+        {
+          "day": 5,
+          "title": "Back and home",
+          "stops": [
+            {
+              "at": "07:00",
+              "title": "Breakfast",
+              "detail": "A cooked or continental breakfast at the lodge.",
+              "kind": "meal"
+            },
+            {
+              "at": "09:00",
+              "title": "Transfer to Victoria Falls",
+              "detail": "The road back, with time for a last look at the Falls.",
+              "kind": "transfer"
+            },
+            {
+              "at": "12:30",
+              "title": "Airport drop-off",
+              "detail": "Driven to Victoria Falls Airport for your flight.",
+              "kind": "transfer"
+            }
+          ]
+        }
+      ]
+    },
+    "package-466": {
+      "board": "full_board",
+      "nights": 2,
+      "itinerary": [
+        {
+          "day": 1,
+          "title": "Arrive and see the Falls",
+          "stops": [
+            {
+              "at": "11:00",
+              "title": "Airport pickup",
+              "detail": "Met at Victoria Falls Airport and driven to your lodge.",
+              "kind": "transfer"
+            },
+            {
+              "at": "12:30",
+              "title": "Check in and lunch",
+              "detail": "A welcome drink, your room, then lunch at the lodge.",
+              "kind": "stay"
+            },
+            {
+              "at": "14:30",
+              "title": "Tour of Victoria Falls",
+              "detail": "A guided walk along the viewpoints: 3 hours.",
+              "kind": "activity",
+              "service": "activity-3"
+            },
+            {
+              "at": "19:30",
+              "title": "Dinner at the lodge",
+              "detail": "Three courses, included with your stay.",
+              "kind": "meal"
+            }
+          ]
+        },
+        {
+          "day": 2,
+          "title": "A day in Chobe",
+          "stops": [
+            {
+              "at": "06:00",
+              "title": "Breakfast",
+              "detail": "A cooked or continental breakfast at the lodge.",
+              "kind": "meal"
+            },
+            {
+              "at": "07:00",
+              "title": "Pickup for Chobe",
+              "detail": "Collected from the lodge for the drive to Botswana.",
+              "kind": "transfer"
+            },
+            {
+              "at": "10:00",
+              "title": "River cruise on the Chobe",
+              "detail": "Elephants and hippos from the water.",
+              "kind": "activity",
+              "service": "day_trip-1"
+            },
+            {
+              "at": "12:30",
+              "title": "Lunch by the river",
+              "detail": "Included with the Chobe day.",
+              "kind": "meal"
+            },
+            {
+              "at": "15:00",
+              "title": "Game drive in Chobe National Park",
+              "detail": "An open vehicle through the park.",
+              "kind": "activity"
+            },
+            {
+              "at": "17:30",
+              "title": "Back at the lodge",
+              "detail": "Time to freshen up before dinner.",
+              "kind": "transfer"
+            },
+            {
+              "at": "19:30",
+              "title": "Dinner at the lodge",
+              "detail": "Three courses, included with your stay.",
+              "kind": "meal"
+            }
+          ]
+        },
+        {
+          "day": 3,
+          "title": "Breakfast and home",
+          "stops": [
+            {
+              "at": "07:30",
+              "title": "Breakfast",
+              "detail": "A cooked or continental breakfast at the lodge.",
+              "kind": "meal"
+            },
+            {
+              "at": "10:00",
+              "title": "Check out",
+              "detail": "Leave your bags with reception if you like.",
+              "kind": "stay"
+            },
+            {
+              "at": "11:00",
+              "title": "Transfer to the airport",
+              "detail": "Driven to Victoria Falls Airport for your flight.",
+              "kind": "transfer"
+            }
+          ]
+        }
+      ]
+    },
+    "package-467": {
+      "board": "full_board",
+      "nights": 2,
+      "itinerary": [
+        {
+          "day": 1,
+          "title": "Arrive and see the Falls",
+          "stops": [
+            {
+              "at": "11:00",
+              "title": "Airport pickup",
+              "detail": "Met at Victoria Falls Airport and driven to your lodge.",
+              "kind": "transfer"
+            },
+            {
+              "at": "12:30",
+              "title": "Check in and lunch",
+              "detail": "A welcome drink, your room, then lunch at the lodge.",
+              "kind": "stay"
+            },
+            {
+              "at": "14:30",
+              "title": "Tour of Victoria Falls",
+              "detail": "The Zimbabwe side, with a guide: 3 hours.",
+              "kind": "activity",
+              "service": "activity-3"
+            },
+            {
+              "at": "19:30",
+              "title": "Dinner at the lodge",
+              "detail": "Three courses, included with your stay.",
+              "kind": "meal"
+            }
+          ]
+        },
+        {
+          "day": 2,
+          "title": "Across the bridge to Livingstone",
+          "stops": [
+            {
+              "at": "07:30",
+              "title": "Breakfast",
+              "detail": "A cooked or continental breakfast at the lodge.",
+              "kind": "meal"
+            },
+            {
+              "at": "08:30",
+              "title": "Transfer to the border",
+              "detail": "Cross the Victoria Falls Bridge into Zambia (bring your passport).",
+              "kind": "transfer"
+            },
+            {
+              "at": "09:30",
+              "title": "The Zambian side of the Falls",
+              "detail": "A different view of the same Falls.",
+              "kind": "activity"
+            },
+            {
+              "at": "12:30",
+              "title": "Lunch in Livingstone",
+              "detail": "Included; a table in town.",
+              "kind": "meal"
+            },
+            {
+              "at": "16:30",
+              "title": "Sundowner Cruise",
+              "detail": "Two hours on the upper Zambezi.",
+              "kind": "activity",
+              "service": "activity-8"
+            },
+            {
+              "at": "19:30",
+              "title": "Dinner at the lodge",
+              "detail": "Three courses, included with your stay.",
+              "kind": "meal"
+            }
+          ]
+        },
+        {
+          "day": 3,
+          "title": "Breakfast and home",
+          "stops": [
+            {
+              "at": "07:30",
+              "title": "Breakfast",
+              "detail": "A cooked or continental breakfast at the lodge.",
+              "kind": "meal"
+            },
+            {
+              "at": "10:00",
+              "title": "Check out",
+              "detail": "Leave your bags with reception if you like.",
+              "kind": "stay"
+            },
+            {
+              "at": "11:00",
+              "title": "Transfer to the airport",
+              "detail": "Driven to Victoria Falls Airport for your flight.",
+              "kind": "transfer"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

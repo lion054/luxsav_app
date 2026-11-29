@@ -1,0 +1,10 @@
+{
+  "elements": [
+    {"type":"node","id":1,"lat":-17.8290,"lon":31.0530,"tags":{"amenity":"restaurant","name":"Victoria Grill","cuisine":"steak_house;grill"}},
+    {"type":"node","id":2,"lat":-17.8300,"lon":31.0500,"tags":{"amenity":"cafe","name":"Bean There"}},
+    {"type":"way","id":3,"center":{"lat":-17.8260,"lon":31.0490},"tags":{"amenity":"restaurant","name":"Garden Bistro","cuisine":"italian"}},
+    {"type":"node","id":4,"lat":-17.8290,"lon":31.0530,"tags":{"amenity":"restaurant","name":"Victoria Grill"}},
+    {"type":"node","id":5,"lat":-17.8310,"lon":31.0520,"tags":{"amenity":"restaurant"}},
+    {"type":"node","id":6,"lat":-17.9000,"lon":31.2000,"tags":{"amenity":"restaurant","name":"Far Away","cuisine":"indian"}}
+  ]
+}

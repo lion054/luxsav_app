@@ -396,6 +396,54 @@ abstract class AppLocalizations {
   /// **'Book now'**
   String get book_now;
 
+  /// No description provided for @payment_confirm_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete your payment'**
+  String get payment_confirm_title;
+
+  /// No description provided for @payment_confirm_body.
+  ///
+  /// In en, this message translates to:
+  /// **'We opened the payment page in your browser. Once you\'ve paid, come back here and confirm.'**
+  String get payment_confirm_body;
+
+  /// No description provided for @payment_checking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking…'**
+  String get payment_checking;
+
+  /// No description provided for @payment_confirm_button.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ve paid'**
+  String get payment_confirm_button;
+
+  /// No description provided for @payment_pending_message.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment hasn\'t come through yet — give it a moment and try again.'**
+  String get payment_pending_message;
+
+  /// No description provided for @payment_failed_message.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t confirm the payment. Please try again.'**
+  String get payment_failed_message;
+
+  /// No description provided for @payment_start_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t start checkout. Please try again.'**
+  String get payment_start_failed;
+
+  /// No description provided for @payment_open_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the payment page.'**
+  String get payment_open_failed;
+
   /// No description provided for @more_details.
   ///
   /// In en, this message translates to:
@@ -738,6 +786,150 @@ abstract class AppLocalizations {
   /// **'How do I edit or remove a payment method?'**
   String get how_do_i_edit;
 
+  /// No description provided for @bookings_changes.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookings & changes'**
+  String get bookings_changes;
+
+  /// No description provided for @contact_us.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact us'**
+  String get contact_us;
+
+  /// No description provided for @faq_payment_methods_answer.
+  ///
+  /// In en, this message translates to:
+  /// **'We accept Visa, Mastercard and bank transfer. You choose at checkout, and nothing is charged until you confirm.'**
+  String get faq_payment_methods_answer;
+
+  /// No description provided for @faq_when_charged_answer.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re charged once your booking is confirmed. Some stays are paid on arrival; a few experiences ask for a small deposit first.'**
+  String get faq_when_charged_answer;
+
+  /// No description provided for @faq_edit_payment_answer.
+  ///
+  /// In en, this message translates to:
+  /// **'In Payment, choose a saved method to update or remove it. You can add a new method any time before you pay.'**
+  String get faq_edit_payment_answer;
+
+  /// No description provided for @faq_safety_answer.
+  ///
+  /// In en, this message translates to:
+  /// **'Book only through LuxSav, keep your tickets and vouchers saved offline, and use the in-app numbers to reach our team any time.'**
+  String get faq_safety_answer;
+
+  /// No description provided for @faq_change_booking_answer.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes — open the trip in Trips, choose the booking, and you\'ll see options to change dates or party size.'**
+  String get faq_change_booking_answer;
+
+  /// No description provided for @faq_cancel_request_answer.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the trip, choose the booking and tap cancel. We\'ll show your refund before you confirm.'**
+  String get faq_cancel_request_answer;
+
+  /// No description provided for @faq_contact_answer.
+  ///
+  /// In en, this message translates to:
+  /// **'Email hello@luxsav.com or call +27 64 691 7115. Our concierge answers around the clock.'**
+  String get faq_contact_answer;
+
+  /// No description provided for @chat_with_concierge.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat with your concierge'**
+  String get chat_with_concierge;
+
+  /// No description provided for @destination_chat_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask your concierge…'**
+  String get destination_chat_hint;
+
+  /// No description provided for @destination_chat_greeting_active.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re in {destination} — any plans for today? I can book something, change a pickup, or suggest what\'s nearby.'**
+  String destination_chat_greeting_active(String destination);
+
+  /// No description provided for @destination_chat_greeting_planning.
+  ///
+  /// In en, this message translates to:
+  /// **'Planning a trip to {destination}? Tell me what you\'re after — an activity, somewhere to stay, or a transfer.'**
+  String destination_chat_greeting_planning(String destination);
+
+  /// No description provided for @adults.
+  ///
+  /// In en, this message translates to:
+  /// **'Adults'**
+  String get adults;
+
+  /// No description provided for @pickup_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup'**
+  String get pickup_label;
+
+  /// No description provided for @dropoff_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop-off'**
+  String get dropoff_label;
+
+  /// No description provided for @driver_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Driver\'s name (optional)'**
+  String get driver_label;
+
+  /// No description provided for @rate_trip.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate this trip'**
+  String get rate_trip;
+
+  /// No description provided for @rebook_trip.
+  ///
+  /// In en, this message translates to:
+  /// **'Rebook'**
+  String get rebook_trip;
+
+  /// No description provided for @add_activities.
+  ///
+  /// In en, this message translates to:
+  /// **'Add activities'**
+  String get add_activities;
+
+  /// No description provided for @remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get remove;
+
+  /// No description provided for @how_was_your_trip.
+  ///
+  /// In en, this message translates to:
+  /// **'How was your trip?'**
+  String get how_was_your_trip;
+
+  /// No description provided for @review_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Share a few words (optional)'**
+  String get review_hint;
+
+  /// No description provided for @thanks_for_review.
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks — your review helps other travellers.'**
+  String get thanks_for_review;
+
   /// No description provided for @you_can_cancel.
   ///
   /// In en, this message translates to:
@@ -1056,11 +1248,41 @@ abstract class AppLocalizations {
   /// **'Last Name cannot be empty'**
   String get last_name_cannot_empty;
 
-  /// No description provided for @today.
+  /// No description provided for @home_tab.
   ///
   /// In en, this message translates to:
-  /// **'Today'**
-  String get today;
+  /// **'Home'**
+  String get home_tab;
+
+  /// No description provided for @discover_tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover'**
+  String get discover_tab;
+
+  /// No description provided for @discover_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover'**
+  String get discover_title;
+
+  /// No description provided for @account_wallet_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Wallet'**
+  String get account_wallet_title;
+
+  /// No description provided for @account_wallet_row.
+  ///
+  /// In en, this message translates to:
+  /// **'Vouchers & tickets'**
+  String get account_wallet_row;
+
+  /// No description provided for @account_wallet_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Available offline'**
+  String get account_wallet_subtitle;
 
   /// No description provided for @trip_tab.
   ///
@@ -1235,6 +1457,4794 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} experiences'**
   String experiences_count(int count);
+
+  /// No description provided for @saved_tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get saved_tab;
+
+  /// No description provided for @trips_tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Trips'**
+  String get trips_tab;
+
+  /// No description provided for @my_account.
+  ///
+  /// In en, this message translates to:
+  /// **'My Account'**
+  String get my_account;
+
+  /// No description provided for @search_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search places, stays, activities'**
+  String get search_hint;
+
+  /// No description provided for @browse_by_service.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse by service'**
+  String get browse_by_service;
+
+  /// No description provided for @countries_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Countries'**
+  String get countries_title;
+
+  /// No description provided for @countries_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Where LuxSav runs trips today'**
+  String get countries_subtitle;
+
+  /// No description provided for @tanova_card_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan a whole trip in one go'**
+  String get tanova_card_title;
+
+  /// No description provided for @tanova_card_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell Tanova where, when and who’s coming. It builds the itinerary from real LuxSav stays, activities and transport.'**
+  String get tanova_card_desc;
+
+  /// No description provided for @plan_with_tanova.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan with Tanova'**
+  String get plan_with_tanova;
+
+  /// No description provided for @cat_activities.
+  ///
+  /// In en, this message translates to:
+  /// **'Activities'**
+  String get cat_activities;
+
+  /// No description provided for @cat_stays.
+  ///
+  /// In en, this message translates to:
+  /// **'Stays'**
+  String get cat_stays;
+
+  /// No description provided for @cat_packages.
+  ///
+  /// In en, this message translates to:
+  /// **'Packages'**
+  String get cat_packages;
+
+  /// No description provided for @cat_transport.
+  ///
+  /// In en, this message translates to:
+  /// **'Transport'**
+  String get cat_transport;
+
+  /// No description provided for @cat_activities_sub.
+  ///
+  /// In en, this message translates to:
+  /// **'Day trips and experiences'**
+  String get cat_activities_sub;
+
+  /// No description provided for @cat_stays_sub.
+  ///
+  /// In en, this message translates to:
+  /// **'Hotels and lodges'**
+  String get cat_stays_sub;
+
+  /// No description provided for @cat_packages_sub.
+  ///
+  /// In en, this message translates to:
+  /// **'Multi-day, all arranged'**
+  String get cat_packages_sub;
+
+  /// No description provided for @cat_transport_sub.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfers, cars and passes'**
+  String get cat_transport_sub;
+
+  /// No description provided for @activity_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity'**
+  String get activity_label;
+
+  /// No description provided for @package_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Package'**
+  String get package_label;
+
+  /// No description provided for @stay_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay'**
+  String get stay_label;
+
+  /// No description provided for @own_transport.
+  ///
+  /// In en, this message translates to:
+  /// **'Self-drive'**
+  String get own_transport;
+
+  /// No description provided for @transfers.
+  ///
+  /// In en, this message translates to:
+  /// **'Simple transfers'**
+  String get transfers;
+
+  /// No description provided for @transport_pass.
+  ///
+  /// In en, this message translates to:
+  /// **'Transport pass'**
+  String get transport_pass;
+
+  /// No description provided for @car_hire.
+  ///
+  /// In en, this message translates to:
+  /// **'Car hire, no driver'**
+  String get car_hire;
+
+  /// No description provided for @chauffeur.
+  ///
+  /// In en, this message translates to:
+  /// **'Car hire with driver'**
+  String get chauffeur;
+
+  /// No description provided for @unit_per_person.
+  ///
+  /// In en, this message translates to:
+  /// **'per person'**
+  String get unit_per_person;
+
+  /// No description provided for @unit_per_night.
+  ///
+  /// In en, this message translates to:
+  /// **'per night'**
+  String get unit_per_night;
+
+  /// No description provided for @unit_per_day.
+  ///
+  /// In en, this message translates to:
+  /// **'per day'**
+  String get unit_per_day;
+
+  /// No description provided for @unit_per_trip.
+  ///
+  /// In en, this message translates to:
+  /// **'per trip'**
+  String get unit_per_trip;
+
+  /// No description provided for @no_charge.
+  ///
+  /// In en, this message translates to:
+  /// **'No charge'**
+  String get no_charge;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get saved;
+
+  /// No description provided for @country_capital.
+  ///
+  /// In en, this message translates to:
+  /// **'Capital'**
+  String get country_capital;
+
+  /// No description provided for @country_currency.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get country_currency;
+
+  /// No description provided for @country_languages.
+  ///
+  /// In en, this message translates to:
+  /// **'Languages'**
+  String get country_languages;
+
+  /// No description provided for @country_time_zone.
+  ///
+  /// In en, this message translates to:
+  /// **'Time zone'**
+  String get country_time_zone;
+
+  /// No description provided for @country_dialling_code.
+  ///
+  /// In en, this message translates to:
+  /// **'Dialling code'**
+  String get country_dialling_code;
+
+  /// No description provided for @destinations_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Destinations'**
+  String get destinations_label;
+
+  /// No description provided for @all_destinations.
+  ///
+  /// In en, this message translates to:
+  /// **'All destinations'**
+  String get all_destinations;
+
+  /// No description provided for @no_results_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here yet'**
+  String get no_results_title;
+
+  /// No description provided for @no_results_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a destination, a country or a kind of trip, like “safari” or “transfer”.'**
+  String get no_results_desc;
+
+  /// No description provided for @none_here_yet_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Tanova can still plan around what LuxSav has nearby.'**
+  String get none_here_yet_desc;
+
+  /// No description provided for @vehicles.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicles'**
+  String get vehicles;
+
+  /// No description provided for @room_types.
+  ///
+  /// In en, this message translates to:
+  /// **'Room types'**
+  String get room_types;
+
+  /// No description provided for @whats_included.
+  ///
+  /// In en, this message translates to:
+  /// **'What’s included'**
+  String get whats_included;
+
+  /// No description provided for @address_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get address_label;
+
+  /// No description provided for @included_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Included'**
+  String get included_label;
+
+  /// No description provided for @saved_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Places and services you’ve loved'**
+  String get saved_subtitle;
+
+  /// No description provided for @saved_empty_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing saved yet'**
+  String get saved_empty_title;
+
+  /// No description provided for @saved_empty_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the heart on any stay, activity, package or transfer to keep it here.'**
+  String get saved_empty_desc;
+
+  /// No description provided for @start_exploring.
+  ///
+  /// In en, this message translates to:
+  /// **'Start exploring'**
+  String get start_exploring;
+
+  /// No description provided for @sample_trips_note.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample trips for this preview.'**
+  String get sample_trips_note;
+
+  /// No description provided for @no_upcoming_trips.
+  ///
+  /// In en, this message translates to:
+  /// **'No upcoming trips'**
+  String get no_upcoming_trips;
+
+  /// No description provided for @no_finished_trips.
+  ///
+  /// In en, this message translates to:
+  /// **'No finished trips yet'**
+  String get no_finished_trips;
+
+  /// No description provided for @check_in.
+  ///
+  /// In en, this message translates to:
+  /// **'Check-in'**
+  String get check_in;
+
+  /// No description provided for @check_out.
+  ///
+  /// In en, this message translates to:
+  /// **'Check-out'**
+  String get check_out;
+
+  /// No description provided for @whats_your_contact.
+  ///
+  /// In en, this message translates to:
+  /// **'What’s your phone number or email?'**
+  String get whats_your_contact;
+
+  /// No description provided for @phone_or_email_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number or email'**
+  String get phone_or_email_hint;
+
+  /// No description provided for @continue_btn.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get continue_btn;
+
+  /// No description provided for @or_divider.
+  ///
+  /// In en, this message translates to:
+  /// **'or'**
+  String get or_divider;
+
+  /// No description provided for @continue_google.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Google'**
+  String get continue_google;
+
+  /// No description provided for @continue_apple.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Apple'**
+  String get continue_apple;
+
+  /// No description provided for @auth_fine_print.
+  ///
+  /// In en, this message translates to:
+  /// **'By continuing, you agree to LuxSav’s Terms and Privacy Policy. We may send you a one-time code by SMS or email to confirm it’s you.'**
+  String get auth_fine_print;
+
+  /// No description provided for @preview_signin_note.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview: sign-in isn’t connected yet, so no code is sent and any code works.'**
+  String get preview_signin_note;
+
+  /// No description provided for @enter_code_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the 6-digit code'**
+  String get enter_code_title;
+
+  /// No description provided for @resend_code.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend code'**
+  String get resend_code;
+
+  /// No description provided for @verify.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify'**
+  String get verify;
+
+  /// No description provided for @sign_in.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get sign_in;
+
+  /// No description provided for @sign_out.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get sign_out;
+
+  /// No description provided for @sign_in_or_create.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in or create an account'**
+  String get sign_in_or_create;
+
+  /// No description provided for @sign_in_benefit.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep your trips, saved places and bookings on every device.'**
+  String get sign_in_benefit;
+
+  /// No description provided for @luxsav_traveller.
+  ///
+  /// In en, this message translates to:
+  /// **'LuxSav traveller'**
+  String get luxsav_traveller;
+
+  /// No description provided for @help.
+  ///
+  /// In en, this message translates to:
+  /// **'Help'**
+  String get help;
+
+  /// No description provided for @account_section.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get account_section;
+
+  /// No description provided for @preferences_section.
+  ///
+  /// In en, this message translates to:
+  /// **'Preferences'**
+  String get preferences_section;
+
+  /// No description provided for @support_section.
+  ///
+  /// In en, this message translates to:
+  /// **'Support'**
+  String get support_section;
+
+  /// No description provided for @personal_info.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal info'**
+  String get personal_info;
+
+  /// No description provided for @login_security.
+  ///
+  /// In en, this message translates to:
+  /// **'Login and security'**
+  String get login_security;
+
+  /// No description provided for @travel_companions.
+  ///
+  /// In en, this message translates to:
+  /// **'Travel companions'**
+  String get travel_companions;
+
+  /// No description provided for @about_luxsav.
+  ///
+  /// In en, this message translates to:
+  /// **'About LuxSav'**
+  String get about_luxsav;
+
+  /// No description provided for @luxsav_tagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Other apps stop at the sale. LuxSav runs the trip.'**
+  String get luxsav_tagline;
+
+  /// No description provided for @about_luxsav_intro.
+  ///
+  /// In en, this message translates to:
+  /// **'LuxSav plans and runs every part of your trip — handpicked stays, experiences and transfers, and a concierge that follows you all the way.'**
+  String get about_luxsav_intro;
+
+  /// No description provided for @made_for_tsoka_by_peachpy.
+  ///
+  /// In en, this message translates to:
+  /// **'Made for Tsoka by Peachpy'**
+  String get made_for_tsoka_by_peachpy;
+
+  /// No description provided for @version_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get version_label;
+
+  /// No description provided for @wallet.
+  ///
+  /// In en, this message translates to:
+  /// **'Wallet'**
+  String get wallet;
+
+  /// No description provided for @wallet_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your tickets and vouchers, saved to this phone so they work with no signal.'**
+  String get wallet_subtitle;
+
+  /// No description provided for @booking_reference.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking reference'**
+  String get booking_reference;
+
+  /// No description provided for @no_vouchers_title.
+  ///
+  /// In en, this message translates to:
+  /// **'No tickets yet'**
+  String get no_vouchers_title;
+
+  /// No description provided for @no_vouchers_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Book a trip and your vouchers appear here, ready to show offline.'**
+  String get no_vouchers_desc;
+
+  /// No description provided for @legal.
+  ///
+  /// In en, this message translates to:
+  /// **'Legal'**
+  String get legal;
+
+  /// No description provided for @places_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Places'**
+  String get places_label;
+
+  /// No description provided for @not_in_preview.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available in this preview yet.'**
+  String get not_in_preview;
+
+  /// No description provided for @code_sent_to.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to {contact}'**
+  String code_sent_to(String contact);
+
+  /// No description provided for @destinations_in.
+  ///
+  /// In en, this message translates to:
+  /// **'Destinations in {country}'**
+  String destinations_in(String country);
+
+  /// No description provided for @more_in.
+  ///
+  /// In en, this message translates to:
+  /// **'More in {destination}'**
+  String more_in(String destination);
+
+  /// No description provided for @no_results_for.
+  ///
+  /// In en, this message translates to:
+  /// **'No results for “{query}”'**
+  String no_results_for(String query);
+
+  /// No description provided for @signed_in_with.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in with {provider}'**
+  String signed_in_with(String provider);
+
+  /// No description provided for @in_n_days.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Today} =1{Tomorrow} other{In {count} days}}'**
+  String in_n_days(int count);
+
+  /// No description provided for @n_nights.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Day trip} =1{1 night} other{{count} nights}}'**
+  String n_nights(int count);
+
+  /// No description provided for @n_services.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 service} other{{count} services}}'**
+  String n_services(int count);
+
+  /// No description provided for @n_days.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String n_days(int count);
+
+  /// No description provided for @n_hours.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 hour} other{{count} hours}}'**
+  String n_hours(int count);
+
+  /// No description provided for @n_destinations.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 destination} other{{count} destinations}}'**
+  String n_destinations(int count);
+
+  /// No description provided for @n_results.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No results} =1{1 result} other{{count} results}}'**
+  String n_results(int count);
+
+  /// No description provided for @n_trips.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 trip} other{{count} trips}}'**
+  String n_trips(int count);
+
+  /// No description provided for @n_vouchers.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 voucher} other{{count} vouchers}}'**
+  String n_vouchers(int count);
+
+  /// No description provided for @n_saved.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 saved} other{{count} saved}}'**
+  String n_saved(int count);
+
+  /// No description provided for @n_seats.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 seat} other{{count} seats}}'**
+  String n_seats(int count);
+
+  /// No description provided for @resend_code_in.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Resend code in 1 second} other{Resend code in {count} seconds}}'**
+  String resend_code_in(int count);
+
+  /// No description provided for @none_here_yet.
+  ///
+  /// In en, this message translates to:
+  /// **'No {category} in {destination} yet'**
+  String none_here_yet(String category, String destination);
+
+  /// No description provided for @how_it_runs.
+  ///
+  /// In en, this message translates to:
+  /// **'How it runs'**
+  String get how_it_runs;
+
+  /// No description provided for @stage_starts_at.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts at {time}'**
+  String stage_starts_at(String time);
+
+  /// No description provided for @ages_from.
+  ///
+  /// In en, this message translates to:
+  /// **'Ages {age}+'**
+  String ages_from(int age);
+
+  /// No description provided for @max_group.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {count} per group'**
+  String max_group(int count);
+
+  /// No description provided for @min_group.
+  ///
+  /// In en, this message translates to:
+  /// **'From {count} people'**
+  String min_group(int count);
+
+  /// No description provided for @stage_meet.
+  ///
+  /// In en, this message translates to:
+  /// **'Meet your host'**
+  String get stage_meet;
+
+  /// No description provided for @stage_meet_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'At the meeting point, with your voucher.'**
+  String get stage_meet_desc;
+
+  /// No description provided for @stage_briefing.
+  ///
+  /// In en, this message translates to:
+  /// **'Safety briefing'**
+  String get stage_briefing;
+
+  /// No description provided for @stage_briefing_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Your guide explains what to expect and checks your kit.'**
+  String get stage_briefing_desc;
+
+  /// No description provided for @stage_welcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome and introduction'**
+  String get stage_welcome;
+
+  /// No description provided for @stage_welcome_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'A short introduction before you begin.'**
+  String get stage_welcome_desc;
+
+  /// No description provided for @stage_experience.
+  ///
+  /// In en, this message translates to:
+  /// **'The experience'**
+  String get stage_experience;
+
+  /// No description provided for @stage_experience_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Your guide leads the way.'**
+  String get stage_experience_desc;
+
+  /// No description provided for @stage_break.
+  ///
+  /// In en, this message translates to:
+  /// **'Break'**
+  String get stage_break;
+
+  /// No description provided for @stage_break_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Time for a drink and a rest.'**
+  String get stage_break_desc;
+
+  /// No description provided for @stage_wrap.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrap-up and photos'**
+  String get stage_wrap;
+
+  /// No description provided for @stage_wrap_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Collect your photos and thank the team.'**
+  String get stage_wrap_desc;
+
+  /// No description provided for @stage_finish.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get stage_finish;
+
+  /// No description provided for @stage_finish_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Head back or carry on with your day.'**
+  String get stage_finish_desc;
+
+  /// No description provided for @stage_pickup.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick-up from your lodge'**
+  String get stage_pickup;
+
+  /// No description provided for @stage_pickup_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Your driver collects you at the agreed time.'**
+  String get stage_pickup_desc;
+
+  /// No description provided for @stage_travel.
+  ///
+  /// In en, this message translates to:
+  /// **'Travel to the venue'**
+  String get stage_travel;
+
+  /// No description provided for @stage_travel_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Sit back and enjoy the scenery.'**
+  String get stage_travel_desc;
+
+  /// No description provided for @stage_main.
+  ///
+  /// In en, this message translates to:
+  /// **'Main activity'**
+  String get stage_main;
+
+  /// No description provided for @stage_main_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'The heart of the day, with your guide.'**
+  String get stage_main_desc;
+
+  /// No description provided for @stage_lunch.
+  ///
+  /// In en, this message translates to:
+  /// **'Lunch'**
+  String get stage_lunch;
+
+  /// No description provided for @stage_lunch_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'A meal break with the group.'**
+  String get stage_lunch_desc;
+
+  /// No description provided for @stage_return.
+  ///
+  /// In en, this message translates to:
+  /// **'Return journey'**
+  String get stage_return;
+
+  /// No description provided for @stage_return_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Heading back with a story to tell.'**
+  String get stage_return_desc;
+
+  /// No description provided for @stage_dropoff.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop-off at your lodge'**
+  String get stage_dropoff;
+
+  /// No description provided for @stage_dropoff_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Back where you started.'**
+  String get stage_dropoff_desc;
+
+  /// No description provided for @party_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Who’s travelling?'**
+  String get party_title;
+
+  /// No description provided for @party_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {max} travellers. Children’s ages set their rates.'**
+  String party_subtitle(int max);
+
+  /// No description provided for @add_adult.
+  ///
+  /// In en, this message translates to:
+  /// **'Add adult'**
+  String get add_adult;
+
+  /// No description provided for @add_child.
+  ///
+  /// In en, this message translates to:
+  /// **'Add child'**
+  String get add_child;
+
+  /// No description provided for @from_companions.
+  ///
+  /// In en, this message translates to:
+  /// **'Add from your companions'**
+  String get from_companions;
+
+  /// No description provided for @quick_fill.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick fill'**
+  String get quick_fill;
+
+  /// No description provided for @traveller_name_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Name (optional)'**
+  String get traveller_name_hint;
+
+  /// No description provided for @kind_adult.
+  ///
+  /// In en, this message translates to:
+  /// **'Adult'**
+  String get kind_adult;
+
+  /// No description provided for @kind_child.
+  ///
+  /// In en, this message translates to:
+  /// **'Child'**
+  String get kind_child;
+
+  /// No description provided for @age_n.
+  ///
+  /// In en, this message translates to:
+  /// **'Age {age}'**
+  String age_n(int age);
+
+  /// No description provided for @n_adults.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 adult} other{{count} adults}}'**
+  String n_adults(int count);
+
+  /// No description provided for @n_children.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 child} other{{count} children}}'**
+  String n_children(int count);
+
+  /// No description provided for @party_full.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {max} travellers per trip.'**
+  String party_full(int max);
+
+  /// No description provided for @done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get done;
+
+  /// No description provided for @change_party_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to change who’s coming'**
+  String get change_party_hint;
+
+  /// No description provided for @not_for_traveller.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is under the minimum age ({age}+)'**
+  String not_for_traveller(String name, int age);
+
+  /// No description provided for @add_companion.
+  ///
+  /// In en, this message translates to:
+  /// **'Add companion'**
+  String get add_companion;
+
+  /// No description provided for @edit_companion.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit companion'**
+  String get edit_companion;
+
+  /// No description provided for @relation_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Relationship'**
+  String get relation_label;
+
+  /// No description provided for @name_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get name_label;
+
+  /// No description provided for @companions_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No companions yet. Add the people you travel with.'**
+  String get companions_empty;
+
+  /// No description provided for @companions_intro.
+  ///
+  /// In en, this message translates to:
+  /// **'The people you usually travel with. Children’s ages matter for rates, so they’re saved here.'**
+  String get companions_intro;
+
+  /// No description provided for @adult_required.
+  ///
+  /// In en, this message translates to:
+  /// **'At least one adult needs to travel.'**
+  String get adult_required;
+
+  /// No description provided for @sign_in_for_companions.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to add your companions in one tap.'**
+  String get sign_in_for_companions;
+
+  /// No description provided for @slot_morning.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning'**
+  String get slot_morning;
+
+  /// No description provided for @slot_afternoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Afternoon'**
+  String get slot_afternoon;
+
+  /// No description provided for @slot_evening.
+  ///
+  /// In en, this message translates to:
+  /// **'Evening'**
+  String get slot_evening;
+
+  /// No description provided for @slot_full_day.
+  ///
+  /// In en, this message translates to:
+  /// **'All day'**
+  String get slot_full_day;
+
+  /// No description provided for @plan_day_n.
+  ///
+  /// In en, this message translates to:
+  /// **'Day {n}'**
+  String plan_day_n(int n);
+
+  /// No description provided for @add_to_slot.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to {slot}'**
+  String add_to_slot(String slot);
+
+  /// No description provided for @add_to_this_day.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to this day'**
+  String get add_to_this_day;
+
+  /// No description provided for @everyone.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone'**
+  String get everyone;
+
+  /// No description provided for @n_going.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} going'**
+  String n_going(int count);
+
+  /// No description provided for @x_of_y.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {total}'**
+  String x_of_y(int count, int total);
+
+  /// No description provided for @just_me.
+  ///
+  /// In en, this message translates to:
+  /// **'Just me'**
+  String get just_me;
+
+  /// No description provided for @whos_going.
+  ///
+  /// In en, this message translates to:
+  /// **'Who’s going?'**
+  String get whos_going;
+
+  /// No description provided for @whos_going_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tick the people doing this. The others can do something else at the same time.'**
+  String get whos_going_hint;
+
+  /// No description provided for @apply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get apply;
+
+  /// No description provided for @item_move.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to another day…'**
+  String get item_move;
+
+  /// No description provided for @item_start_time.
+  ///
+  /// In en, this message translates to:
+  /// **'Change start time'**
+  String get item_start_time;
+
+  /// No description provided for @item_swap.
+  ///
+  /// In en, this message translates to:
+  /// **'Swap for something similar'**
+  String get item_swap;
+
+  /// No description provided for @item_note_add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a note'**
+  String get item_note_add;
+
+  /// No description provided for @item_note_edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit note'**
+  String get item_note_edit;
+
+  /// No description provided for @item_lock.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock this'**
+  String get item_lock;
+
+  /// No description provided for @item_unlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock'**
+  String get item_unlock;
+
+  /// No description provided for @item_unschedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to unscheduled'**
+  String get item_unschedule;
+
+  /// No description provided for @item_remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get item_remove;
+
+  /// No description provided for @item_details.
+  ///
+  /// In en, this message translates to:
+  /// **'View details'**
+  String get item_details;
+
+  /// No description provided for @unscheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Unscheduled ideas'**
+  String get unscheduled;
+
+  /// No description provided for @unscheduled_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to this trip, but not on a day yet.'**
+  String get unscheduled_hint;
+
+  /// No description provided for @place_on_day.
+  ///
+  /// In en, this message translates to:
+  /// **'Place on a day'**
+  String get place_on_day;
+
+  /// No description provided for @day_add_after.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a day after this'**
+  String get day_add_after;
+
+  /// No description provided for @day_remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this day'**
+  String get day_remove;
+
+  /// No description provided for @day_clear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear this day'**
+  String get day_clear;
+
+  /// No description provided for @day_copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy this day'**
+  String get day_copy;
+
+  /// No description provided for @day_note.
+  ///
+  /// In en, this message translates to:
+  /// **'Day note'**
+  String get day_note;
+
+  /// No description provided for @day_note_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Regroup for lunch at 13:00'**
+  String get day_note_hint;
+
+  /// No description provided for @add_day.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a day'**
+  String get add_day;
+
+  /// No description provided for @view_as.
+  ///
+  /// In en, this message translates to:
+  /// **'View as'**
+  String get view_as;
+
+  /// No description provided for @budget_spent_of.
+  ///
+  /// In en, this message translates to:
+  /// **'{total} of {budget}'**
+  String budget_spent_of(String total, String budget);
+
+  /// No description provided for @budget_left.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} left'**
+  String budget_left(String amount);
+
+  /// No description provided for @budget_over.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} over budget'**
+  String budget_over(String amount);
+
+  /// No description provided for @cost_split.
+  ///
+  /// In en, this message translates to:
+  /// **'Who pays what'**
+  String get cost_split;
+
+  /// No description provided for @cost_split_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Each person’s own activities, plus an equal share of stays and transport.'**
+  String get cost_split_hint;
+
+  /// No description provided for @where_it_goes.
+  ///
+  /// In en, this message translates to:
+  /// **'Where it goes'**
+  String get where_it_goes;
+
+  /// No description provided for @needs_attention.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs attention'**
+  String get needs_attention;
+
+  /// No description provided for @n_to_fix.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 thing to fix} other{{count} things to fix}}'**
+  String n_to_fix(int count);
+
+  /// No description provided for @issue_no_participants.
+  ///
+  /// In en, this message translates to:
+  /// **'{item}: nobody is going.'**
+  String issue_no_participants(String item);
+
+  /// No description provided for @issue_min_age.
+  ///
+  /// In en, this message translates to:
+  /// **'{item}: {traveller} is under the minimum age ({age}+).'**
+  String issue_min_age(String item, String traveller, int age);
+
+  /// No description provided for @issue_min_pax.
+  ///
+  /// In en, this message translates to:
+  /// **'{item} needs at least {min} people. You have {actual} going.'**
+  String issue_min_pax(String item, int min, int actual);
+
+  /// No description provided for @issue_max_pax.
+  ///
+  /// In en, this message translates to:
+  /// **'{item} takes at most {max} people. You have {actual} going.'**
+  String issue_max_pax(String item, int max, int actual);
+
+  /// No description provided for @issue_vehicle.
+  ///
+  /// In en, this message translates to:
+  /// **'{item}: the vehicle seats {seats}, but {count} are riding.'**
+  String issue_vehicle(String item, int seats, int count);
+
+  /// No description provided for @issue_overlap.
+  ///
+  /// In en, this message translates to:
+  /// **'{traveller} is down for both {a} and {b} at the same time.'**
+  String issue_overlap(String traveller, String a, String b);
+
+  /// No description provided for @issue_over_budget.
+  ///
+  /// In en, this message translates to:
+  /// **'Over budget by {amount}.'**
+  String issue_over_budget(String amount);
+
+  /// No description provided for @issue_long_day.
+  ///
+  /// In en, this message translates to:
+  /// **'{traveller} has {hours} hours of activities on Day {day}.'**
+  String issue_long_day(String traveller, int hours, int day);
+
+  /// No description provided for @issue_nothing_planned.
+  ///
+  /// In en, this message translates to:
+  /// **'{traveller} has nothing planned on Day {day}.'**
+  String issue_nothing_planned(String traveller, int day);
+
+  /// No description provided for @issue_empty_day.
+  ///
+  /// In en, this message translates to:
+  /// **'Day {day} is empty.'**
+  String issue_empty_day(int day);
+
+  /// No description provided for @issue_stay_gap.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 night has} other{{count} nights have}} no stay.'**
+  String issue_stay_gap(int count);
+
+  /// No description provided for @change_stay.
+  ///
+  /// In en, this message translates to:
+  /// **'Change stay'**
+  String get change_stay;
+
+  /// No description provided for @choose_stay.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a stay'**
+  String get choose_stay;
+
+  /// No description provided for @no_stay.
+  ///
+  /// In en, this message translates to:
+  /// **'No stay yet'**
+  String get no_stay;
+
+  /// No description provided for @n_rooms.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 room} other{{count} rooms}}'**
+  String n_rooms(int count);
+
+  /// No description provided for @save_plan.
+  ///
+  /// In en, this message translates to:
+  /// **'Save plan'**
+  String get save_plan;
+
+  /// No description provided for @plan_saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to your trips'**
+  String get plan_saved;
+
+  /// No description provided for @undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undo;
+
+  /// No description provided for @redo.
+  ///
+  /// In en, this message translates to:
+  /// **'Redo'**
+  String get redo;
+
+  /// No description provided for @reset_plan.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset to Tanova’s plan'**
+  String get reset_plan;
+
+  /// No description provided for @booked_changes_note.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes to a booked trip are confirmed by LuxSav.'**
+  String get booked_changes_note;
+
+  /// No description provided for @finished_readonly.
+  ///
+  /// In en, this message translates to:
+  /// **'This trip has finished, so it can’t be edited.'**
+  String get finished_readonly;
+
+  /// No description provided for @add_sheet_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to Day {n} · {slot}'**
+  String add_sheet_title(int n, String slot);
+
+  /// No description provided for @search_activities.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get search_activities;
+
+  /// No description provided for @tab_all.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get tab_all;
+
+  /// No description provided for @add_n.
+  ///
+  /// In en, this message translates to:
+  /// **'Add {count}'**
+  String add_n(int count);
+
+  /// No description provided for @for_who.
+  ///
+  /// In en, this message translates to:
+  /// **'For'**
+  String get for_who;
+
+  /// No description provided for @fit_fits_slot.
+  ///
+  /// In en, this message translates to:
+  /// **'Fits {slot}'**
+  String fit_fits_slot(String slot);
+
+  /// No description provided for @fit_fills_day.
+  ///
+  /// In en, this message translates to:
+  /// **'Fills the day'**
+  String get fit_fills_day;
+
+  /// No description provided for @fit_already.
+  ///
+  /// In en, this message translates to:
+  /// **'Already in this trip'**
+  String get fit_already;
+
+  /// No description provided for @fit_over_budget.
+  ///
+  /// In en, this message translates to:
+  /// **'Over budget by {amount}'**
+  String fit_over_budget(String amount);
+
+  /// No description provided for @fit_clash.
+  ///
+  /// In en, this message translates to:
+  /// **'Clashes with {name}'**
+  String fit_clash(String name);
+
+  /// No description provided for @fit_under_age.
+  ///
+  /// In en, this message translates to:
+  /// **'Not for {name} ({age}+)'**
+  String fit_under_age(String name, int age);
+
+  /// No description provided for @fit_group_size.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs {min}–{max} people'**
+  String fit_group_size(int min, int max);
+
+  /// No description provided for @fit_vehicle.
+  ///
+  /// In en, this message translates to:
+  /// **'Too small for the group'**
+  String get fit_vehicle;
+
+  /// No description provided for @nothing_to_add.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here yet.'**
+  String get nothing_to_add;
+
+  /// No description provided for @removed_item.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed {name}'**
+  String removed_item(String name);
+
+  /// No description provided for @move_to_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to'**
+  String get move_to_title;
+
+  /// No description provided for @add_to_trip.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to trip'**
+  String get add_to_trip;
+
+  /// No description provided for @choose_trip.
+  ///
+  /// In en, this message translates to:
+  /// **'Which trip?'**
+  String get choose_trip;
+
+  /// No description provided for @decide_later.
+  ///
+  /// In en, this message translates to:
+  /// **'Decide later'**
+  String get decide_later;
+
+  /// No description provided for @use_as_stay.
+  ///
+  /// In en, this message translates to:
+  /// **'Use as your stay'**
+  String get use_as_stay;
+
+  /// No description provided for @which_day.
+  ///
+  /// In en, this message translates to:
+  /// **'Which day?'**
+  String get which_day;
+
+  /// No description provided for @when_label.
+  ///
+  /// In en, this message translates to:
+  /// **'When?'**
+  String get when_label;
+
+  /// No description provided for @added_to_day.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to Day {n}'**
+  String added_to_day(int n);
+
+  /// No description provided for @added_to_unscheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved for later'**
+  String get added_to_unscheduled;
+
+  /// No description provided for @stay_updated.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay updated'**
+  String get stay_updated;
+
+  /// No description provided for @view_action.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get view_action;
+
+  /// No description provided for @no_trip_here.
+  ///
+  /// In en, this message translates to:
+  /// **'You don’t have a trip to {destination} yet.'**
+  String no_trip_here(String destination);
+
+  /// No description provided for @start_day_plan.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a plan for this day'**
+  String get start_day_plan;
+
+  /// No description provided for @plan_started.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan started'**
+  String get plan_started;
+
+  /// No description provided for @lead_time_note.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts {time}'**
+  String lead_time_note(String time);
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @total_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get total_label;
+
+  /// No description provided for @share_of_total.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}’s share'**
+  String share_of_total(String name);
+
+  /// No description provided for @edit_budget.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit budget'**
+  String get edit_budget;
+
+  /// No description provided for @budget_optional_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty for no budget'**
+  String get budget_optional_hint;
+
+  /// No description provided for @unsaved_plan_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Save this plan to keep your changes.'**
+  String get unsaved_plan_hint;
+
+  /// No description provided for @booked_ref.
+  ///
+  /// In en, this message translates to:
+  /// **'Booked · {ref}'**
+  String booked_ref(String ref);
+
+  /// No description provided for @status_draft.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft'**
+  String get status_draft;
+
+  /// No description provided for @status_booked.
+  ///
+  /// In en, this message translates to:
+  /// **'Booked'**
+  String get status_booked;
+
+  /// No description provided for @style_balanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Balanced'**
+  String get style_balanced;
+
+  /// No description provided for @style_value.
+  ///
+  /// In en, this message translates to:
+  /// **'Best value'**
+  String get style_value;
+
+  /// No description provided for @style_adventure.
+  ///
+  /// In en, this message translates to:
+  /// **'Adventure'**
+  String get style_adventure;
+
+  /// No description provided for @style_relaxed.
+  ///
+  /// In en, this message translates to:
+  /// **'Relaxed'**
+  String get style_relaxed;
+
+  /// No description provided for @style_explorer.
+  ///
+  /// In en, this message translates to:
+  /// **'Explorer'**
+  String get style_explorer;
+
+  /// No description provided for @trim_to_budget.
+  ///
+  /// In en, this message translates to:
+  /// **'Trim to budget'**
+  String get trim_to_budget;
+
+  /// No description provided for @replan_rest.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-plan around what’s locked'**
+  String get replan_rest;
+
+  /// No description provided for @replan_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Locked activities stay put. Tanova plans the rest again.'**
+  String get replan_hint;
+
+  /// No description provided for @suggest_something.
+  ///
+  /// In en, this message translates to:
+  /// **'Find something'**
+  String get suggest_something;
+
+  /// No description provided for @share_itinerary.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy itinerary'**
+  String get share_itinerary;
+
+  /// No description provided for @itinerary_copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Itinerary copied'**
+  String get itinerary_copied;
+
+  /// No description provided for @ask_tanova.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask Tanova'**
+  String get ask_tanova;
+
+  /// No description provided for @compare.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare'**
+  String get compare;
+
+  /// No description provided for @compare_n.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare {count}'**
+  String compare_n(int count);
+
+  /// No description provided for @compare_pick.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick two or three options to compare.'**
+  String get compare_pick;
+
+  /// No description provided for @highlights.
+  ///
+  /// In en, this message translates to:
+  /// **'Highlights'**
+  String get highlights;
+
+  /// No description provided for @trip_length.
+  ///
+  /// In en, this message translates to:
+  /// **'Length'**
+  String get trip_length;
+
+  /// No description provided for @plan_first_trip.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan my first trip'**
+  String get plan_first_trip;
+
+  /// No description provided for @browse_first.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse first'**
+  String get browse_first;
+
+  /// No description provided for @welcome_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell Tanova where, when and who’s coming, and it builds the whole trip around you.'**
+  String get welcome_subtitle;
+
+  /// No description provided for @skip_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get skip_label;
+
+  /// No description provided for @next_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get next_label;
+
+  /// No description provided for @back_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get back_label;
+
+  /// No description provided for @pers_who.
+  ///
+  /// In en, this message translates to:
+  /// **'Who do you usually travel with?'**
+  String get pers_who;
+
+  /// No description provided for @group_solo.
+  ///
+  /// In en, this message translates to:
+  /// **'Just me'**
+  String get group_solo;
+
+  /// No description provided for @group_couple.
+  ///
+  /// In en, this message translates to:
+  /// **'The two of us'**
+  String get group_couple;
+
+  /// No description provided for @group_family.
+  ///
+  /// In en, this message translates to:
+  /// **'Family with kids'**
+  String get group_family;
+
+  /// No description provided for @group_friends.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends'**
+  String get group_friends;
+
+  /// No description provided for @pers_love.
+  ///
+  /// In en, this message translates to:
+  /// **'What do you love?'**
+  String get pers_love;
+
+  /// No description provided for @int_safari.
+  ///
+  /// In en, this message translates to:
+  /// **'Safari'**
+  String get int_safari;
+
+  /// No description provided for @int_adventure.
+  ///
+  /// In en, this message translates to:
+  /// **'Adventure'**
+  String get int_adventure;
+
+  /// No description provided for @int_beach.
+  ///
+  /// In en, this message translates to:
+  /// **'Beach and sea'**
+  String get int_beach;
+
+  /// No description provided for @int_culture.
+  ///
+  /// In en, this message translates to:
+  /// **'Culture'**
+  String get int_culture;
+
+  /// No description provided for @int_food.
+  ///
+  /// In en, this message translates to:
+  /// **'Food and wine'**
+  String get int_food;
+
+  /// No description provided for @int_relaxing.
+  ///
+  /// In en, this message translates to:
+  /// **'Relaxing'**
+  String get int_relaxing;
+
+  /// No description provided for @pers_pace.
+  ///
+  /// In en, this message translates to:
+  /// **'How do you like to travel?'**
+  String get pers_pace;
+
+  /// No description provided for @pace_relaxed.
+  ///
+  /// In en, this message translates to:
+  /// **'Relaxed'**
+  String get pace_relaxed;
+
+  /// No description provided for @pace_relaxed_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'A little each day, and time to breathe.'**
+  String get pace_relaxed_desc;
+
+  /// No description provided for @pace_balanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Balanced'**
+  String get pace_balanced;
+
+  /// No description provided for @pace_balanced_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'A good mix of doing and resting.'**
+  String get pace_balanced_desc;
+
+  /// No description provided for @pace_packed.
+  ///
+  /// In en, this message translates to:
+  /// **'Packed'**
+  String get pace_packed;
+
+  /// No description provided for @pace_packed_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'See and do as much as possible.'**
+  String get pace_packed_desc;
+
+  /// No description provided for @pers_done.
+  ///
+  /// In en, this message translates to:
+  /// **'Start planning'**
+  String get pers_done;
+
+  /// No description provided for @auth_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in or sign up'**
+  String get auth_title;
+
+  /// No description provided for @auth_reason_save.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to save your trip.'**
+  String get auth_reason_save;
+
+  /// No description provided for @auth_reason_book.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to book your trip.'**
+  String get auth_reason_book;
+
+  /// No description provided for @auth_reason_wallet.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to see your vouchers.'**
+  String get auth_reason_wallet;
+
+  /// No description provided for @country_code_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Country code'**
+  String get country_code_label;
+
+  /// No description provided for @use_passkey.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a passkey'**
+  String get use_passkey;
+
+  /// No description provided for @code_wrong.
+  ///
+  /// In en, this message translates to:
+  /// **'That code isn’t right. Check it and try again.'**
+  String get code_wrong;
+
+  /// No description provided for @code_expired.
+  ///
+  /// In en, this message translates to:
+  /// **'That code has expired.'**
+  String get code_expired;
+
+  /// No description provided for @code_locked.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many tries. Send a new code to try again.'**
+  String get code_locked;
+
+  /// No description provided for @send_new_code.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a new code'**
+  String get send_new_code;
+
+  /// No description provided for @change_contact.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong number or email? Change it'**
+  String get change_contact;
+
+  /// No description provided for @about_you_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Nice to meet you'**
+  String get about_you_title;
+
+  /// No description provided for @marketing_optin.
+  ///
+  /// In en, this message translates to:
+  /// **'Send me trip ideas and offers. I can stop any time.'**
+  String get marketing_optin;
+
+  /// No description provided for @biometrics_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on Face ID?'**
+  String get biometrics_title;
+
+  /// No description provided for @biometrics_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Open LuxSav and your vouchers without waiting for a code next time.'**
+  String get biometrics_body;
+
+  /// No description provided for @turn_on.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on'**
+  String get turn_on;
+
+  /// No description provided for @not_now.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get not_now;
+
+  /// No description provided for @kept_your_stuff.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept {drafts, plural, =1{1 draft} other{{drafts} drafts}} and {saved, plural, =1{1 saved place} other{{saved} saved places}}.'**
+  String kept_your_stuff(int drafts, int saved);
+
+  /// No description provided for @passkey_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Passkey'**
+  String get passkey_label;
+
+  /// No description provided for @face_id_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Face ID'**
+  String get face_id_label;
+
+  /// No description provided for @marketing_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip ideas and offers'**
+  String get marketing_label;
+
+  /// No description provided for @delete_account.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get delete_account;
+
+  /// No description provided for @delete_account_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account?'**
+  String get delete_account_title;
+
+  /// No description provided for @delete_account_body.
+  ///
+  /// In en, this message translates to:
+  /// **'This removes your profile, saved places, companions and trips from this phone. It can’t be undone.'**
+  String get delete_account_body;
+
+  /// No description provided for @delete_confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete everything'**
+  String get delete_confirm;
+
+  /// No description provided for @signed_in_as.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in as'**
+  String get signed_in_as;
+
+  /// No description provided for @notif_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay in the loop'**
+  String get notif_title;
+
+  /// No description provided for @notif_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Get a heads-up about pick-up times and changes to your trip. Nothing else.'**
+  String get notif_body;
+
+  /// No description provided for @allow_notifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow notifications'**
+  String get allow_notifications;
+
+  /// No description provided for @nu_morning_h.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan your day in {city}'**
+  String nu_morning_h(String city);
+
+  /// No description provided for @nu_afternoon_h.
+  ///
+  /// In en, this message translates to:
+  /// **'Need an excursion in {city}, today?'**
+  String nu_afternoon_h(String city);
+
+  /// No description provided for @nu_afternoon_cta.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan my afternoon'**
+  String get nu_afternoon_cta;
+
+  /// No description provided for @nu_late_h.
+  ///
+  /// In en, this message translates to:
+  /// **'Still time for an excursion in {city}?'**
+  String nu_late_h(String city);
+
+  /// No description provided for @nu_late_cta.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan the rest of today'**
+  String get nu_late_cta;
+
+  /// No description provided for @nu_evening_h.
+  ///
+  /// In en, this message translates to:
+  /// **'Tonight in {city}?'**
+  String nu_evening_h(String city);
+
+  /// No description provided for @nu_evening_cta.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan my evening'**
+  String get nu_evening_cta;
+
+  /// No description provided for @nu_tomorrow_h.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan tomorrow in {city}'**
+  String nu_tomorrow_h(String city);
+
+  /// No description provided for @nu_tomorrow_cta.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan tomorrow'**
+  String get nu_tomorrow_cta;
+
+  /// No description provided for @nu_rain_h.
+  ///
+  /// In en, this message translates to:
+  /// **'Rain in {city}? Here are dry ideas.'**
+  String nu_rain_h(String city);
+
+  /// No description provided for @nu_rain_cta.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan a dry day'**
+  String get nu_rain_cta;
+
+  /// No description provided for @nu_heat_h.
+  ///
+  /// In en, this message translates to:
+  /// **'Hot in {city}? Get out on the water.'**
+  String nu_heat_h(String city);
+
+  /// No description provided for @nu_heat_cta.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan a cool day'**
+  String get nu_heat_cta;
+
+  /// No description provided for @nu_cold_h.
+  ///
+  /// In en, this message translates to:
+  /// **'Chilly in {city}? Warm, indoor picks.'**
+  String nu_cold_h(String city);
+
+  /// No description provided for @nu_cold_cta.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan a warm day'**
+  String get nu_cold_cta;
+
+  /// No description provided for @nu_storm_h.
+  ///
+  /// In en, this message translates to:
+  /// **'Storms in {city}. Indoor ideas, or wait it out.'**
+  String nu_storm_h(String city);
+
+  /// No description provided for @nu_storm_cta.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan an indoor day'**
+  String get nu_storm_cta;
+
+  /// No description provided for @nu_dur_hm.
+  ///
+  /// In en, this message translates to:
+  /// **'{h} h {m} min'**
+  String nu_dur_hm(int h, int m);
+
+  /// No description provided for @nu_dur_h.
+  ///
+  /// In en, this message translates to:
+  /// **'{h} h'**
+  String nu_dur_h(int h);
+
+  /// No description provided for @nu_dur_m.
+  ///
+  /// In en, this message translates to:
+  /// **'{m} min'**
+  String nu_dur_m(int m);
+
+  /// No description provided for @wx_sunny.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunny'**
+  String get wx_sunny;
+
+  /// No description provided for @wx_clear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get wx_clear;
+
+  /// No description provided for @wx_partly_cloudy.
+  ///
+  /// In en, this message translates to:
+  /// **'Partly cloudy'**
+  String get wx_partly_cloudy;
+
+  /// No description provided for @wx_cloudy.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloudy'**
+  String get wx_cloudy;
+
+  /// No description provided for @wx_foggy.
+  ///
+  /// In en, this message translates to:
+  /// **'Foggy'**
+  String get wx_foggy;
+
+  /// No description provided for @wx_rainy.
+  ///
+  /// In en, this message translates to:
+  /// **'Rain'**
+  String get wx_rainy;
+
+  /// No description provided for @wx_snowy.
+  ///
+  /// In en, this message translates to:
+  /// **'Snow'**
+  String get wx_snowy;
+
+  /// No description provided for @wx_stormy.
+  ///
+  /// In en, this message translates to:
+  /// **'Thunderstorms'**
+  String get wx_stormy;
+
+  /// No description provided for @wx_feels_hilo.
+  ///
+  /// In en, this message translates to:
+  /// **'Feels {feels}° · H {hi}° · L {lo}°'**
+  String wx_feels_hilo(int feels, int hi, int lo);
+
+  /// No description provided for @wx_wind.
+  ///
+  /// In en, this message translates to:
+  /// **'Wind {kph} km/h'**
+  String wx_wind(int kph);
+
+  /// No description provided for @wx_rain_chance.
+  ///
+  /// In en, this message translates to:
+  /// **'{p}% chance of rain'**
+  String wx_rain_chance(int p);
+
+  /// No description provided for @nu_why_outdoor.
+  ///
+  /// In en, this message translates to:
+  /// **'Good conditions for getting out and about.'**
+  String get nu_why_outdoor;
+
+  /// No description provided for @nu_why_rain.
+  ///
+  /// In en, this message translates to:
+  /// **'Indoors while it rains: aquariums, museums, tastings.'**
+  String get nu_why_rain;
+
+  /// No description provided for @nu_why_heat.
+  ///
+  /// In en, this message translates to:
+  /// **'On the water while it’s hot: cruises, rivers, pools.'**
+  String get nu_why_heat;
+
+  /// No description provided for @nu_why_cold.
+  ///
+  /// In en, this message translates to:
+  /// **'Warm and indoors while it’s cold.'**
+  String get nu_why_cold;
+
+  /// No description provided for @nu_why_storm.
+  ///
+  /// In en, this message translates to:
+  /// **'Storms about. Stay under cover.'**
+  String get nu_why_storm;
+
+  /// No description provided for @pick_rain.
+  ///
+  /// In en, this message translates to:
+  /// **'Indoors while it rains'**
+  String get pick_rain;
+
+  /// No description provided for @pick_cold.
+  ///
+  /// In en, this message translates to:
+  /// **'Warm and indoors'**
+  String get pick_cold;
+
+  /// No description provided for @pick_heat.
+  ///
+  /// In en, this message translates to:
+  /// **'On the water in the heat'**
+  String get pick_heat;
+
+  /// No description provided for @pick_sunset.
+  ///
+  /// In en, this message translates to:
+  /// **'Best around sunset'**
+  String get pick_sunset;
+
+  /// No description provided for @pick_fits_time.
+  ///
+  /// In en, this message translates to:
+  /// **'Fits the time you have'**
+  String get pick_fits_time;
+
+  /// No description provided for @pick_interest.
+  ///
+  /// In en, this message translates to:
+  /// **'Matches what you love'**
+  String get pick_interest;
+
+  /// No description provided for @pick_near.
+  ///
+  /// In en, this message translates to:
+  /// **'Close by'**
+  String get pick_near;
+
+  /// No description provided for @nu_see_all.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get nu_see_all;
+
+  /// No description provided for @nu_where_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Where are you today?'**
+  String get nu_where_title;
+
+  /// No description provided for @nu_where_body.
+  ///
+  /// In en, this message translates to:
+  /// **'We only use your location to find what’s near you. It isn’t stored.'**
+  String get nu_where_body;
+
+  /// No description provided for @nu_use_location.
+  ///
+  /// In en, this message translates to:
+  /// **'Use my location'**
+  String get nu_use_location;
+
+  /// No description provided for @nu_choose_place.
+  ///
+  /// In en, this message translates to:
+  /// **'Or choose where you are'**
+  String get nu_choose_place;
+
+  /// No description provided for @nu_denied_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Location is off for LuxSav. Choose where you are, or turn it on in settings.'**
+  String get nu_denied_body;
+
+  /// No description provided for @nu_open_settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get nu_open_settings;
+
+  /// No description provided for @nu_far_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Not in a LuxSav destination yet'**
+  String get nu_far_title;
+
+  /// No description provided for @nu_far_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Planning a trip? {city} is {temp}° and {cond}.'**
+  String nu_far_body(String city, int temp, String cond);
+
+  /// No description provided for @nu_far_cta.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan a trip'**
+  String get nu_far_cta;
+
+  /// No description provided for @nu_no_weather.
+  ///
+  /// In en, this message translates to:
+  /// **'Weather isn’t available right now.'**
+  String get nu_no_weather;
+
+  /// No description provided for @nu_updated_ago.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated {ago} ago'**
+  String nu_updated_ago(String ago);
+
+  /// No description provided for @nu_try_again.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get nu_try_again;
+
+  /// No description provided for @nu_place_time.
+  ///
+  /// In en, this message translates to:
+  /// **'{city} time'**
+  String nu_place_time(String city);
+
+  /// No description provided for @nu_today_in.
+  ///
+  /// In en, this message translates to:
+  /// **'Today in {city}'**
+  String nu_today_in(String city);
+
+  /// No description provided for @nu_next_up.
+  ///
+  /// In en, this message translates to:
+  /// **'Next up · {time}'**
+  String nu_next_up(String time);
+
+  /// No description provided for @nu_change_place.
+  ///
+  /// In en, this message translates to:
+  /// **'Change place'**
+  String get nu_change_place;
+
+  /// No description provided for @dp_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan my day'**
+  String get dp_title;
+
+  /// No description provided for @dp_day_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get dp_day_label;
+
+  /// No description provided for @dp_today.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get dp_today;
+
+  /// No description provided for @dp_tomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow'**
+  String get dp_tomorrow;
+
+  /// No description provided for @dp_when_label.
+  ///
+  /// In en, this message translates to:
+  /// **'When'**
+  String get dp_when_label;
+
+  /// No description provided for @dp_when_now.
+  ///
+  /// In en, this message translates to:
+  /// **'From now'**
+  String get dp_when_now;
+
+  /// No description provided for @dp_when_anytime.
+  ///
+  /// In en, this message translates to:
+  /// **'Any time'**
+  String get dp_when_anytime;
+
+  /// No description provided for @dp_when_morning.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning'**
+  String get dp_when_morning;
+
+  /// No description provided for @dp_when_afternoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Afternoon'**
+  String get dp_when_afternoon;
+
+  /// No description provided for @dp_when_full.
+  ///
+  /// In en, this message translates to:
+  /// **'Full day'**
+  String get dp_when_full;
+
+  /// No description provided for @dp_when_past.
+  ///
+  /// In en, this message translates to:
+  /// **'{when}, already past'**
+  String dp_when_past(String when);
+
+  /// No description provided for @dp_who_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Who’s going'**
+  String get dp_who_label;
+
+  /// No description provided for @dp_vibe_label.
+  ///
+  /// In en, this message translates to:
+  /// **'What you like'**
+  String get dp_vibe_label;
+
+  /// No description provided for @dp_vibe_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a few, or none.'**
+  String get dp_vibe_hint;
+
+  /// No description provided for @dp_budget_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Budget for the group'**
+  String get dp_budget_label;
+
+  /// No description provided for @dp_budget_optional.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. Leave empty for no limit.'**
+  String get dp_budget_optional;
+
+  /// No description provided for @dp_build.
+  ///
+  /// In en, this message translates to:
+  /// **'Build my day'**
+  String get dp_build;
+
+  /// No description provided for @dp_no_weather.
+  ///
+  /// In en, this message translates to:
+  /// **'We need the weather to plan a day. Try again in a moment.'**
+  String get dp_no_weather;
+
+  /// No description provided for @dp_building_1.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking the weather in {city}…'**
+  String dp_building_1(String city);
+
+  /// No description provided for @dp_building_2.
+  ///
+  /// In en, this message translates to:
+  /// **'Picking things that fit your time…'**
+  String get dp_building_2;
+
+  /// No description provided for @dp_building_3.
+  ///
+  /// In en, this message translates to:
+  /// **'Working out the travel between them…'**
+  String get dp_building_3;
+
+  /// No description provided for @dp_options_h.
+  ///
+  /// In en, this message translates to:
+  /// **'Ways to spend your day'**
+  String get dp_options_h;
+
+  /// No description provided for @dp_options_sub.
+  ///
+  /// In en, this message translates to:
+  /// **'Chosen for the weather and the time left in {city}.'**
+  String dp_options_sub(String city);
+
+  /// No description provided for @dp_style_best.
+  ///
+  /// In en, this message translates to:
+  /// **'Best fit'**
+  String get dp_style_best;
+
+  /// No description provided for @dp_style_easy.
+  ///
+  /// In en, this message translates to:
+  /// **'Easiest'**
+  String get dp_style_easy;
+
+  /// No description provided for @dp_style_adv.
+  ///
+  /// In en, this message translates to:
+  /// **'Adventurous'**
+  String get dp_style_adv;
+
+  /// No description provided for @dp_total_for.
+  ///
+  /// In en, this message translates to:
+  /// **'{total} for {count, plural, =1{1 person} other{{count} people}}'**
+  String dp_total_for(String total, int count);
+
+  /// No description provided for @dp_travel_min.
+  ///
+  /// In en, this message translates to:
+  /// **'{m} min travel'**
+  String dp_travel_min(int m);
+
+  /// No description provided for @dp_travel_unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow time between stops'**
+  String get dp_travel_unknown;
+
+  /// No description provided for @dp_stops_n.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 stop} other{{count} stops}}'**
+  String dp_stops_n(int count);
+
+  /// No description provided for @dp_rain_likely.
+  ///
+  /// In en, this message translates to:
+  /// **'Rain likely'**
+  String get dp_rain_likely;
+
+  /// No description provided for @dp_none_h.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing fits that time'**
+  String get dp_none_h;
+
+  /// No description provided for @dp_none_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another part of the day, or plan tomorrow.'**
+  String get dp_none_body;
+
+  /// No description provided for @dp_change_time.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the time'**
+  String get dp_change_time;
+
+  /// No description provided for @dp_plan_tomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan tomorrow'**
+  String get dp_plan_tomorrow;
+
+  /// No description provided for @dp_title_today_rest.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest of today in {city}'**
+  String dp_title_today_rest(String city);
+
+  /// No description provided for @dp_title_today_morning.
+  ///
+  /// In en, this message translates to:
+  /// **'This morning in {city}'**
+  String dp_title_today_morning(String city);
+
+  /// No description provided for @dp_title_today_afternoon.
+  ///
+  /// In en, this message translates to:
+  /// **'This afternoon in {city}'**
+  String dp_title_today_afternoon(String city);
+
+  /// No description provided for @dp_title_today_full.
+  ///
+  /// In en, this message translates to:
+  /// **'Today in {city}'**
+  String dp_title_today_full(String city);
+
+  /// No description provided for @dp_title_tom_rest.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow in {city}'**
+  String dp_title_tom_rest(String city);
+
+  /// No description provided for @dp_title_tom_morning.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow morning in {city}'**
+  String dp_title_tom_morning(String city);
+
+  /// No description provided for @dp_title_tom_afternoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow afternoon in {city}'**
+  String dp_title_tom_afternoon(String city);
+
+  /// No description provided for @dp_title_tom_full.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow, all day in {city}'**
+  String dp_title_tom_full(String city);
+
+  /// No description provided for @dp_map_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Map of your day, {count, plural, =1{1 stop} other{{count} stops}}'**
+  String dp_map_label(int count);
+
+  /// No description provided for @dp_route.
+  ///
+  /// In en, this message translates to:
+  /// **'Your route'**
+  String get dp_route;
+
+  /// No description provided for @dp_travel_drive.
+  ///
+  /// In en, this message translates to:
+  /// **'≈ {m} min by car'**
+  String dp_travel_drive(int m);
+
+  /// No description provided for @dp_travel_walk.
+  ///
+  /// In en, this message translates to:
+  /// **'≈ {m} min on foot'**
+  String dp_travel_walk(int m);
+
+  /// No description provided for @dp_swap_indoor.
+  ///
+  /// In en, this message translates to:
+  /// **'Swap for an indoor option'**
+  String get dp_swap_indoor;
+
+  /// No description provided for @dp_swapped_indoor.
+  ///
+  /// In en, this message translates to:
+  /// **'Swapped for {name}'**
+  String dp_swapped_indoor(String name);
+
+  /// No description provided for @dp_no_indoor.
+  ///
+  /// In en, this message translates to:
+  /// **'No indoor option fits this time.'**
+  String get dp_no_indoor;
+
+  /// No description provided for @dp_rain_at.
+  ///
+  /// In en, this message translates to:
+  /// **'Rain chance {p}% around this time.'**
+  String dp_rain_at(int p);
+
+  /// No description provided for @dp_no_positions.
+  ///
+  /// In en, this message translates to:
+  /// **'Map pins arrive with live data. Times here are estimates.'**
+  String get dp_no_positions;
+
+  /// No description provided for @dp_show_on_map.
+  ///
+  /// In en, this message translates to:
+  /// **'Show on map'**
+  String get dp_show_on_map;
+
+  /// No description provided for @nu_live_now.
+  ///
+  /// In en, this message translates to:
+  /// **'Happening now · until {time}'**
+  String nu_live_now(String time);
+
+  /// No description provided for @nu_leave_by.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave by {time}'**
+  String nu_leave_by(String time);
+
+  /// No description provided for @nu_leave_by_travel.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave by {time} · {travel}'**
+  String nu_leave_by_travel(String time, String travel);
+
+  /// No description provided for @nu_directions.
+  ///
+  /// In en, this message translates to:
+  /// **'Directions'**
+  String get nu_directions;
+
+  /// No description provided for @nu_voucher.
+  ///
+  /// In en, this message translates to:
+  /// **'Voucher'**
+  String get nu_voucher;
+
+  /// No description provided for @nu_later.
+  ///
+  /// In en, this message translates to:
+  /// **'Later: {time} {name}'**
+  String nu_later(String time, String name);
+
+  /// No description provided for @nu_day_done.
+  ///
+  /// In en, this message translates to:
+  /// **'That’s everything for today. Enjoy your evening.'**
+  String get nu_day_done;
+
+  /// No description provided for @nu_live_rain.
+  ///
+  /// In en, this message translates to:
+  /// **'Rain around this time ({p}%). Review your day?'**
+  String nu_live_rain(int p);
+
+  /// No description provided for @nu_review_day.
+  ///
+  /// In en, this message translates to:
+  /// **'Review day'**
+  String get nu_review_day;
+
+  /// No description provided for @nu_no_voucher.
+  ///
+  /// In en, this message translates to:
+  /// **'No voucher for this stop.'**
+  String get nu_no_voucher;
+
+  /// No description provided for @nu_close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get nu_close;
+
+  /// No description provided for @hub_h.
+  ///
+  /// In en, this message translates to:
+  /// **'What are we planning?'**
+  String get hub_h;
+
+  /// No description provided for @hub_plan_trip.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan a trip'**
+  String get hub_plan_trip;
+
+  /// No description provided for @hub_recent.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent plans'**
+  String get hub_recent;
+
+  /// No description provided for @meet_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Meet Tanova'**
+  String get meet_title;
+
+  /// No description provided for @meet_1.
+  ///
+  /// In en, this message translates to:
+  /// **'Plans a day, or a whole trip, around the weather, the time and who’s coming.'**
+  String get meet_1;
+
+  /// No description provided for @meet_2.
+  ///
+  /// In en, this message translates to:
+  /// **'Splits the group when you want to do different things, and keeps to your budget.'**
+  String get meet_2;
+
+  /// No description provided for @meet_3.
+  ///
+  /// In en, this message translates to:
+  /// **'You’re always in charge: change anything, undo it, or just ask.'**
+  String get meet_3;
+
+  /// No description provided for @meet_start.
+  ///
+  /// In en, this message translates to:
+  /// **'Get started'**
+  String get meet_start;
+
+  /// No description provided for @wx_hilo.
+  ///
+  /// In en, this message translates to:
+  /// **'H {hi}° · L {lo}°'**
+  String wx_hilo(int hi, int lo);
+
+  /// No description provided for @day_add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get day_add;
+
+  /// No description provided for @day_n_things.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nothing yet} =1{1 thing} other{{count} things}}'**
+  String day_n_things(int count);
+
+  /// No description provided for @day_open.
+  ///
+  /// In en, this message translates to:
+  /// **'Show day'**
+  String get day_open;
+
+  /// No description provided for @day_close.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide day'**
+  String get day_close;
+
+  /// No description provided for @trip_where.
+  ///
+  /// In en, this message translates to:
+  /// **'Where to?'**
+  String get trip_where;
+
+  /// No description provided for @trip_hint_incomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose where and when to continue'**
+  String get trip_hint_incomplete;
+
+  /// No description provided for @trip_quick_budget.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick pick'**
+  String get trip_quick_budget;
+
+  /// No description provided for @nu_food_none.
+  ///
+  /// In en, this message translates to:
+  /// **'No restaurants found close by.'**
+  String get nu_food_none;
+
+  /// No description provided for @nu_food_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t load places. Check your connection.'**
+  String get nu_food_failed;
+
+  /// No description provided for @nu_kind_restaurant.
+  ///
+  /// In en, this message translates to:
+  /// **'Restaurant'**
+  String get nu_kind_restaurant;
+
+  /// No description provided for @nu_kind_cafe.
+  ///
+  /// In en, this message translates to:
+  /// **'Café'**
+  String get nu_kind_cafe;
+
+  /// No description provided for @nu_places_credit.
+  ///
+  /// In en, this message translates to:
+  /// **'LuxSav’s own places come first. The others are not listed by LuxSav. Places © OpenStreetMap contributors'**
+  String get nu_places_credit;
+
+  /// No description provided for @wallet_add_google.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to Google Wallet'**
+  String get wallet_add_google;
+
+  /// No description provided for @wallet_add_apple.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to Apple Wallet'**
+  String get wallet_add_apple;
+
+  /// No description provided for @wallet_added_google.
+  ///
+  /// In en, this message translates to:
+  /// **'In Google Wallet'**
+  String get wallet_added_google;
+
+  /// No description provided for @wallet_added_apple.
+  ///
+  /// In en, this message translates to:
+  /// **'In Apple Wallet'**
+  String get wallet_added_apple;
+
+  /// No description provided for @wallet_add_all_google.
+  ///
+  /// In en, this message translates to:
+  /// **'Add all to Google Wallet'**
+  String get wallet_add_all_google;
+
+  /// No description provided for @wallet_add_all_apple.
+  ///
+  /// In en, this message translates to:
+  /// **'Add all to Apple Wallet'**
+  String get wallet_add_all_apple;
+
+  /// No description provided for @wallet_all_added_google.
+  ///
+  /// In en, this message translates to:
+  /// **'All in Google Wallet'**
+  String get wallet_all_added_google;
+
+  /// No description provided for @wallet_all_added_apple.
+  ///
+  /// In en, this message translates to:
+  /// **'All in Apple Wallet'**
+  String get wallet_all_added_apple;
+
+  /// No description provided for @wallet_show_code.
+  ///
+  /// In en, this message translates to:
+  /// **'Show code'**
+  String get wallet_show_code;
+
+  /// No description provided for @wallet_copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get wallet_copy;
+
+  /// No description provided for @wallet_ref_copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference copied'**
+  String get wallet_ref_copied;
+
+  /// No description provided for @wallet_preview_note.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview: the pass is created once LuxSav’s wallet service is connected.'**
+  String get wallet_preview_note;
+
+  /// No description provided for @wallet_stays.
+  ///
+  /// In en, this message translates to:
+  /// **'Stays'**
+  String get wallet_stays;
+
+  /// No description provided for @wallet_scan_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Show this code at the gate or the lodge.'**
+  String get wallet_scan_hint;
+
+  /// No description provided for @wallet_ticket.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket'**
+  String get wallet_ticket;
+
+  /// No description provided for @wallet_all_trips.
+  ///
+  /// In en, this message translates to:
+  /// **'All trips'**
+  String get wallet_all_trips;
+
+  /// No description provided for @wallet_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t add it to your wallet. Try again.'**
+  String get wallet_failed;
+
+  /// No description provided for @pick_start_day.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick your first day'**
+  String get pick_start_day;
+
+  /// No description provided for @pick_end_day.
+  ///
+  /// In en, this message translates to:
+  /// **'Now pick your last day'**
+  String get pick_end_day;
+
+  /// No description provided for @from_label.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get from_label;
+
+  /// No description provided for @to_label.
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get to_label;
+
+  /// No description provided for @confirm_dates.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm dates'**
+  String get confirm_dates;
+
+  /// No description provided for @confirm_day.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm day'**
+  String get confirm_day;
+
+  /// No description provided for @choose_time.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a time'**
+  String get choose_time;
+
+  /// No description provided for @confirm_time.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm time'**
+  String get confirm_time;
+
+  /// No description provided for @midday.
+  ///
+  /// In en, this message translates to:
+  /// **'Midday'**
+  String get midday;
+
+  /// No description provided for @evening.
+  ///
+  /// In en, this message translates to:
+  /// **'Evening'**
+  String get evening;
+
+  /// No description provided for @nu_sunrise_line.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunrise {time}'**
+  String nu_sunrise_line(String time);
+
+  /// No description provided for @nu_sunset_line.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunset {time}'**
+  String nu_sunset_line(String time);
+
+  /// No description provided for @nu_full_board.
+  ///
+  /// In en, this message translates to:
+  /// **'Full board'**
+  String get nu_full_board;
+
+  /// No description provided for @nu_package_nights.
+  ///
+  /// In en, this message translates to:
+  /// **'{nights} nights · full board'**
+  String nu_package_nights(int nights);
+
+  /// No description provided for @notif_settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification settings'**
+  String get notif_settings;
+
+  /// No description provided for @notif_empty_title.
+  ///
+  /// In en, this message translates to:
+  /// **'You’re all caught up'**
+  String get notif_empty_title;
+
+  /// No description provided for @notif_empty_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip updates, pickup reminders and offers will show up here.'**
+  String get notif_empty_body;
+
+  /// No description provided for @notif_mark_all_read.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark all as read'**
+  String get notif_mark_all_read;
+
+  /// No description provided for @notif_clear_all.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all'**
+  String get notif_clear_all;
+
+  /// No description provided for @notif_today.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get notif_today;
+
+  /// No description provided for @notif_earlier.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier'**
+  String get notif_earlier;
+
+  /// No description provided for @notif_new.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get notif_new;
+
+  /// No description provided for @notif_settings_intro.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what Tanova tells you, and when.'**
+  String get notif_settings_intro;
+
+  /// No description provided for @notif_pref_trip_updates.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip updates'**
+  String get notif_pref_trip_updates;
+
+  /// No description provided for @notif_pref_bookings.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking confirmations'**
+  String get notif_pref_bookings;
+
+  /// No description provided for @notif_pref_pickup.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders before pickup'**
+  String get notif_pref_pickup;
+
+  /// No description provided for @notif_pref_offers.
+  ///
+  /// In en, this message translates to:
+  /// **'Offers and inspiration'**
+  String get notif_pref_offers;
+
+  /// No description provided for @saved_drafts_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip drafts'**
+  String get saved_drafts_title;
+
+  /// No description provided for @saved_drafts_sub.
+  ///
+  /// In en, this message translates to:
+  /// **'Plans you haven’t booked yet'**
+  String get saved_drafts_sub;
+
+  /// No description provided for @saved_places_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Places and services'**
+  String get saved_places_title;
+
+  /// No description provided for @saved_import_trip.
+  ///
+  /// In en, this message translates to:
+  /// **'Import a trip'**
+  String get saved_import_trip;
+
+  /// No description provided for @trips_empty_booked.
+  ///
+  /// In en, this message translates to:
+  /// **'No booked trips yet'**
+  String get trips_empty_booked;
+
+  /// No description provided for @trips_empty_booked_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Book a plan and it lands here. Drafts stay in Saved.'**
+  String get trips_empty_booked_hint;
+
+  /// No description provided for @trips_see_drafts.
+  ///
+  /// In en, this message translates to:
+  /// **'See my drafts'**
+  String get trips_see_drafts;
+
+  /// No description provided for @draft_n_days.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1-day draft} other{{count}-day draft}}'**
+  String draft_n_days(int count);
+
+  /// No description provided for @plan_transport_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting about'**
+  String get plan_transport_title;
+
+  /// No description provided for @plan_transport_sub.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfers, or a car with or without a driver'**
+  String get plan_transport_sub;
+
+  /// No description provided for @transport_mode_transfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Simple transfers'**
+  String get transport_mode_transfer;
+
+  /// No description provided for @transport_mode_driver.
+  ///
+  /// In en, this message translates to:
+  /// **'Car hire with driver'**
+  String get transport_mode_driver;
+
+  /// No description provided for @transport_mode_self.
+  ///
+  /// In en, this message translates to:
+  /// **'Car hire, no driver'**
+  String get transport_mode_self;
+
+  /// No description provided for @transport_mode_transfer_sub.
+  ///
+  /// In en, this message translates to:
+  /// **'Airport and activity pickups, one price each'**
+  String get transport_mode_transfer_sub;
+
+  /// No description provided for @transport_mode_driver_sub.
+  ///
+  /// In en, this message translates to:
+  /// **'A driver and a car, fuel included'**
+  String get transport_mode_driver_sub;
+
+  /// No description provided for @transport_mode_self_sub.
+  ///
+  /// In en, this message translates to:
+  /// **'A car for you to drive'**
+  String get transport_mode_self_sub;
+
+  /// No description provided for @transport_from_price.
+  ///
+  /// In en, this message translates to:
+  /// **'From {price}'**
+  String transport_from_price(String price);
+
+  /// No description provided for @n_transfers.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 transfer} other{{count} transfers}}'**
+  String n_transfers(int count);
+
+  /// No description provided for @remove_transport.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get remove_transport;
+
+  /// No description provided for @no_transport.
+  ///
+  /// In en, this message translates to:
+  /// **'No transport yet'**
+  String get no_transport;
+
+  /// No description provided for @transport_group_other.
+  ///
+  /// In en, this message translates to:
+  /// **'Passes and own transport'**
+  String get transport_group_other;
+
+  /// No description provided for @notif_n_new.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 new} other{{count} new}}'**
+  String notif_n_new(int count);
+
+  /// No description provided for @notif_booking_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking confirmed'**
+  String get notif_booking_title;
+
+  /// No description provided for @notif_booking_body.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} is booked. Your reference is {reference}.'**
+  String notif_booking_body(String title, String reference);
+
+  /// No description provided for @notif_today_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Your trip to {city} starts today'**
+  String notif_today_title(String city);
+
+  /// No description provided for @notif_today_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Your vouchers are in Wallet, ready to show, even offline.'**
+  String get notif_today_body;
+
+  /// No description provided for @notif_soon_title.
+  ///
+  /// In en, this message translates to:
+  /// **'{city} is {days, plural, =1{tomorrow} other{{days} days away}}'**
+  String notif_soon_title(String city, int days);
+
+  /// No description provided for @notif_soon_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your plan and pickup times, and have your vouchers to hand.'**
+  String get notif_soon_body;
+
+  /// No description provided for @notif_welcome_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to LuxSav'**
+  String get notif_welcome_title;
+
+  /// No description provided for @notif_welcome_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell Tanova where you’re going and it builds the trip. Booking reminders will show up here.'**
+  String get notif_welcome_body;
+
+  /// No description provided for @saved_remove_draft_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this draft?'**
+  String get saved_remove_draft_title;
+
+  /// No description provided for @saved_remove_draft_body.
+  ///
+  /// In en, this message translates to:
+  /// **'“{title}” will be deleted from this phone.'**
+  String saved_remove_draft_body(String title);
+
+  /// No description provided for @saved_remove_draft.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove draft'**
+  String get saved_remove_draft;
+
+  /// No description provided for @pdf_trip_plan.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip plan'**
+  String get pdf_trip_plan;
+
+  /// No description provided for @pdf_scan_to_import.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan in the LuxSav app to import this trip'**
+  String get pdf_scan_to_import;
+
+  /// No description provided for @pdf_nothing_planned.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing planned yet'**
+  String get pdf_nothing_planned;
+
+  /// No description provided for @pdf_stay_and_travel.
+  ///
+  /// In en, this message translates to:
+  /// **'Where you stay and how you get about'**
+  String get pdf_stay_and_travel;
+
+  /// No description provided for @pdf_cost.
+  ///
+  /// In en, this message translates to:
+  /// **'What it costs'**
+  String get pdf_cost;
+
+  /// No description provided for @pdf_import_eyebrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Take it with you'**
+  String get pdf_import_eyebrow;
+
+  /// No description provided for @pdf_import_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Import this trip into LuxSav'**
+  String get pdf_import_title;
+
+  /// No description provided for @pdf_import_steps.
+  ///
+  /// In en, this message translates to:
+  /// **'1. Open LuxSav Companion.\n2. Go to Saved and tap the scan icon.\n3. Scan this code. The trip arrives as a draft you can edit.'**
+  String get pdf_import_steps;
+
+  /// No description provided for @pdf_made_for.
+  ///
+  /// In en, this message translates to:
+  /// **'Made for'**
+  String get pdf_made_for;
+
+  /// No description provided for @pdf_by.
+  ///
+  /// In en, this message translates to:
+  /// **'by'**
+  String get pdf_by;
+
+  /// No description provided for @policies_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy and policies'**
+  String get policies_title;
+
+  /// No description provided for @share_trip_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Share this trip'**
+  String get share_trip_title;
+
+  /// No description provided for @share_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t share it. Try again.'**
+  String get share_failed;
+
+  /// No description provided for @share_code_copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip code copied'**
+  String get share_code_copied;
+
+  /// No description provided for @share_qr_label.
+  ///
+  /// In en, this message translates to:
+  /// **'QR code for this trip'**
+  String get share_qr_label;
+
+  /// No description provided for @share_too_long.
+  ///
+  /// In en, this message translates to:
+  /// **'This trip is too big for a QR code. Share the PDF, or copy the trip code and send it.'**
+  String get share_too_long;
+
+  /// No description provided for @share_scan_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'A friend scans this in LuxSav (Saved, then the scan icon) and gets the same plan as their own draft.'**
+  String get share_scan_hint;
+
+  /// No description provided for @share_pdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Share as PDF'**
+  String get share_pdf;
+
+  /// No description provided for @share_as_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Send as text'**
+  String get share_as_text;
+
+  /// No description provided for @share_copy_code.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy trip code'**
+  String get share_copy_code;
+
+  /// No description provided for @share_privacy.
+  ///
+  /// In en, this message translates to:
+  /// **'The code and PDF hold the plan and first names, not your contact details or booking reference.'**
+  String get share_privacy;
+
+  /// No description provided for @import_not_luxsav.
+  ///
+  /// In en, this message translates to:
+  /// **'That isn’t a LuxSav trip code.'**
+  String get import_not_luxsav;
+
+  /// No description provided for @import_intro.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan a friend’s trip code, or paste it'**
+  String get import_intro;
+
+  /// No description provided for @import_camera_off.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera isn’t available. Paste the trip code below instead.'**
+  String get import_camera_off;
+
+  /// No description provided for @import_paste_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Or paste a trip code'**
+  String get import_paste_title;
+
+  /// No description provided for @import_paste_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'luxsav://trip/…'**
+  String get import_paste_hint;
+
+  /// No description provided for @import_paste.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste'**
+  String get import_paste;
+
+  /// No description provided for @import_button.
+  ///
+  /// In en, this message translates to:
+  /// **'Import trip'**
+  String get import_button;
+
+  /// No description provided for @import_found.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip found'**
+  String get import_found;
+
+  /// No description provided for @import_add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to my drafts'**
+  String get import_add;
+
+  /// No description provided for @package_itinerary.
+  ///
+  /// In en, this message translates to:
+  /// **'Itinerary'**
+  String get package_itinerary;
+
+  /// No description provided for @package_day_n.
+  ///
+  /// In en, this message translates to:
+  /// **'Day {day}'**
+  String package_day_n(int day);
+
+  /// No description provided for @package_included.
+  ///
+  /// In en, this message translates to:
+  /// **'What’s included'**
+  String get package_included;
+
+  /// No description provided for @package_inc_stay.
+  ///
+  /// In en, this message translates to:
+  /// **'{nights, plural, =1{1 night} other{{nights} nights}} of accommodation, {board}'**
+  String package_inc_stay(int nights, String board);
+
+  /// No description provided for @package_inc_transfers.
+  ///
+  /// In en, this message translates to:
+  /// **'Airport and other transfers as listed'**
+  String get package_inc_transfers;
+
+  /// No description provided for @package_inc_meals.
+  ///
+  /// In en, this message translates to:
+  /// **'Meals as listed in the itinerary'**
+  String get package_inc_meals;
+
+  /// No description provided for @package_view_activity.
+  ///
+  /// In en, this message translates to:
+  /// **'View activity'**
+  String get package_view_activity;
+
+  /// No description provided for @package_times_note.
+  ///
+  /// In en, this message translates to:
+  /// **'Times are a guide. Your guide or lodge confirms them when you book.'**
+  String get package_times_note;
+
+  /// No description provided for @board_full.
+  ///
+  /// In en, this message translates to:
+  /// **'Full board'**
+  String get board_full;
+
+  /// No description provided for @board_half.
+  ///
+  /// In en, this message translates to:
+  /// **'Half board'**
+  String get board_half;
+
+  /// No description provided for @board_bnb.
+  ///
+  /// In en, this message translates to:
+  /// **'Bed and breakfast'**
+  String get board_bnb;
+
+  /// No description provided for @transport_group_transfers.
+  ///
+  /// In en, this message translates to:
+  /// **'Simple transfers'**
+  String get transport_group_transfers;
+
+  /// No description provided for @transport_group_driver.
+  ///
+  /// In en, this message translates to:
+  /// **'Car hire with driver'**
+  String get transport_group_driver;
+
+  /// No description provided for @transport_group_self.
+  ///
+  /// In en, this message translates to:
+  /// **'Car hire, no driver'**
+  String get transport_group_self;
+
+  /// No description provided for @pdf_travellers.
+  ///
+  /// In en, this message translates to:
+  /// **'Travellers'**
+  String get pdf_travellers;
+
+  /// No description provided for @today_next_trip.
+  ///
+  /// In en, this message translates to:
+  /// **'Your next trip'**
+  String get today_next_trip;
+
+  /// No description provided for @today_wallet.
+  ///
+  /// In en, this message translates to:
+  /// **'Wallet'**
+  String get today_wallet;
+
+  /// No description provided for @policies_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy, terms, cancellations and what’s what'**
+  String get policies_subtitle;
+
+  /// No description provided for @notif_inbox_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notif_inbox_title;
+
+  /// No description provided for @transport_short_transfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfers'**
+  String get transport_short_transfer;
+
+  /// No description provided for @transport_short_driver.
+  ///
+  /// In en, this message translates to:
+  /// **'With driver'**
+  String get transport_short_driver;
+
+  /// No description provided for @transport_short_self.
+  ///
+  /// In en, this message translates to:
+  /// **'No driver'**
+  String get transport_short_self;
+
+  /// No description provided for @notif_birthday_title.
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s {name}\'s birthday'**
+  String notif_birthday_title(String name);
+
+  /// No description provided for @notif_birthday_body.
+  ///
+  /// In en, this message translates to:
+  /// **'{date}, during your trip to {city}. Worth marking with a nice dinner?'**
+  String notif_birthday_body(String date, String city);
+
+  /// No description provided for @notif_occasion_title.
+  ///
+  /// In en, this message translates to:
+  /// **'{occasion} is coming up'**
+  String notif_occasion_title(String occasion);
+
+  /// No description provided for @notif_occasion_body.
+  ///
+  /// In en, this message translates to:
+  /// **'{country} marks it on {date}.'**
+  String notif_occasion_body(String country, String date);
+
+  /// No description provided for @nu_tonight_heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Tonight'**
+  String get nu_tonight_heading;
+
+  /// No description provided for @nu_tonight_birthday.
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s {name}\'s birthday today'**
+  String nu_tonight_birthday(String name);
+
+  /// No description provided for @occasion_banner_today.
+  ///
+  /// In en, this message translates to:
+  /// **'Today is {occasion} in {country}'**
+  String occasion_banner_today(String occasion, String country);
+
+  /// No description provided for @occasion_banner_soon.
+  ///
+  /// In en, this message translates to:
+  /// **'{occasion} in {days, plural, =1{1 day} other{{days} days}}, in {country}'**
+  String occasion_banner_soon(String occasion, int days, String country);
+
+  /// No description provided for @plan_birthday_note.
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s {name}\'s birthday on {date}, during this trip.'**
+  String plan_birthday_note(String name, String date);
+
+  /// No description provided for @birthday_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Birthday'**
+  String get birthday_label;
+
+  /// No description provided for @add_birthday.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a birthday'**
+  String get add_birthday;
+
+  /// No description provided for @nu_add_stop.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a stop'**
+  String get nu_add_stop;
+
+  /// No description provided for @nu_suggested_today.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested for today'**
+  String get nu_suggested_today;
+
+  /// No description provided for @nu_suggested_tomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested for tomorrow'**
+  String get nu_suggested_tomorrow;
+
+  /// No description provided for @nu_eat_nearby.
+  ///
+  /// In en, this message translates to:
+  /// **'Eat nearby'**
+  String get nu_eat_nearby;
+
+  /// No description provided for @pkg_from.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get pkg_from;
+
+  /// No description provided for @pkg_view_all.
+  ///
+  /// In en, this message translates to:
+  /// **'View all packages'**
+  String get pkg_view_all;
+
+  /// No description provided for @pkg_handpicked_sub.
+  ///
+  /// In en, this message translates to:
+  /// **'Stays with everything arranged'**
+  String get pkg_handpicked_sub;
+
+  /// No description provided for @rest_pick.
+  ///
+  /// In en, this message translates to:
+  /// **'LuxSav pick'**
+  String get rest_pick;
+
+  /// No description provided for @rest_open_until.
+  ///
+  /// In en, this message translates to:
+  /// **'Open until {time}'**
+  String rest_open_until(String time);
+
+  /// No description provided for @rest_opens_at.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens {time}'**
+  String rest_opens_at(String time);
+
+  /// No description provided for @rest_hours.
+  ///
+  /// In en, this message translates to:
+  /// **'Hours'**
+  String get rest_hours;
+
+  /// No description provided for @rest_website.
+  ///
+  /// In en, this message translates to:
+  /// **'Website'**
+  String get rest_website;
+
+  /// No description provided for @rest_offered_by.
+  ///
+  /// In en, this message translates to:
+  /// **'Offered by {name}'**
+  String rest_offered_by(String name);
+
+  /// No description provided for @rest_pay_there.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay at the restaurant'**
+  String get rest_pay_there;
+
+  /// No description provided for @rest_price_from_us.
+  ///
+  /// In en, this message translates to:
+  /// **'About {price} per person'**
+  String rest_price_from_us(String price);
+
+  /// No description provided for @dp_when_evening.
+  ///
+  /// In en, this message translates to:
+  /// **'Evening'**
+  String get dp_when_evening;
+
+  /// No description provided for @dp_title_today_evening.
+  ///
+  /// In en, this message translates to:
+  /// **'This evening in {city}'**
+  String dp_title_today_evening(String city);
+
+  /// No description provided for @dp_title_tom_evening.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow evening in {city}'**
+  String dp_title_tom_evening(String city);
+
+  /// No description provided for @dp_occasion_label.
+  ///
+  /// In en, this message translates to:
+  /// **'What’s the occasion?'**
+  String get dp_occasion_label;
+
+  /// No description provided for @dp_occasion_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. Tanova plans around it, and books a table where it fits.'**
+  String get dp_occasion_hint;
+
+  /// No description provided for @dp_occasion_any.
+  ///
+  /// In en, this message translates to:
+  /// **'Just a day out'**
+  String get dp_occasion_any;
+
+  /// No description provided for @dp_th_night_out.
+  ///
+  /// In en, this message translates to:
+  /// **'Night out'**
+  String get dp_th_night_out;
+
+  /// No description provided for @dp_th_night_out_sub.
+  ///
+  /// In en, this message translates to:
+  /// **'Dinner, drinks and something lively'**
+  String get dp_th_night_out_sub;
+
+  /// No description provided for @dp_th_dinner_date.
+  ///
+  /// In en, this message translates to:
+  /// **'Dinner date'**
+  String get dp_th_dinner_date;
+
+  /// No description provided for @dp_th_dinner_date_sub.
+  ///
+  /// In en, this message translates to:
+  /// **'Something scenic, then a table for two'**
+  String get dp_th_dinner_date_sub;
+
+  /// No description provided for @dp_th_picnic.
+  ///
+  /// In en, this message translates to:
+  /// **'Picnic'**
+  String get dp_th_picnic;
+
+  /// No description provided for @dp_th_picnic_sub.
+  ///
+  /// In en, this message translates to:
+  /// **'A lovely spot, and lunch to match'**
+  String get dp_th_picnic_sub;
+
+  /// No description provided for @dp_th_event.
+  ///
+  /// In en, this message translates to:
+  /// **'Live event'**
+  String get dp_th_event;
+
+  /// No description provided for @dp_th_event_sub.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows, markets and festivals'**
+  String get dp_th_event_sub;
+
+  /// No description provided for @dp_th_family.
+  ///
+  /// In en, this message translates to:
+  /// **'Family day'**
+  String get dp_th_family;
+
+  /// No description provided for @dp_th_family_sub.
+  ///
+  /// In en, this message translates to:
+  /// **'Easy for all ages, lunch included'**
+  String get dp_th_family_sub;
+
+  /// No description provided for @dp_th_celebration.
+  ///
+  /// In en, this message translates to:
+  /// **'Celebration'**
+  String get dp_th_celebration;
+
+  /// No description provided for @dp_th_celebration_sub.
+  ///
+  /// In en, this message translates to:
+  /// **'A special evening, done properly'**
+  String get dp_th_celebration_sub;
+
+  /// No description provided for @dp_th_foodie.
+  ///
+  /// In en, this message translates to:
+  /// **'Foodie day'**
+  String get dp_th_foodie;
+
+  /// No description provided for @dp_th_foodie_sub.
+  ///
+  /// In en, this message translates to:
+  /// **'Lunch, dinner and what’s in between'**
+  String get dp_th_foodie_sub;
+
+  /// No description provided for @dp_title_theme.
+  ///
+  /// In en, this message translates to:
+  /// **'{label} in {city}'**
+  String dp_title_theme(String label, String city);
+
+  /// No description provided for @dp_title_theme_tom.
+  ///
+  /// In en, this message translates to:
+  /// **'{label} in {city}, tomorrow'**
+  String dp_title_theme_tom(String label, String city);
+
+  /// No description provided for @dp_excl_meals.
+  ///
+  /// In en, this message translates to:
+  /// **'excluding meals'**
+  String get dp_excl_meals;
+
+  /// No description provided for @budget_min_note.
+  ///
+  /// In en, this message translates to:
+  /// **'The minimum is {amount}, so that is what we’ll plan with.'**
+  String budget_min_note(String amount);
+
+  /// No description provided for @dp_th_any.
+  ///
+  /// In en, this message translates to:
+  /// **'Anything'**
+  String get dp_th_any;
+
+  /// No description provided for @dp_th_any_sub.
+  ///
+  /// In en, this message translates to:
+  /// **'No occasion, just a great day'**
+  String get dp_th_any_sub;
+
+  /// No description provided for @dt_eat_heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Where to eat'**
+  String get dt_eat_heading;
+
+  /// No description provided for @dt_trips_heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Day trips'**
+  String get dt_trips_heading;
+
+  /// No description provided for @dt_only_note.
+  ///
+  /// In en, this message translates to:
+  /// **'Day trips run five hours or more, so none fit this time of day.'**
+  String get dt_only_note;
+
+  /// No description provided for @dt_only_heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Try one of these tables instead'**
+  String get dt_only_heading;
+
+  /// No description provided for @dt_try_full_day.
+  ///
+  /// In en, this message translates to:
+  /// **'See full-day trips'**
+  String get dt_try_full_day;
+
+  /// No description provided for @boot_offline_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Let’s get you connected'**
+  String get boot_offline_title;
+
+  /// No description provided for @boot_offline_body.
+  ///
+  /// In en, this message translates to:
+  /// **'LuxSav needs to load its destinations, stays and experiences once. After that it works with what it has saved, even with no signal.'**
+  String get boot_offline_body;
+
+  /// No description provided for @boot_retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get boot_retry;
+
+  /// No description provided for @boot_loading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading LuxSav…'**
+  String get boot_loading;
+
+  /// No description provided for @stage_offset_start.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get stage_offset_start;
+
+  /// No description provided for @stage_offset_min.
+  ///
+  /// In en, this message translates to:
+  /// **'+{minutes} min'**
+  String stage_offset_min(int minutes);
+
+  /// No description provided for @nu_plan_with_tanova.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan with Tanova'**
+  String get nu_plan_with_tanova;
+
+  /// No description provided for @results_built_for_you.
+  ///
+  /// In en, this message translates to:
+  /// **'Built for you'**
+  String get results_built_for_you;
+
+  /// No description provided for @results_ready_made.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready-made packages'**
+  String get results_ready_made;
+
+  /// No description provided for @results_ready_made_note.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookable as they are, and short enough to fit your dates and budget.'**
+  String get results_ready_made_note;
+
+  /// No description provided for @tanova_unreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'Tanova couldn’t reach the planner just now. Check your connection and try again.'**
+  String get tanova_unreachable;
+
+  /// No description provided for @dp_unreachable_h.
+  ///
+  /// In en, this message translates to:
+  /// **'Tanova couldn’t plan your day'**
+  String get dp_unreachable_h;
+
+  /// No description provided for @dp_unreachable_body.
+  ///
+  /// In en, this message translates to:
+  /// **'The planner didn’t answer. Check your connection and try again.'**
+  String get dp_unreachable_body;
+
+  /// No description provided for @dp_try_again.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get dp_try_again;
+
+  /// No description provided for @auth_tab_login.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in'**
+  String get auth_tab_login;
+
+  /// No description provided for @auth_tab_signup.
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get auth_tab_signup;
+
+  /// No description provided for @auth_email.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get auth_email;
+
+  /// No description provided for @auth_password.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get auth_password;
+
+  /// No description provided for @auth_password_new.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a password'**
+  String get auth_password_new;
+
+  /// No description provided for @auth_password_rule.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 8 characters.'**
+  String get auth_password_rule;
+
+  /// No description provided for @auth_phone_optional.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number (optional)'**
+  String get auth_phone_optional;
+
+  /// No description provided for @auth_terms_agree.
+  ///
+  /// In en, this message translates to:
+  /// **'I agree to the'**
+  String get auth_terms_agree;
+
+  /// No description provided for @auth_terms_link.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of use'**
+  String get auth_terms_link;
+
+  /// No description provided for @auth_terms_and.
+  ///
+  /// In en, this message translates to:
+  /// **'and'**
+  String get auth_terms_and;
+
+  /// No description provided for @auth_privacy_link.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get auth_privacy_link;
+
+  /// No description provided for @auth_forgot.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot your password?'**
+  String get auth_forgot;
+
+  /// No description provided for @auth_forgot_sent.
+  ///
+  /// In en, this message translates to:
+  /// **'If there is an account for that email, we’ve sent a link to choose a new password.'**
+  String get auth_forgot_sent;
+
+  /// No description provided for @auth_email_first.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your email first.'**
+  String get auth_email_first;
+
+  /// No description provided for @auth_login_cta.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in'**
+  String get auth_login_cta;
+
+  /// No description provided for @auth_signup_cta.
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get auth_signup_cta;
+
+  /// No description provided for @auth_email_invalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email.'**
+  String get auth_email_invalid;
+
+  /// No description provided for @auth_name_needed.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your first and last name.'**
+  String get auth_name_needed;
+
+  /// No description provided for @auth_terms_needed.
+  ///
+  /// In en, this message translates to:
+  /// **'Please agree to the terms to continue.'**
+  String get auth_terms_needed;
+
+  /// No description provided for @auth_password_short.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least 8 characters.'**
+  String get auth_password_short;
+
+  /// No description provided for @auth_show.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get auth_show;
+
+  /// No description provided for @auth_hide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get auth_hide;
+
+  /// No description provided for @auth_signup_note.
+  ///
+  /// In en, this message translates to:
+  /// **'We’ll use your email for booking confirmations and receipts.'**
+  String get auth_signup_note;
+
+  /// No description provided for @delete_account_password.
+  ///
+  /// In en, this message translates to:
+  /// **'Your password'**
+  String get delete_account_password;
+
+  /// No description provided for @delete_account_password_needed.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your password to delete your account.'**
+  String get delete_account_password_needed;
+
+  /// No description provided for @save_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn’t save that. Check your connection and try again.'**
+  String get save_failed;
+
+  /// No description provided for @signed_in_email.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in with your email and password'**
+  String get signed_in_email;
+
+  /// No description provided for @payment_wait_body.
+  ///
+  /// In en, this message translates to:
+  /// **'We opened the payment page in your browser. Once you’ve paid, come back here. We’ll check for you.'**
+  String get payment_wait_body;
+
+  /// No description provided for @payment_later.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay later'**
+  String get payment_later;
+
+  /// No description provided for @payment_later_note.
+  ///
+  /// In en, this message translates to:
+  /// **'Your booking is saved. You can pay for it any time from My bookings.'**
+  String get payment_later_note;
+
+  /// No description provided for @payment_secure_note.
+  ///
+  /// In en, this message translates to:
+  /// **'You’ll pay on a secure page and choose how. Nothing is charged until you pay there.'**
+  String get payment_secure_note;
+
+  /// No description provided for @book_signin_reason.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to book. Your bookings are kept with your account.'**
+  String get book_signin_reason;
+
+  /// No description provided for @book_not_here_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to pay ahead'**
+  String get book_not_here_title;
+
+  /// No description provided for @book_not_here_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in this plan is booked ahead: meals are paid at the restaurant. Add a stay or an activity and the whole trip books here on one bill.'**
+  String get book_not_here_body;
+
+  /// No description provided for @book_not_here_ok.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get book_not_here_ok;
+
+  /// No description provided for @book_not_bookable.
+  ///
+  /// In en, this message translates to:
+  /// **'This one can’t be booked online right now. Please try another date or choose something else.'**
+  String get book_not_bookable;
+
+  /// No description provided for @book_pick_date.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a date first.'**
+  String get book_pick_date;
+
+  /// No description provided for @booking_message.
+  ///
+  /// In en, this message translates to:
+  /// **'Message LuxSav about it'**
+  String get booking_message;
+
+  /// No description provided for @booking_message_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello LuxSav, about my booking {title} ({reference}):'**
+  String booking_message_text(String title, String reference);
+
+  /// No description provided for @chat_offline.
+  ///
+  /// In en, this message translates to:
+  /// **'I could not reach LuxSav just now. Check your connection and try again.'**
+  String get chat_offline;
+
+  /// No description provided for @chat_thinking.
+  ///
+  /// In en, this message translates to:
+  /// **'Thinking…'**
+  String get chat_thinking;
+
+  /// No description provided for @chat_whatsapp.
+  ///
+  /// In en, this message translates to:
+  /// **'Talk to LuxSav on WhatsApp'**
+  String get chat_whatsapp;
+
+  /// No description provided for @n_reviews.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 review} other{{count} reviews}}'**
+  String n_reviews(int count);
+
+  /// No description provided for @rating_semantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Rated {score} out of 5 from {count, plural, =1{1 review} other{{count} reviews}}'**
+  String rating_semantics(String score, int count);
+
+  /// No description provided for @rate_booking.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate it'**
+  String get rate_booking;
+
+  /// No description provided for @review_pending_note.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you! LuxSav will publish your review shortly.'**
+  String get review_pending_note;
+
+  /// No description provided for @wallet_pickup.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick-up: {place}'**
+  String wallet_pickup(String place);
+
+  /// No description provided for @wallet_checked_in.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked in'**
+  String get wallet_checked_in;
+
+  /// No description provided for @book_busy.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking…'**
+  String get book_busy;
+
+  /// No description provided for @pay_bank_transfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank transfer'**
+  String get pay_bank_transfer;
+
+  /// No description provided for @payment_cancelled_message.
+  ///
+  /// In en, this message translates to:
+  /// **'You left the payment page without paying. Nothing was charged. Open it again when you are ready.'**
+  String get payment_cancelled_message;
+
+  /// No description provided for @open_in_maps.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in Maps'**
+  String get open_in_maps;
+
+  /// No description provided for @my_bookings.
+  ///
+  /// In en, this message translates to:
+  /// **'My bookings'**
+  String get my_bookings;
+
+  /// No description provided for @my_bookings_none_h.
+  ///
+  /// In en, this message translates to:
+  /// **'No bookings yet'**
+  String get my_bookings_none_h;
+
+  /// No description provided for @my_bookings_none_body.
+  ///
+  /// In en, this message translates to:
+  /// **'When you book an activity, it appears here with its status.'**
+  String get my_bookings_none_body;
+
+  /// No description provided for @booking_status_awaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting payment'**
+  String get booking_status_awaiting;
+
+  /// No description provided for @booking_status_partial.
+  ///
+  /// In en, this message translates to:
+  /// **'Part paid'**
+  String get booking_status_partial;
+
+  /// No description provided for @booking_status_paid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get booking_status_paid;
+
+  /// No description provided for @booking_status_confirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed'**
+  String get booking_status_confirmed;
+
+  /// No description provided for @booking_status_completed.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get booking_status_completed;
+
+  /// No description provided for @booking_status_cancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get booking_status_cancelled;
+
+  /// No description provided for @booking_pay_now.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay now'**
+  String get booking_pay_now;
+
+  /// No description provided for @booking_cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel booking'**
+  String get booking_cancel;
+
+  /// No description provided for @booking_cancel_confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this booking? Nothing has been charged.'**
+  String get booking_cancel_confirm;
+
+  /// No description provided for @booking_load_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn’t load your bookings. Check your connection and try again.'**
+  String get booking_load_failed;
+
+  /// No description provided for @book_pay_now.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay now'**
+  String get book_pay_now;
+
+  /// No description provided for @waitlist_title.
+  ///
+  /// In en, this message translates to:
+  /// **'That day is full'**
+  String get waitlist_title;
+
+  /// No description provided for @waitlist_offer.
+  ///
+  /// In en, this message translates to:
+  /// **'Want us to tell you if a place opens up?'**
+  String get waitlist_offer;
+
+  /// No description provided for @waitlist_yes.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell me'**
+  String get waitlist_yes;
+
+  /// No description provided for @waitlist_no.
+  ///
+  /// In en, this message translates to:
+  /// **'No thanks'**
+  String get waitlist_no;
+
+  /// No description provided for @waitlist_joined.
+  ///
+  /// In en, this message translates to:
+  /// **'You’re on the list. We’ll tell you if a place opens up.'**
+  String get waitlist_joined;
+
+  /// No description provided for @book_charged_usd_note.
+  ///
+  /// In en, this message translates to:
+  /// **'Prices in other currencies are a guide. You’re charged in US dollars: {amount}.'**
+  String book_charged_usd_note(String amount);
+
+  /// No description provided for @payment_step_of.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment {n} of {total}'**
+  String payment_step_of(int n, int total);
+
+  /// No description provided for @payment_step_next.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid. Opening the next payment page…'**
+  String get payment_step_next;
+
+  /// No description provided for @payment_open_again.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the payment page again'**
+  String get payment_open_again;
+
+  /// No description provided for @payment_bank_note.
+  ///
+  /// In en, this message translates to:
+  /// **'If you chose a bank transfer, your booking stays awaiting payment until the business confirms it arrived.'**
+  String get payment_bank_note;
+
+  /// No description provided for @home_plan_prompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan a trip with Tanova'**
+  String get home_plan_prompt;
+
+  /// No description provided for @home_plan_prompt_sub.
+  ///
+  /// In en, this message translates to:
+  /// **'Where, when and who’s coming'**
+  String get home_plan_prompt_sub;
+
+  /// No description provided for @home_featured.
+  ///
+  /// In en, this message translates to:
+  /// **'Featured · {place}'**
+  String home_featured(String place);
+
+  /// No description provided for @home_quick_plan.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan a trip'**
+  String get home_quick_plan;
+
+  /// No description provided for @home_destinations_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Destinations'**
+  String get home_destinations_title;
+
+  /// No description provided for @home_destinations_sub.
+  ///
+  /// In en, this message translates to:
+  /// **'Where LuxSav takes you'**
+  String get home_destinations_sub;
+
+  /// No description provided for @home_experiences_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Experiences you’ll love'**
+  String get home_experiences_title;
+
+  /// No description provided for @home_experiences_sub.
+  ///
+  /// In en, this message translates to:
+  /// **'Hand-picked, priced and ready to book'**
+  String get home_experiences_sub;
+
+  /// No description provided for @home_near_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Travelling now?'**
+  String get home_near_title;
+
+  /// No description provided for @home_near_sub.
+  ///
+  /// In en, this message translates to:
+  /// **'See what’s good near you today'**
+  String get home_near_sub;
+
+  /// No description provided for @home_concierge_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Talk to a LuxSav concierge'**
+  String get home_concierge_title;
+
+  /// No description provided for @home_concierge_sub.
+  ///
+  /// In en, this message translates to:
+  /// **'Real people on WhatsApp, day and night'**
+  String get home_concierge_sub;
+
+  /// No description provided for @onb_skip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get onb_skip;
+
+  /// No description provided for @onb_page.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} of {total}'**
+  String onb_page(int n, int total);
+
+  /// No description provided for @onb_transport_eyebrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Seamless transport'**
+  String get onb_transport_eyebrow;
+
+  /// No description provided for @onb_transport_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Elegance at\nevery mile'**
+  String get onb_transport_title;
+
+  /// No description provided for @onb_transport_body.
+  ///
+  /// In en, this message translates to:
+  /// **'From helicopter transfers to chauffeured cars and private drivers, every journey between your stay and your experiences is as refined as the places themselves.'**
+  String get onb_transport_body;
+
+  /// No description provided for @onb_transport_f1.
+  ///
+  /// In en, this message translates to:
+  /// **'Helicopter transfers and scenic flights'**
+  String get onb_transport_f1;
+
+  /// No description provided for @onb_transport_f2.
+  ///
+  /// In en, this message translates to:
+  /// **'A car with driver, or self-drive'**
+  String get onb_transport_f2;
+
+  /// No description provided for @onb_transport_f3.
+  ///
+  /// In en, this message translates to:
+  /// **'Every pick-up includes your return'**
+  String get onb_transport_f3;
+
+  /// No description provided for @onb_safari_eyebrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Wild, up close'**
+  String get onb_safari_eyebrow;
+
+  /// No description provided for @onb_safari_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Days you’ll talk\nabout for years'**
+  String get onb_safari_title;
+
+  /// No description provided for @onb_safari_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Game drives, walking safaris and sundowner cruises, chosen for your dates and priced before you book.'**
+  String get onb_safari_body;
+
+  /// No description provided for @onb_safari_f1.
+  ///
+  /// In en, this message translates to:
+  /// **'Game drives at first light'**
+  String get onb_safari_f1;
+
+  /// No description provided for @onb_safari_f2.
+  ///
+  /// In en, this message translates to:
+  /// **'Guides who know every track'**
+  String get onb_safari_f2;
+
+  /// No description provided for @onb_safari_f3.
+  ///
+  /// In en, this message translates to:
+  /// **'Sundowners on the water'**
+  String get onb_safari_f3;
+
+  /// No description provided for @onb_stays_eyebrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Where you’ll wake up'**
+  String get onb_stays_eyebrow;
+
+  /// No description provided for @onb_stays_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Stays worth\nthe journey'**
+  String get onb_stays_title;
+
+  /// No description provided for @onb_stays_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Lodges, desert camps and suites, matched to your budget, with every night, meal and transfer on one bill.'**
+  String get onb_stays_body;
+
+  /// No description provided for @onb_stays_f1.
+  ///
+  /// In en, this message translates to:
+  /// **'Hand-picked lodges, camps and suites'**
+  String get onb_stays_f1;
+
+  /// No description provided for @onb_stays_f2.
+  ///
+  /// In en, this message translates to:
+  /// **'Meals and transfers arranged'**
+  String get onb_stays_f2;
+
+  /// No description provided for @onb_stays_f3.
+  ///
+  /// In en, this message translates to:
+  /// **'One bill, paid once'**
+  String get onb_stays_f3;
+
+  /// No description provided for @home_daytrips_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Day trips'**
+  String get home_daytrips_title;
+
+  /// No description provided for @home_daytrips_sub.
+  ///
+  /// In en, this message translates to:
+  /// **'Out by morning, back by sundowners'**
+  String get home_daytrips_sub;
+
+  /// No description provided for @home_quick_daytrips.
+  ///
+  /// In en, this message translates to:
+  /// **'Day trips'**
+  String get home_quick_daytrips;
 }
 
 class _AppLocalizationsDelegate

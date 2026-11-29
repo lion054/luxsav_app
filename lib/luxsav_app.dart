@@ -1,23 +1,21 @@
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:luxsav_companion/services/analytics_service.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:luxsav_companion/common/common.dart';
 import 'package:luxsav_companion/constants/themes.dart';
 import 'package:luxsav_companion/language/app_localizations.dart';
 import 'package:luxsav_companion/logic/controllers/theme_provider.dart';
-import 'package:luxsav_companion/main.dart';
-import 'package:luxsav_companion/modules/bottom_tab/bottom_tab_screen.dart';
-import 'package:luxsav_companion/modules/login/login_screen.dart';
-import 'package:luxsav_companion/modules/splash/introduction_screen.dart';
-import 'package:luxsav_companion/modules/splash/splash_screen.dart';
+import 'package:luxsav_companion/modules/startup/catalogue_gate.dart';
+import 'package:luxsav_companion/modules/onboarding/launch_gate.dart';
 import 'package:luxsav_companion/routes/routes.dart';
 
 import 'l10n/app_localization.dart';
 
 class LuxSavApp extends StatefulWidget {
-  const LuxSavApp({Key? key}) : super(key: key);
+  const LuxSavApp({super.key});
 
   @override
   State<LuxSavApp> createState() => _LuxSavAppState();
@@ -40,12 +38,16 @@ class _LuxSavAppState extends State<LuxSavApp> {
                 Locale('ar'), // Arebic
               ],
               navigatorKey: navigatorKey,
+              navigatorObservers: AnalyticsService.observers,
               locale: locController.locale,
               title: 'LuxSav',
               debugShowCheckedModeBanner: false,
+              // Pages slide in from the side and follow the finger back, on
+              // both platforms: the motion people know from the best apps.
+              defaultTransition: Transition.cupertino,
+              transitionDuration: const Duration(milliseconds: 340),
               theme: theme,
               routes: _buildRoutes(),
-              initialBinding: AppBinding(),
               builder: (BuildContext context, Widget? child) {
                 _setFirstTimeSomeData(context, theme);
                 return Directionality(
@@ -96,7 +98,7 @@ class _LuxSavAppState extends State<LuxSavApp> {
         statusBarColor: Colors.transparent,
         statusBarIconBrightness: brightness,
         statusBarBrightness: brightness,
-        systemNavigationBarColor: themeData.colorScheme.background,
+        systemNavigationBarColor: themeData.colorScheme.surface,
         systemNavigationBarDividerColor: Colors.transparent,
         systemNavigationBarIconBrightness: brightness,
       ),
@@ -105,11 +107,8 @@ class _LuxSavAppState extends State<LuxSavApp> {
 
   Map<String, WidgetBuilder> _buildRoutes() {
     return {
-      RoutesName.splash: (BuildContext context) => const SplashScreen(),
-      RoutesName.introductionScreen: (BuildContext context) =>
-          const IntroductionScreen(),
-      RoutesName.home: (BuildContext context) => const BottomTabScreen(),
-      RoutesName.login: (BuildContext context) => const LoginScreen(),
+      RoutesName.splash: (BuildContext context) => const LaunchGate(),
+      RoutesName.home: (BuildContext context) => const CatalogueGate(),
     };
   }
 }

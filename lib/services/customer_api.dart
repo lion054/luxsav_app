@@ -1,0 +1,870 @@
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+import 'package:luxsav_companion/services/tsoka_trip_service.dart';
+
+/// Someone signed in: who they are on the portal.
+class CustomerProfile {
+  const CustomerProfile({
+    required this.id,
+    required this.first,
+    required this.last,
+    required this.email,
+    this.phone = '',
+  });
+
+  final int id;
+  final String first;
+  final String last;
+  final String email;
+  final String phone;
+
+  factory CustomerProfile.fromJson(Map<String, dynamic> j) => CustomerProfile(
+    id: (j['id'] as num).toInt(),
+    first: '${j['first_name'] ?? ''}',
+    last: '${j['last_name'] ?? ''}',
+    email: '${j['email'] ?? ''}',
+    phone: '${j['phone'] ?? ''}',
+  );
+}
+
+class CustomerSession {
+  const CustomerSession(this.token, this.profile);
+
+  final String token;
+  final CustomerProfile profile;
+}
+
+/// Where a booking stands, in the portal's own words made plain.
+enum BookingStatus {
+  /// Made, and waiting to be paid.
+  awaitingPayment,
+
+  /// Some of it is paid; [PortalBooking.balance] is what is left.
+  partiallyPaid,
+
+  /// The gateway has confirmed the payment.
+  paid,
+
+  /// The vendor has confirmed it.
+  confirmed,
+  completed,
+  cancelled,
+  unknown;
+
+  static BookingStatus parse(String? s) => switch (s) {
+    'awaiting_payment' => awaitingPayment,
+    'partially_paid' => partiallyPaid,
+    'paid' => paid,
+    'confirmed' => confirmed,
+    'completed' => completed,
+    'cancelled' => cancelled,
+    _ => unknown,
+  };
+
+  /// Money has been taken (or the vendor has gone further).
+  bool get isPaid => this == paid || this == confirmed || this == completed;
+
+  /// Still owes money the traveller can pay now.
+  bool get isOpen => this == awaitingPayment || this == partiallyPaid;
+}
+
+/// A booking as the portal holds it: the one record the vendor and the
+/// traveller both see.
+class PortalBooking {
+  const PortalBooking({
+    required this.code,
+    required this.status,
+    required this.total,
+    required this.paid,
+    required this.balance,
+    required this.currency,
+    required this.serviceType,
+    required this.serviceId,
+    required this.title,
+    this.startDate,
+    this.endDate,
+    this.guests = 0,
+    this.createdAt,
+    this.voucher,
+    this.canReview = false,
+    this.raw = const {},
+  });
+
+  final String code;
+  final BookingStatus status;
+  final double total;
+  final double paid;
+
+  /// What is still owed.
+  final double balance;
+  final String currency;
+  final String serviceType;
+  final int serviceId;
+  final String title;
+  final DateTime? startDate;
+  final DateTime? endDate;
+  final int guests;
+  final DateTime? createdAt;
+
+  /// What the traveller shows on the day; null until it is paid.
+  final BookingVoucher? voucher;
+
+  /// Paid, has happened, and not reviewed yet: the app asks how it was.
+  final bool canReview;
+
+  /// The portal's answer as it came, kept so the wallet works offline.
+  final Map<String, dynamic> raw;
+
+  /// What the traveller quotes: the first characters of the portal's code, in
+  /// capitals, which is enough to find it and short enough to read out.
+  String get reference =>
+      code.length <= 8 ? code : code.substring(0, 8).toUpperCase();
+
+  factory PortalBooking.fromJson(Map<String, dynamic> j) {
+    final service = (j['service'] as Map?) ?? const {};
+    DateTime? date(Object? v) => v is String ? DateTime.tryParse(v) : null;
+    final total = (j['total'] as num?)?.toDouble() ?? 0;
+    final paid = (j['paid'] as num?)?.toDouble() ?? 0;
+    return PortalBooking(
+      code: '${j['code']}',
+      status: BookingStatus.parse(j['status'] as String?),
+      total: total,
+      paid: paid,
+      balance: (j['balance'] as num?)?.toDouble() ?? (total - paid),
+      currency: '${j['currency'] ?? 'USD'}',
+      serviceType: '${service['type'] ?? ''}',
+      serviceId: (service['id'] as num?)?.toInt() ?? 0,
+      title: '${service['title'] ?? ''}',
+      startDate: date(j['start_date']),
+      endDate: date(j['end_date']),
+      guests: (j['guests'] as num?)?.toInt() ?? 0,
+      createdAt: date(j['created_at']),
+      voucher: j['voucher'] is Map
+          ? BookingVoucher.fromJson(
+              Map<String, dynamic>.from(j['voucher'] as Map),
+            )
+          : null,
+      canReview: j['can_review'] == true,
+      raw: j,
+    );
+  }
+}
+
+/// A paid booking's voucher, from the portal: the code the company's app
+/// scans at check-in, when and where the traveller is collected, and whether
+/// they have been checked in. Unknown parts are null.
+class BookingVoucher {
+  const BookingVoucher({
+    required this.code,
+    this.startTime,
+    this.pickup,
+    this.returnTo,
+    this.checkedInAt,
+  });
+
+  final String code;
+
+  /// "16:30"
+  final String? startTime;
+  final String? pickup;
+  final String? returnTo;
+  final DateTime? checkedInAt;
+
+  bool get checkedIn => checkedInAt != null;
+
+  factory BookingVoucher.fromJson(Map<String, dynamic> j) {
+    String? text(Object? v) => v is String && v.trim().isNotEmpty ? v : null;
+    return BookingVoucher(
+      code: '${j['code']}',
+      startTime: text(j['start_time']),
+      pickup: text(j['pickup']),
+      returnTo: text(j['return_to']),
+      checkedInAt: j['checked_in_at'] is String
+          ? DateTime.tryParse(j['checked_in_at'] as String)
+          : null,
+    );
+  }
+}
+
+/// One payment to make: a booking's invoice, on the business's own payment
+/// page. A trip of several bookings is several of these, paid one after another.
+class PaymentStart {
+  const PaymentStart({
+    required this.code,
+    required this.url,
+    required this.amount,
+    required this.currency,
+  });
+
+  final String code;
+
+  /// The invoice's payment page, where the traveller chooses how to pay.
+  final String url;
+  final double amount;
+  final String currency;
+
+  static PaymentStart fromJson(Map<String, dynamic> j) {
+    final url = (j['pay_url'] ?? j['approval_url']) as String?;
+    if (url == null || url.isEmpty) {
+      throw const CustomerApiException(
+        'payment_failed',
+        'We could not start the payment. Nothing was charged.',
+      );
+    }
+    return PaymentStart(
+      code: '${j['code']}',
+      url: url,
+      amount: (j['amount'] as num?)?.toDouble() ?? 0,
+      currency: '${j['currency'] ?? ''}',
+    );
+  }
+}
+
+/// What the gateway said about the latest payment on a booking.
+enum PaymentState {
+  paid,
+
+  /// Not confirmed yet: ask again shortly.
+  pending,
+  failed,
+
+  /// No payment was ever started.
+  none;
+
+  static PaymentState parse(String? s) => switch (s) {
+    'paid' => paid,
+    'pending' => pending,
+    'failed' => failed,
+    _ => none,
+  };
+}
+
+/// The booking after asking the gateway, and what it said.
+class PaymentCheck {
+  const PaymentCheck(this.booking, this.state);
+
+  final PortalBooking booking;
+  final PaymentState state;
+}
+
+/// Someone asked to be told when a full day has room again.
+class WaitlistEntry {
+  const WaitlistEntry({
+    required this.id,
+    required this.tourId,
+    required this.title,
+    required this.date,
+    required this.partySize,
+    required this.told,
+  });
+
+  final int id;
+  final int tourId;
+  final String title;
+  final DateTime? date;
+  final int partySize;
+
+  /// LuxSav has already told them a place opened.
+  final bool told;
+
+  factory WaitlistEntry.fromJson(Map<String, dynamic> j) => WaitlistEntry(
+    id: (j['id'] as num).toInt(),
+    tourId: (j['tour_id'] as num?)?.toInt() ?? 0,
+    title: '${j['title'] ?? ''}',
+    date: j['date'] is String ? DateTime.tryParse(j['date'] as String) : null,
+    partySize: (j['party_size'] as num?)?.toInt() ?? 1,
+    told: j['told_at'] != null,
+  );
+}
+
+/// Why a customer call did not work, in a form a screen can show.
+class CustomerApiException implements Exception {
+  const CustomerApiException(this.code, this.message, {this.fields = const {}});
+
+  /// invalid_credentials · email_taken · unauthenticated · validation ·
+  /// payment_unavailable · offline · … (the portal's own codes).
+  final String code;
+  final String message;
+
+  /// Field → what is wrong with it, for a form.
+  final Map<String, String> fields;
+
+  bool get isOffline => code == 'offline';
+  bool get isSignedOut => code == 'unauthenticated';
+
+  @override
+  String toString() => 'CustomerApiException($code: $message)';
+}
+
+/// The traveller's account and bookings, on the portal through luxsav.com
+/// (`/api/account/...` and `/api/customer/bookings/...`). The app never holds
+/// a payment detail or the vendor's key: it holds the traveller's own token, and
+/// payment is made on the business's own payment page.
+class CustomerApi {
+  CustomerApi._();
+
+  static const _timeout = Duration(seconds: 20);
+
+  // Account -------------------------------------------------------------------
+
+  static Future<CustomerSession> register({
+    required String first,
+    required String last,
+    required String email,
+    required String password,
+    String phone = '',
+  }) async {
+    final data = await _send('POST', '/api/account/register', {
+      'first_name': first,
+      'last_name': last,
+      'email': email,
+      'password': password,
+      if (phone.isNotEmpty) 'phone': phone,
+      'terms': true,
+      'device_name': 'LuxSav app',
+    });
+    return _session(data);
+  }
+
+  static Future<CustomerSession> login(String email, String password) async {
+    final data = await _send('POST', '/api/account/login', {
+      'email': email,
+      'password': password,
+      'device_name': 'LuxSav app',
+    });
+    return _session(data);
+  }
+
+  static Future<CustomerProfile> me(String token) async =>
+      CustomerProfile.fromJson(
+        (await _send('GET', '/api/account/me', null, token: token))
+            as Map<String, dynamic>,
+      );
+
+  static Future<CustomerProfile> updateProfile(
+    String token, {
+    String? first,
+    String? last,
+    String? phone,
+  }) async => CustomerProfile.fromJson(
+    (await _send('PUT', '/api/account/me', {
+          'first_name': ?first,
+          'last_name': ?last,
+          'phone': ?phone,
+        }, token: token))
+        as Map<String, dynamic>,
+  );
+
+  static Future<void> logout(String token) async {
+    await _send('POST', '/api/account/logout', const {}, token: token);
+  }
+
+  /// Sends a reset link. Answers the same whether or not the email has an
+  /// account, so it cannot be used to find out who does.
+  static Future<void> forgotPassword(String email) async {
+    await _send('POST', '/api/account/forgot-password', {'email': email});
+  }
+
+  static Future<void> deleteAccount(String token, String password) async {
+    await _send('DELETE', '/api/account/me', {
+      'password': password,
+    }, token: token);
+  }
+
+  // Bookings ------------------------------------------------------------------
+
+  /// Books [serviceId] (the portal's own id for the tour or hotel) for the
+  /// party. [idempotencyKey] makes a retry after a dropped connection return the
+  /// same booking instead of a second one.
+  static Future<PortalBooking> createBooking(
+    String token, {
+    required String serviceType,
+    required int serviceId,
+    required DateTime start,
+    DateTime? end,
+    required int adults,
+    int children = 0,
+    String notes = '',
+    String? returnUrl,
+    required String idempotencyKey,
+  }) async => PortalBooking.fromJson(
+    (await _send(
+          'POST',
+          '/api/customer/bookings',
+          {
+            'service_type': serviceType,
+            'service_id': serviceId,
+            'start_date': _date(start),
+            'end_date': ?(end == null ? null : _date(end)),
+            'adults': adults,
+            'children': children,
+            if (notes.isNotEmpty) 'notes': notes,
+            'return_url': ?returnUrl,
+          },
+          token: token,
+          idempotencyKey: idempotencyKey,
+        ))
+        as Map<String, dynamic>,
+  );
+
+  /// Books a whole plan as luxsav.com does: its stay and every experience on
+  /// one bill, with how the traveller gets around and each activity's start
+  /// time and pick-up. The bookings are the signed-in customer's own; the
+  /// answer carries their codes, the total and the page to pay it on.
+  static Future<TripCheckout> tripCheckout(
+    String token,
+    Map<String, Object?> body, {
+    required String idempotencyKey,
+  }) async => TripCheckout.fromJson(
+    (await _send(
+          'POST',
+          '/api/customer/trip/checkout',
+          body,
+          token: token,
+          idempotencyKey: idempotencyKey,
+        ))
+        as Map<String, dynamic>,
+  );
+
+  /// A destination's transfer (return included) and the cars it hires out.
+  static Future<GroundOptions> ground(int locationId) async =>
+      GroundOptions.fromJson(
+        (await _send('GET', '/api/ground?location_id=$locationId', null)
+                as Map<String, dynamic>?) ??
+            const {},
+      );
+
+  static Future<List<PortalBooking>> bookings(String token) async => [
+    for (final j
+        in (await _send('GET', '/api/customer/bookings', null, token: token))
+            as List)
+      PortalBooking.fromJson(j as Map<String, dynamic>),
+  ];
+
+  static Future<PortalBooking> booking(String token, String code) async =>
+      PortalBooking.fromJson(
+        (await _send('GET', '/api/customer/bookings/$code', null, token: token))
+            as Map<String, dynamic>,
+      );
+
+  /// Starts paying what is owed on one booking and returns where to pay. The
+  /// invoice is the business's own, so nothing is charged by this call, and
+  /// asking twice returns the same invoice. The booking shows as paid once the
+  /// gateway has confirmed: ask with [check].
+  static Future<PaymentStart> pay(String token, String code) async =>
+      PaymentStart.fromJson(
+        await _send(
+              'POST',
+              '/api/customer/bookings/$code/pay',
+              const {},
+              token: token,
+            )
+            as Map<String, dynamic>,
+      );
+
+  /// Several bookings (a trip's activities): one payment page each, in the
+  /// order given, because an invoice is paid one at a time.
+  static Future<List<PaymentStart>> payAll(
+    String token,
+    List<String> codes,
+  ) async {
+    final data =
+        await _send('POST', '/api/customer/bookings/pay', {
+              'codes': codes,
+            }, token: token)
+            as Map<String, dynamic>;
+    final items = data['items'];
+    if (items is List && items.isNotEmpty) {
+      return [
+        for (final i in items) PaymentStart.fromJson(i as Map<String, dynamic>),
+      ];
+    }
+    return [PaymentStart.fromJson(data)];
+  }
+
+  /// Asks the portal, which asks the gateway, whether a payment went through.
+  /// Only the gateway's answer moves a booking, never the app's say-so.
+  static Future<PaymentCheck> check(String token, String code) async {
+    final data =
+        await _send(
+              'POST',
+              '/api/customer/bookings/$code/check',
+              const {},
+              token: token,
+            )
+            as Map<String, dynamic>;
+    return PaymentCheck(
+      PortalBooking.fromJson(data),
+      PaymentState.parse(data['payment'] as String?),
+    );
+  }
+
+  /// Rates a booking that has happened: a real review on the portal, published
+  /// or kept for LuxSav to approve. Returns "approved" or "pending".
+  static Future<String> review(
+    String token,
+    String code, {
+    required int stars,
+    String comment = '',
+  }) async {
+    final data =
+        await _send('POST', '/api/customer/bookings/$code/review', {
+              'stars': stars,
+              if (comment.trim().isNotEmpty) 'comment': comment.trim(),
+            }, token: token)
+            as Map<String, dynamic>?;
+    return '${data?['status'] ?? 'pending'}';
+  }
+
+  static Future<PortalBooking> cancel(String token, String code) async =>
+      PortalBooking.fromJson(
+        (await _send(
+              'POST',
+              '/api/customer/bookings/$code/cancel',
+              const {},
+              token: token,
+            ))
+            as Map<String, dynamic>,
+      );
+
+  // Waitlist ------------------------------------------------------------------
+
+  /// Asks to be told when [date] has room for [party] again. Asking twice for
+  /// the same day returns the same entry. Refused with `seats_available` when
+  /// there is room after all: book it instead.
+  static Future<WaitlistEntry> joinWaitlist(
+    String token, {
+    required int tourId,
+    required DateTime date,
+    required int party,
+  }) async => WaitlistEntry.fromJson(
+    (await _send('POST', '/api/customer/waitlist', {
+          'tour_id': tourId,
+          'date': _date(date),
+          'party_size': party,
+        }, token: token))
+        as Map<String, dynamic>,
+  );
+
+  static Future<List<WaitlistEntry>> waitlist(String token) async => [
+    for (final j
+        in (await _send('GET', '/api/customer/waitlist', null, token: token))
+            as List)
+      WaitlistEntry.fromJson(j as Map<String, dynamic>),
+  ];
+
+  static Future<void> leaveWaitlist(String token, int id) async {
+    await _send('DELETE', '/api/customer/waitlist/$id', null, token: token);
+  }
+
+  // Plumbing ------------------------------------------------------------------
+
+  static String _date(DateTime d) =>
+      '${d.year.toString().padLeft(4, '0')}-'
+      '${d.month.toString().padLeft(2, '0')}-'
+      '${d.day.toString().padLeft(2, '0')}';
+
+  static CustomerSession _session(Object? data) {
+    final m = data as Map<String, dynamic>;
+    return CustomerSession(
+      m['token'] as String,
+      CustomerProfile.fromJson(m['profile'] as Map<String, dynamic>),
+    );
+  }
+
+  /// One call. Returns the answer's `data`, or throws a [CustomerApiException]
+  /// worded for the traveller.
+  /// How LuxSav's guests can pay (its own switched-on methods). No sign-in.
+  static Future<PaymentOptions> paymentOptions({String? currency}) async =>
+      PaymentOptions.fromJson(
+        (await _send(
+                  'GET',
+                  '/api/customer/payment-options'
+                      '${currency == null ? '' : '?currency=$currency'}',
+                  null,
+                ))
+                as Map<String, dynamic>? ??
+            const {},
+      );
+
+  /// LuxSav's exchange rates: units of each currency per US dollar.
+  static Future<Map<String, double>> rates(List<String> codes) async {
+    final data =
+        await _send('GET', '/api/customer/rates?to=${codes.join(',')}', null)
+            as Map<String, dynamic>?;
+    final rates = data?['rates'];
+    return {
+      if (rates is Map)
+        for (final e in rates.entries)
+          if (e.value is num && (e.value as num) > 0)
+            '${e.key}': (e.value as num).toDouble(),
+    };
+  }
+
+  /// Registers this phone for LuxSav's notifications about the account's
+  /// bookings (its Firebase messaging token).
+  static Future<void> registerDevice(
+    String token,
+    String fcmToken, {
+    String? platform,
+  }) async {
+    await _send('POST', '/api/customer/device', {
+      'token': fcmToken,
+      'platform': ?platform,
+    }, token: token);
+  }
+
+  /// This phone stops receiving the account's notifications.
+  static Future<void> forgetDevice(String token, String fcmToken) async {
+    await _send('DELETE', '/api/customer/device', {
+      'token': fcmToken,
+    }, token: token);
+  }
+
+  /// The concierge: LuxSav's own AI through luxsav.com, told what LuxSav sells
+  /// at [destinationId] and (signed in) the traveller's own bookings.
+  static Future<ConciergeReply> chat(
+    List<(bool fromUser, String text)> messages, {
+    int? destinationId,
+    String? trip,
+    String? lang,
+    String? token,
+  }) async => ConciergeReply.fromJson(
+    (await _send('POST', '/api/chat', {
+              'messages': [
+                for (final (fromUser, text)
+                    in messages.length > 20
+                        ? messages.sublist(messages.length - 20)
+                        : messages)
+                  {
+                    'role': fromUser ? 'user' : 'assistant',
+                    'content': text.length > 1500
+                        ? text.substring(0, 1500)
+                        : text,
+                  },
+              ],
+              'destination_id': ?destinationId,
+              'trip': ?trip,
+              'lang': ?lang,
+            }, token: token))
+            as Map<String, dynamic>? ??
+        const {},
+  );
+
+  static Future<Object?> _send(
+    String method,
+    String path,
+    Map<String, Object?>? body, {
+    String? token,
+    String? idempotencyKey,
+  }) async {
+    final client = TsokaTripService.clientFactory();
+    try {
+      final uri = Uri.parse('${TsokaTripService.baseUrl}$path');
+      final request = http.Request(method, uri)
+        ..headers.addAll({
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+          'X-Customer-Token': ?token,
+          'Idempotency-Key': ?idempotencyKey,
+        });
+      if (body != null) request.body = jsonEncode(body);
+
+      final response = await http.Response.fromStream(
+        await client.send(request).timeout(_timeout),
+      );
+      Object? json;
+      try {
+        json = jsonDecode(utf8.decode(response.bodyBytes));
+      } catch (_) {}
+
+      if (response.statusCode >= 200 &&
+          response.statusCode < 300 &&
+          json is Map) {
+        return json['data'];
+      }
+      throw _failure(response.statusCode, json);
+    } on CustomerApiException {
+      rethrow;
+    } catch (_) {
+      throw const CustomerApiException(
+        'offline',
+        'We could not reach LuxSav. Check your connection and try again.',
+      );
+    } finally {
+      client.close();
+    }
+  }
+
+  static CustomerApiException _failure(int status, Object? json) {
+    if (json is Map) {
+      final error = json['error'];
+      if (error is Map && error['code'] != null) {
+        return CustomerApiException(
+          '${error['code']}',
+          '${error['message'] ?? ''}',
+        );
+      }
+      final errors = json['errors'];
+      if (status == 422 && errors is Map && errors.isNotEmpty) {
+        final fields = {
+          for (final e in errors.entries)
+            '${e.key}': (e.value is List && (e.value as List).isNotEmpty)
+                ? '${(e.value as List).first}'
+                : '${e.value}',
+        };
+        return CustomerApiException(
+          'validation',
+          fields.values.first,
+          fields: fields,
+        );
+      }
+    }
+    return const CustomerApiException(
+      'unavailable',
+      'LuxSav is not reachable right now. Please try again.',
+    );
+  }
+}
+
+/// What booking a whole plan gave back.
+class TripCheckout {
+  const TripCheckout({
+    required this.codes,
+    required this.total,
+    required this.checkoutUrl,
+  });
+
+  final List<String> codes;
+  final double total;
+
+  /// The trip page on luxsav.com: the whole bill, paid once.
+  final String checkoutUrl;
+
+  factory TripCheckout.fromJson(Map<String, dynamic> j) => TripCheckout(
+    codes: [for (final c in (j['codes'] as List? ?? const [])) '$c'],
+    total: (j['total'] as num?)?.toDouble() ?? 0,
+    checkoutUrl: j['checkout_url'] as String? ?? '',
+  );
+}
+
+/// One vehicle of a car hire, with what it adds to the day rate.
+class GroundVehicle {
+  const GroundVehicle(this.value, this.name, this.supplement, this.perPerson);
+
+  final String value;
+  final String name;
+  final double supplement;
+  final bool perPerson;
+}
+
+/// A car a traveller can have on some or all days: with a driver, or self-drive.
+class GroundCar {
+  const GroundCar({
+    required this.id,
+    required this.selfDrive,
+    required this.name,
+    required this.perDay,
+    required this.vehicles,
+  });
+
+  final int id;
+  final bool selfDrive;
+  final String name;
+  final double perDay;
+  final List<GroundVehicle> vehicles;
+}
+
+/// How a destination can be got around, as Tanova sells it.
+class GroundOptions {
+  const GroundOptions({
+    this.transferId,
+    this.transferPrice = 0,
+    this.cars = const [],
+  });
+
+  /// The destination's transfer, charged once per activity, return included.
+  final int? transferId;
+  final double transferPrice;
+  final List<GroundCar> cars;
+
+  bool get isEmpty => transferId == null && cars.isEmpty;
+
+  factory GroundOptions.fromJson(Map<String, dynamic> j) {
+    final t = j['transfer'] as Map<String, dynamic>?;
+    return GroundOptions(
+      transferId: (t?['id'] as num?)?.toInt(),
+      transferPrice: (t?['price'] as num?)?.toDouble() ?? 0,
+      cars: [
+        for (final c in (j['cars'] as List? ?? const []))
+          if (c is Map<String, dynamic>)
+            GroundCar(
+              id: (c['id'] as num).toInt(),
+              selfDrive: c['type'] == 'car_hire',
+              name: '${c['name'] ?? ''}',
+              perDay: (c['per_day'] as num?)?.toDouble() ?? 0,
+              vehicles: [
+                for (final o in (c['options'] as List? ?? const []))
+                  if (o is Map<String, dynamic>)
+                    GroundVehicle(
+                      '${o['value']}',
+                      '${o['name']}',
+                      (o['supplement'] as num?)?.toDouble() ?? 0,
+                      o['per_person'] == true,
+                    ),
+              ],
+            ),
+      ],
+    );
+  }
+}
+
+/// How a traveller can pay LuxSav: the payment methods it switched on, by
+/// name. Apple Pay and Google Pay come through Stripe's page when it is on.
+class PaymentOptions {
+  const PaymentOptions({
+    this.methods = const [],
+    this.wallets = const [],
+    this.bankTransfer = false,
+  });
+
+  /// (id, name), e.g. ("stripe", "Card (Stripe)").
+  final List<(String, String)> methods;
+
+  /// "apple_pay", "google_pay".
+  final List<String> wallets;
+  final bool bankTransfer;
+
+  bool get online => methods.isNotEmpty;
+
+  factory PaymentOptions.fromJson(Map<String, dynamic> j) => PaymentOptions(
+    methods: [
+      for (final m in (j['methods'] as List? ?? const []))
+        if (m is Map && m['id'] != null)
+          ('${m['id']}', '${m['name'] ?? m['id']}'),
+    ],
+    wallets: [for (final w in (j['wallets'] as List? ?? const [])) '$w'],
+    bankTransfer: j['bank_transfer'] == true,
+  );
+}
+
+/// The concierge's answer: its words, the LuxSav listings it named (to show
+/// as cards) and whether the traveller asked for a person.
+class ConciergeReply {
+  const ConciergeReply({
+    required this.text,
+    this.ids = const [],
+    this.handoff = false,
+  });
+
+  final String text;
+  final List<String> ids;
+  final bool handoff;
+
+  factory ConciergeReply.fromJson(Map<String, dynamic> j) => ConciergeReply(
+    text: '${j['text'] ?? ''}',
+    ids: [for (final i in (j['ids'] as List? ?? const [])) '$i'],
+    handoff: j['handoff'] == true,
+  );
+}

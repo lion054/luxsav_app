@@ -11,7 +11,7 @@ class CustomDialog extends StatefulWidget {
   final bool isVerical;
 
   const CustomDialog({
-    Key? key,
+    super.key,
     this.onCloseClick,
     required this.title,
     this.description = '',
@@ -19,7 +19,7 @@ class CustomDialog extends StatefulWidget {
     this.descriptionWidget,
     this.actionButtonList,
     this.isVerical = false,
-  }) : super(key: key);
+  });
 
   @override
   State<CustomDialog> createState() => _CustomDialogState();
@@ -81,19 +81,12 @@ class _CustomDialogState extends State<CustomDialog>
         side: BorderSide(color: AppTheme.cardBorderColor),
       ),
       elevation: 0,
+      clipBehavior: Clip.antiAlias,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           Container(
-            decoration: BoxDecoration(
-              color: Theme.of(context).dividerColor,
-              borderRadius: (widget.topWidget == null)
-                  ? null
-                  : const BorderRadius.only(
-                      bottomLeft: Radius.elliptical(180, 32),
-                      bottomRight: Radius.elliptical(180, 32),
-                    ),
-            ),
+            decoration: BoxDecoration(color: Theme.of(context).dividerColor),
             child: Padding(
               padding: const EdgeInsets.only(top: 8, left: 16, right: 16),
               child: Column(
@@ -201,11 +194,11 @@ class _CustomDialogState extends State<CustomDialog>
 
 class CustomDialogActionButton extends StatelessWidget {
   const CustomDialogActionButton({
-    Key? key,
+    super.key,
     this.onPressed,
     required this.buttonText,
     this.color,
-  }) : super(key: key);
+  });
 
   final VoidCallback? onPressed;
   final String buttonText;
@@ -215,7 +208,7 @@ class CustomDialogActionButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final btnColor = color ?? Theme.of(context).primaryColor;
     return InkWell(
-      splashColor: btnColor.withOpacity(0.1),
+      splashColor: btnColor.withValues(alpha: 0.1),
       hoverColor: Colors.transparent,
       focusColor: Colors.transparent,
       highlightColor: Colors.transparent,
@@ -235,8 +228,7 @@ class CustomDialogActionButton extends StatelessWidget {
 }
 
 class CustomTopIconView extends StatelessWidget {
-  const CustomTopIconView({Key? key, required this.topWidget, this.bgColor})
-    : super(key: key);
+  const CustomTopIconView({super.key, required this.topWidget, this.bgColor});
 
   final Widget topWidget;
   final Color? bgColor;

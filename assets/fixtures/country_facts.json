@@ -1,0 +1,45 @@
+{
+  "_note": "Curated by hand for design builds. luxsav.com stores only country names, so this content needs a named owner and a review date before launch.",
+  "countries": {
+    "Zimbabwe": {
+      "capital": "Harare",
+      "currency": "US dollar widely used; Zimbabwe Gold (ZiG)",
+      "languages": "English, Shona and Ndebele, among 16 official languages",
+      "time_zone": "CAT (UTC+2)",
+      "dialling_code": "+263",
+      "summary": "Home to Victoria Falls, Hwange National Park and the cool Eastern Highlands."
+    },
+    "South Africa": {
+      "capital": "Pretoria, Cape Town and Bloemfontein",
+      "currency": "South African rand (ZAR)",
+      "languages": "12 official languages, including English, isiZulu, isiXhosa and Afrikaans",
+      "time_zone": "SAST (UTC+2)",
+      "dialling_code": "+27",
+      "summary": "From Table Mountain and the Cape Winelands to some of Africa's best safari country."
+    },
+    "UAE": {
+      "capital": "Abu Dhabi",
+      "currency": "UAE dirham (AED)",
+      "languages": "Arabic; English widely spoken",
+      "time_zone": "GST (UTC+4)",
+      "dialling_code": "+971",
+      "summary": "Desert adventures, beaches and landmark architecture, centred on Dubai."
+    },
+    "Tanzania": {
+      "capital": "Dodoma",
+      "currency": "Tanzanian shilling (TZS)",
+      "languages": "Swahili and English",
+      "time_zone": "EAT (UTC+3)",
+      "dialling_code": "+255",
+      "summary": "Zanzibar's beaches and Stone Town, alongside the Serengeti and Kilimanjaro."
+    },
+    "Singapore": {
+      "capital": "Singapore",
+      "currency": "Singapore dollar (SGD)",
+      "languages": "English, Malay, Mandarin and Tamil",
+      "time_zone": "SGT (UTC+8)",
+      "dialling_code": "+65",
+      "summary": "A garden city of food, culture and skyline views."
+    }
+  }
+}

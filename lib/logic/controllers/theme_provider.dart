@@ -17,7 +17,7 @@ class ThemeController extends GetxController {
     return themeProvider;
   }
 
-  updateThemeMode(ThemeModeType themeModeTypeData) async {
+  Future<void> updateThemeMode(ThemeModeType themeModeTypeData) async {
     await SharedPreferencesKeys().setThemeMode(themeModeTypeData);
     final systembrightness = Get.context == null
         ? Brightness.light

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:luxsav_companion/constants/text_styles.dart';
 import 'package:luxsav_companion/constants/themes.dart';
 
@@ -9,12 +10,12 @@ class TabButtonUI extends StatelessWidget {
   final String text;
 
   const TabButtonUI({
-    Key? key,
+    super.key,
     this.onTap,
     required this.icon,
     required this.isSelected,
     required this.text,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -26,8 +27,11 @@ class TabButtonUI extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           highlightColor: Colors.transparent,
-          splashColor: Theme.of(context).primaryColor.withOpacity(0.2),
-          onTap: onTap,
+          splashColor: Theme.of(context).primaryColor.withValues(alpha: 0.2),
+          onTap: () {
+            HapticFeedback.selectionClick();
+            onTap?.call();
+          },
           child: Column(
             children: <Widget>[
               const SizedBox(height: 4),
@@ -39,12 +43,16 @@ class TabButtonUI extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(bottom: 0),
                 child: FittedBox(
-                  fit: BoxFit.fill,
+                  fit: BoxFit.scaleDown,
                   child: Text(
                     text,
-                    style: TextStyles(
-                      context,
-                    ).description().copyWith(color: color),
+                    style: TextStyles(context).description().copyWith(
+                      fontSize: 11.5,
+                      fontWeight: isSelected
+                          ? FontWeight.w600
+                          : FontWeight.w500,
+                      color: color,
+                    ),
                   ),
                 ),
               ),

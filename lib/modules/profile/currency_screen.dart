@@ -1,95 +1,79 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:luxsav_companion/constants/text_styles.dart';
-import 'package:luxsav_companion/widgets/common_appbar_view.dart';
-import 'package:luxsav_companion/widgets/remove_focuse.dart';
-import '../../models/setting_list_data.dart';
+import 'package:luxsav_companion/constants/themes.dart';
+import 'package:luxsav_companion/language/app_localizations.dart';
+import 'package:luxsav_companion/logic/controllers/currency_controller.dart';
+import 'package:luxsav_companion/widgets/morph_app_bar.dart';
 
-class CurrencyScreen extends StatefulWidget {
-  const CurrencyScreen({Key? key}) : super(key: key);
-
-  @override
-  State<CurrencyScreen> createState() => _CurrencyScreenState();
-}
-
-class _CurrencyScreenState extends State<CurrencyScreen> {
-  List<SettingsListData> currencyList = SettingsListData.currencyList;
+/// Choose a display currency. Prices convert approximately; bookings are
+/// always charged in the platform's currency.
+class CurrencyScreen extends StatelessWidget {
+  const CurrencyScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: RemoveFocuse(
-        onClick: () {
-          FocusScope.of(context).requestFocus(FocusNode());
-        },
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            CommonAppbarView(
-              iconData: Icons.arrow_back,
-              titleText: "Currency",
-              onBackClick: () {
-                Navigator.pop(context);
-              },
+    return GetBuilder<CurrencyController>(
+      builder: (c) => LuxPage(
+        title: Loc.alized.currency,
+        slivers: [
+          SliverPadding(
+            padding: EdgeInsets.only(
+              bottom: 16 + MediaQuery.of(context).padding.bottom,
             ),
-            Expanded(
-              child: ListView.builder(
-                padding: EdgeInsets.only(
-                  bottom: 16 + MediaQuery.of(context).padding.bottom,
-                ),
-                itemCount: currencyList.length,
-                itemBuilder: (context, index) {
-                  return InkWell(
-                    onTap: () {
-                      Navigator.pop(context, currencyList[index].subTxt);
-                    },
-                    child: Column(
-                      children: <Widget>[
-                        Padding(
-                          padding: const EdgeInsets.only(left: 8, right: 16),
-                          child: Row(
-                            children: <Widget>[
-                              Expanded(
-                                child: Padding(
-                                  padding: const EdgeInsets.all(16.0),
-                                  child: Text(
-                                    currencyList[index].titleTxt,
-                                    style: TextStyles(context)
-                                        .regular()
-                                        .copyWith(
-                                          fontWeight: FontWeight.w500,
-                                          fontSize: 16,
-                                        ),
-                                  ),
-                                ),
-                              ),
-                              Padding(
-                                padding: const EdgeInsets.all(16),
-                                child: Text(
-                                  currencyList[index].subTxt,
-                                  style: TextStyles(context)
-                                      .description()
-                                      .copyWith(
-                                        fontWeight: FontWeight.w500,
-                                        fontSize: 16,
-                                      ),
-                                ),
-                              ),
-                            ],
+            sliver: SliverList.separated(
+              itemCount: CurrencyController.currencies.length,
+              separatorBuilder: (_, _) => const Padding(
+                padding: EdgeInsets.only(left: 24, right: 24),
+                child: Divider(height: 1),
+              ),
+              itemBuilder: (_, i) {
+                final currency = CurrencyController.currencies[i];
+                final selected = c.currency.code == currency.code;
+                return InkWell(
+                  onTap: () => c.select(currency),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 24,
+                      vertical: 16,
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            currency.name,
+                            style: TextStyles(context).regular().copyWith(
+                              fontSize: 16,
+                              fontWeight: selected
+                                  ? FontWeight.w600
+                                  : FontWeight.w400,
+                            ),
                           ),
                         ),
-                        const Padding(
-                          padding: EdgeInsets.only(left: 16, right: 16),
-                          child: Divider(height: 1),
+                        Text(
+                          currency.code,
+                          style: TextStyles(
+                            context,
+                          ).description().copyWith(fontSize: 15),
+                        ),
+                        const SizedBox(width: 12),
+                        Icon(
+                          selected
+                              ? Icons.radio_button_checked
+                              : Icons.radio_button_off,
+                          size: 20,
+                          color: selected
+                              ? AppTheme.primaryColor
+                              : AppTheme.secondaryTextColor,
                         ),
                       ],
                     ),
-                  );
-                },
-              ),
+                  ),
+                );
+              },
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

@@ -5,15 +5,17 @@ import 'package:luxsav_companion/constants/helper.dart';
 import 'package:luxsav_companion/constants/text_styles.dart';
 import 'package:luxsav_companion/constants/themes.dart';
 import 'package:luxsav_companion/language/app_localizations.dart';
+import 'package:luxsav_companion/logic/controllers/account_controller.dart';
+import 'package:luxsav_companion/logic/controllers/currency_controller.dart';
 import 'package:luxsav_companion/logic/controllers/theme_provider.dart';
 import 'package:luxsav_companion/routes/route_names.dart';
-import 'package:luxsav_companion/widgets/common_appbar_view.dart';
+import 'package:luxsav_companion/widgets/morph_app_bar.dart';
 import 'package:luxsav_companion/widgets/common_card.dart';
 import 'package:luxsav_companion/widgets/remove_focuse.dart';
 import '../../models/setting_list_data.dart';
 
 class SettingsScreen extends StatefulWidget {
-  const SettingsScreen({Key? key}) : super(key: key);
+  const SettingsScreen({super.key});
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
@@ -21,117 +23,97 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   var country = 'Australia';
-  var currency = '\$ AUD';
   int selectedradioTile = 0;
 
   @override
   Widget build(BuildContext context) {
     List<SettingsListData> settingsList = SettingsListData.settingsList;
 
-    return Scaffold(
-      body: RemoveFocuse(
-        onClick: () {
-          FocusScope.of(context).requestFocus(FocusNode());
-        },
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            CommonAppbarView(
-              iconData: Icons.arrow_back,
-              onBackClick: () {
-                Navigator.pop(context);
-              },
-              titleText: Loc.alized.setting_text,
-            ),
-            Expanded(
-              child: ListView.separated(
-                padding: const EdgeInsets.only(top: 16),
-                itemCount: settingsList.length,
-                separatorBuilder: (context, index) => const Padding(
-                  padding: EdgeInsets.only(left: 16, right: 16),
-                  child: Divider(height: 1),
-                ),
-                itemBuilder: (context, index) {
-                  final title = settingsList[index].titleTxt;
-                  if (title == Loc.alized.theme_mode) {
-                    return _themeUI(settingsList[index]);
-                  }
-                  return InkWell(
-                    onTap: () {
-                      if (title == Loc.alized.currency) {
-                        NavigationServices(context).gotoCurrencyScreen().then((
-                          value,
-                        ) {
-                          if (value is String && value != "") {
-                            setState(() {
-                              currency = value;
-                            });
-                          }
-                        });
-                      } else if (title == Loc.alized.country) {
-                        NavigationServices(context).gotoCountryScreen().then((
-                          value,
-                        ) {
-                          if (value is String && value != "") {
-                            setState(() {
-                              country = value;
-                            });
-                          }
-                        });
-                      } else if (title == Loc.alized.language) {
-                        _getLanguageUI();
-                      } else if (title == Loc.alized.log_out) {
-                        _gotoSplashScreen();
-                      }
-                    },
-                    child: Column(
-                      children: <Widget>[
-                        Padding(
-                          padding: const EdgeInsets.only(left: 8, right: 16),
-                          child: Row(
-                            children: <Widget>[
-                              Expanded(
-                                child: Padding(
-                                  padding: const EdgeInsets.all(16.0),
-                                  child: Text(
-                                    settingsList[index].titleTxt,
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.w500,
-                                      fontSize: 16,
-                                    ),
-                                  ),
+    return RemoveFocuse(
+      onClick: () {
+        FocusScope.of(context).requestFocus(FocusNode());
+      },
+      child: LuxPage(
+        title: Loc.alized.setting_text,
+        slivers: [
+          SliverPadding(
+            padding: const EdgeInsets.only(top: 8),
+            sliver: SliverList.separated(
+              itemCount: settingsList.length,
+              separatorBuilder: (context, index) => const Padding(
+                padding: EdgeInsets.only(left: 24, right: 24),
+                child: Divider(height: 1),
+              ),
+              itemBuilder: (context, index) {
+                final title = settingsList[index].titleTxt;
+                if (title == Loc.alized.theme_mode) {
+                  return _themeUI(settingsList[index]);
+                }
+                return InkWell(
+                  onTap: () {
+                    if (title == Loc.alized.currency) {
+                      NavigationServices(context).gotoCurrencyScreen();
+                    } else if (title == Loc.alized.country) {
+                      NavigationServices(context).gotoCountryScreen().then((
+                        value,
+                      ) {
+                        if (value is String && value != "") {
+                          setState(() {
+                            country = value;
+                          });
+                        }
+                      });
+                    } else if (title == Loc.alized.language) {
+                      _getLanguageUI();
+                    } else if (title == Loc.alized.log_out) {
+                      _gotoSplashScreen();
+                    }
+                  },
+                  child: Column(
+                    children: <Widget>[
+                      Padding(
+                        padding: const EdgeInsets.only(left: 8, right: 16),
+                        child: Row(
+                          children: <Widget>[
+                            Expanded(
+                              child: Padding(
+                                padding: const EdgeInsets.all(16.0),
+                                child: Text(
+                                  settingsList[index].titleTxt,
+                                  style: TextStyles(context).regular(),
                                 ),
                               ),
-                              title == Loc.alized.country
-                                  ? Padding(
-                                      padding: const EdgeInsets.all(16),
-                                      child: getTextUi(country),
-                                    )
-                                  : title == Loc.alized.currency
-                                  ? Padding(
-                                      padding: const EdgeInsets.all(16),
-                                      child: getTextUi(currency),
-                                      //   child:
-                                    )
-                                  : Padding(
-                                      padding: const EdgeInsets.all(16),
-                                      child: Icon(
-                                        settingsList[index].iconData,
-                                        color: AppTheme.secondaryTextColor,
-                                      ),
+                            ),
+                            title == Loc.alized.country
+                                ? Padding(
+                                    padding: const EdgeInsets.all(16),
+                                    child: getTextUi(country),
+                                  )
+                                : title == Loc.alized.currency
+                                ? Padding(
+                                    padding: const EdgeInsets.all(16),
+                                    child: GetBuilder<CurrencyController>(
+                                      builder: (c) =>
+                                          getTextUi(c.currency.code),
                                     ),
-                            ],
-                          ),
+                                  )
+                                : Padding(
+                                    padding: const EdgeInsets.all(16),
+                                    child: Icon(
+                                      settingsList[index].iconData,
+                                      color: AppTheme.secondaryTextColor,
+                                    ),
+                                  ),
+                          ],
                         ),
-                      ],
-                    ),
-                  );
-                },
-              ),
+                      ),
+                    ],
+                  ),
+                );
+              },
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -234,7 +216,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  _getLanguageUI() {
+  Future<dynamic> _getLanguageUI() {
     final List<Widget> languageArray = [];
     final list = [
       const Locale('en'), // English
@@ -320,8 +302,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
       isYesOrNoPopup: true,
     );
     if (isOk) {
+      // signOut() awaits a SharedPreferences write — popping before it lands
+      // risks the app relaunching still signed in if killed right after.
+      await Get.find<AccountController>().signOut();
       // ignore: use_build_context_synchronously
-      NavigationServices(context).gotoSplashScreen();
+      Navigator.pop(context);
     }
   }
 }

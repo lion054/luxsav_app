@@ -36,6 +36,9 @@ class TextStyles {
       fontWeight: FontWeight.w500,
       height: 1.2,
       color: AppTheme.primaryTextColor,
+      // Cormorant's default figures are old-style: 0 looks like an "o". Lining
+      // figures keep the serif but make numbers read as numbers.
+      fontFeatures: const [FontFeature.liningFigures()],
     );
   }
 

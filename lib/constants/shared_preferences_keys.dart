@@ -3,12 +3,15 @@ import 'package:luxsav_companion/constants/themes.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class SharedPreferencesKeys {
-  _setStringData({required String key, required String text}) async {
+  Future<void> _setStringData({
+    required String key,
+    required String text,
+  }) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     await prefs.setString(key, text);
   }
 
-  _setIntData({required String key, required int id}) async {
+  Future<void> _setIntData({required String key, required int id}) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     await prefs.setInt(key, id);
   }
@@ -48,6 +51,14 @@ class SharedPreferencesKeys {
 
   Future setLanguageType(Locale language) async {
     await _setStringData(key: 'language_type', text: language.languageCode);
+  }
+
+  Future setCurrency(String code) async {
+    await _setStringData(key: 'currency_code', text: code);
+  }
+
+  Future<String> getCurrency() async {
+    return await _getStringData(key: 'currency_code') ?? 'USD';
   }
 
   Future<Locale> getLanguageType() async {
