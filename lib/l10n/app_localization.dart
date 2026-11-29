@@ -5802,6 +5802,66 @@ abstract class AppLocalizations {
   /// **'Choose a date first.'**
   String get book_pick_date;
 
+  /// No description provided for @phone_use_instead.
+  ///
+  /// In en, this message translates to:
+  /// **'Use my phone instead'**
+  String get phone_use_instead;
+
+  /// No description provided for @phone_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with your phone'**
+  String get phone_title;
+
+  /// No description provided for @phone_intro.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll send you a six-digit code on WhatsApp.'**
+  String get phone_intro;
+
+  /// No description provided for @phone_number_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number, with country code'**
+  String get phone_number_label;
+
+  /// No description provided for @phone_send_code.
+  ///
+  /// In en, this message translates to:
+  /// **'Send code'**
+  String get phone_send_code;
+
+  /// No description provided for @phone_send_again.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a new code'**
+  String get phone_send_again;
+
+  /// No description provided for @phone_code_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Six-digit code'**
+  String get phone_code_label;
+
+  /// No description provided for @phone_sent_whatsapp.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a code on WhatsApp to {to}.'**
+  String phone_sent_whatsapp(String to);
+
+  /// No description provided for @phone_sent_email.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a code to your email, {to}.'**
+  String phone_sent_email(String to);
+
+  /// No description provided for @phone_details_needed.
+  ///
+  /// In en, this message translates to:
+  /// **'This number is new to LuxSav: add your name and email, and accept the terms.'**
+  String get phone_details_needed;
+
   /// No description provided for @cancellation_title.
   ///
   /// In en, this message translates to:

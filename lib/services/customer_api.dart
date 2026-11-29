@@ -336,6 +336,36 @@ class CustomerApi {
     return _session(data);
   }
 
+  /// Sends a sign-in code to a phone: by WhatsApp from LuxSav's number, else
+  /// to the email of the account the phone belongs to.
+  static Future<PhoneCodeSent> phoneStart(String phone) async =>
+      PhoneCodeSent.fromJson(
+        (await _send('POST', '/api/account/phone/start', {'phone': phone}))
+                as Map<String, dynamic>? ??
+            const {},
+      );
+
+  /// Signs in with the code. A new number also sends name, email and terms.
+  static Future<CustomerSession> phoneVerify(
+    String phone,
+    String code, {
+    String? first,
+    String? last,
+    String? email,
+    bool terms = false,
+  }) async {
+    final data = await _send('POST', '/api/account/phone/verify', {
+      'phone': phone,
+      'code': code,
+      'device_name': 'LuxSav app',
+      'first_name': ?first,
+      'last_name': ?last,
+      'email': ?email,
+      if (terms) 'terms': true,
+    });
+    return _session(data);
+  }
+
   static Future<CustomerSession> login(String email, String password) async {
     final data = await _send('POST', '/api/account/login', {
       'email': email,
@@ -899,4 +929,28 @@ class CancellationQuote {
         fee: (j['fee'] as num?)?.toDouble() ?? 0,
         refundDue: (j['refund_due'] as num?)?.toDouble() ?? 0,
       );
+}
+
+/// Where a phone sign-in code went.
+class PhoneCodeSent {
+  const PhoneCodeSent({
+    required this.channel,
+    required this.to,
+    required this.newAccount,
+  });
+
+  /// whatsapp · email
+  final String channel;
+
+  /// Masked: "+276 ••• 115", "a•••@example.com".
+  final String to;
+
+  /// The number has no account yet: ask for name and email too.
+  final bool newAccount;
+
+  factory PhoneCodeSent.fromJson(Map<String, dynamic> j) => PhoneCodeSent(
+    channel: '${j['channel'] ?? 'whatsapp'}',
+    to: '${j['to'] ?? ''}',
+    newAccount: j['new_account'] == true,
+  );
 }

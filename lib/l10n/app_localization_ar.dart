@@ -3418,6 +3418,41 @@ class AppLocalizationsAr extends AppLocalizations {
   String get book_pick_date => 'Choose a date first.';
 
   @override
+  String get phone_use_instead => 'Use my phone instead';
+
+  @override
+  String get phone_title => 'Sign in with your phone';
+
+  @override
+  String get phone_intro => 'We\'ll send you a six-digit code on WhatsApp.';
+
+  @override
+  String get phone_number_label => 'Phone number, with country code';
+
+  @override
+  String get phone_send_code => 'Send code';
+
+  @override
+  String get phone_send_again => 'Send a new code';
+
+  @override
+  String get phone_code_label => 'Six-digit code';
+
+  @override
+  String phone_sent_whatsapp(String to) {
+    return 'We sent a code on WhatsApp to $to.';
+  }
+
+  @override
+  String phone_sent_email(String to) {
+    return 'We sent a code to your email, $to.';
+  }
+
+  @override
+  String get phone_details_needed =>
+      'This number is new to LuxSav: add your name and email, and accept the terms.';
+
+  @override
   String get cancellation_title => 'Cancellation';
 
   @override

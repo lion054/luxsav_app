@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:luxsav_companion/modules/auth/phone_sign_in_sheet.dart';
 import 'package:luxsav_companion/constants/luxsav_brand.dart';
 import 'package:luxsav_companion/constants/text_styles.dart';
 import 'package:luxsav_companion/constants/themes.dart';
@@ -420,6 +421,21 @@ class _CustomerAuthSheetState extends State<CustomerAuthSheet> {
                   const SizedBox(height: 14),
                   Text(Loc.alized.auth_signup_note, style: muted),
                 ],
+                const SizedBox(height: 6),
+                Center(
+                  child: TextButton.icon(
+                    onPressed: _busy
+                        ? null
+                        : () async {
+                            if (await PhoneSignInSheet.show(context) &&
+                                mounted) {
+                              _finish();
+                            }
+                          },
+                    icon: const Icon(Icons.phone_iphone, size: 18),
+                    label: Text(Loc.alized.phone_use_instead),
+                  ),
+                ),
               ],
             ),
           ),
