@@ -179,7 +179,8 @@ class PlanValidator {
   }
 
   /// The same person in two things at once. Transport supports the day rather
-  /// than filling it, so it never counts.
+  /// than filling it, so it never counts; nor does a restaurant: a meal is
+  /// fitted around the day, never a clash to fix or flag.
   static Iterable<PlanIssue> _overlaps(
     PlanDay day,
     Party party,
@@ -187,7 +188,7 @@ class PlanValidator {
   ) sync* {
     final items = [
       for (final i in day.sorted)
-        if (i.service.isExperience) i,
+        if (i.service.isExperience && i.service.subtype != 'restaurant') i,
     ];
     for (var a = 0; a < items.length; a++) {
       for (var b = a + 1; b < items.length; b++) {

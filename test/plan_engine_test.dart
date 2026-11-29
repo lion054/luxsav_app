@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:luxsav_companion/data/catalogue.dart';
 import 'package:luxsav_companion/data/plan_repository.dart';
 import 'package:luxsav_companion/data/sample_data.dart';
+import 'package:luxsav_companion/models/restaurant.dart';
 import 'package:luxsav_companion/models/traveller.dart';
 import 'package:luxsav_companion/models/trip_plan.dart';
 import 'package:luxsav_companion/modules/tanova/tanova_controller.dart';
@@ -369,6 +370,25 @@ void main() {
       ).copyWith(vehicle: Catalogue.service('transport-3')!.vehicles[1]);
       expect(
         _has(PlanValidator.validate(_addItem(p, 1, car)), IssueCode.overlap),
+        isFalse,
+      );
+    });
+
+    test('a restaurant never counts as a clash', () {
+      final p = _friends();
+      // Sam is rafting all day on Day 3; lunch at a restaurant the same day.
+      final rafting = p.days[2].items.first.service;
+      final lunch = PlanItem.of(
+        Restaurant(
+          id: 9001,
+          name: 'Lunch spot',
+          destinationId: rafting.destinationId,
+        ).asStop,
+        slot: DaySlot.afternoon,
+        who: {'t_sam'},
+      );
+      expect(
+        _has(PlanValidator.validate(_addItem(p, 2, lunch)), IssueCode.overlap),
         isFalse,
       );
     });
