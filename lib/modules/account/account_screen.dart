@@ -7,6 +7,7 @@ import 'package:luxsav_companion/language/app_localizations.dart';
 import 'package:luxsav_companion/logic/controllers/account_controller.dart';
 import 'package:luxsav_companion/logic/controllers/plans_controller.dart';
 import 'package:luxsav_companion/logic/controllers/saved_controller.dart';
+import 'package:luxsav_companion/modules/saved/saved_screen.dart';
 import 'package:luxsav_companion/logic/controllers/shell_controller.dart';
 import 'package:luxsav_companion/modules/auth/auth_sheet.dart';
 import 'package:luxsav_companion/modules/profile/login_security_screen.dart';
@@ -348,7 +349,7 @@ class _StatsCard extends StatelessWidget {
                   context,
                   '${saved.items.length}',
                   Loc.alized.saved_tab,
-                  () => Get.find<ShellController>().select(ShellTab.discover),
+                  SavedScreen.open,
                 ),
               ],
             ),

@@ -46,3 +46,8 @@ kit_reference/
 # Full-size review screenshots stay local; each set's _sheet.png is committed.
 docs/look-and-feel/**/*.png
 !docs/look-and-feel/**/_sheet.png
+
+# Per-build Firebase and Google sign-in settings: kept out of git (see AppConfig).
+android/app/google-services.json
+ios/Runner/GoogleService-Info.plist
+ios/Flutter/GoogleSignIn.xcconfig

@@ -21,9 +21,13 @@ import 'package:luxsav_companion/modules/discover/discover_widgets.dart';
 import 'package:luxsav_companion/modules/discover/search_screen.dart';
 import 'package:luxsav_companion/modules/profile/notifications_screen.dart';
 import 'package:luxsav_companion/modules/tanova/day/plan_my_day_screen.dart';
-import 'package:luxsav_companion/modules/today/good_morning_card.dart';
+import 'package:luxsav_companion/modules/today/clubs_card.dart';
+import 'package:luxsav_companion/modules/today/clubs_controller.dart';
 import 'package:luxsav_companion/modules/today/near_you_card.dart';
+import 'package:luxsav_companion/modules/today/near_you_text.dart';
 import 'package:luxsav_companion/modules/today/occasion_banner.dart';
+import 'package:luxsav_companion/services/hero_photos.dart';
+import 'package:luxsav_companion/modules/discover/service_detail_screen.dart';
 import 'package:luxsav_companion/modules/wallet/wallet_screen.dart';
 import 'package:luxsav_companion/widgets/adaptive_image.dart';
 import 'package:luxsav_companion/widgets/bottom_top_move_animation_view.dart';
@@ -34,14 +38,19 @@ import 'package:luxsav_companion/widgets/tap_effect.dart';
 import 'package:luxsav_companion/widgets/trip_card.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-/// Home: the first thing a traveller sees, and a reason to go somewhere.
+/// Home: the first thing a traveller sees, and a reason to open the app every day.
 ///
-/// A photograph of one LuxSav destination with the one question that matters
-/// ("Where to next?") and Tanova ready to answer it; the next trip when there
-/// is one; the four things people come here to do; what's near them, but only
-/// once there is something to show; then destinations and experiences to fall
-/// for, and a person to talk to. Most people open the app at home, planning,
-/// so the page never depends on their location to have something on it.
+/// A full-bleed photograph of where they are (or, before we know, one LuxSav
+/// destination for the day) with the one question that matters, "Where to
+/// next?", the place's weather, and Tanova ready to answer; the four things
+/// people come here to do, floating over the photograph's foot; the next trip;
+/// what's happening around them today; clubs worth a day pass; then
+/// destinations and experiences to fall for, and a person to talk to.
+///
+/// Every number and place on it is real: the weather and place come from
+/// [NearYouController], clubs from the portal, and nothing is invented to fill
+/// space. Most people open the app at home, planning, so the page never
+/// depends on their location to have something on it.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, required this.animationController});
 
@@ -66,9 +75,14 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  /// The banner's photograph: a different experience each time the home
+  /// screen is opened (it is built afresh on every visit to the tab).
+  HeroPhoto? _photo = HeroPhotos.next('home');
+
   // A newer catalogue arrived in the background: show it.
   void _onCatalogueChanged() {
-    if (mounted) setState(() {});
+    if (!mounted) return;
+    setState(() => _photo ??= HeroPhotos.next('home'));
   }
 
   @override
@@ -82,6 +96,9 @@ class _HomeScreenState extends State<HomeScreen> {
     widget.animationController.forward();
     super.initState();
     Catalogue.revision.addListener(_onCatalogueChanged);
+    // Where they are, found before the hero below starts listening for it: a
+    // load that begins mid-build would update a listener that is building.
+    _nearYou().ensureLoaded();
     // Reminders for trips that are close, and the welcome note, each added
     // once. After the first frame, so the badge updates outside a build.
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -98,17 +115,6 @@ class _HomeScreenState extends State<HomeScreen> {
     if (h < 12) return Loc.alized.good_morning;
     if (h < 18) return Loc.alized.good_afternoon;
     return Loc.alized.good_evening;
-  }
-
-  /// One destination with a photograph, the same one all day.
-  Destination? get _featured {
-    final pool = Catalogue.destinations
-        .where((d) => (d.image ?? '').isNotEmpty)
-        .toList();
-    if (pool.isEmpty) return null;
-    final now = DateTime.now();
-    final day = now.difference(DateTime(now.year)).inDays;
-    return pool[day % pool.length];
   }
 
   @override
@@ -136,8 +142,9 @@ class _HomeScreenState extends State<HomeScreen> {
                         greeting: first == null
                             ? _greeting
                             : '$_greeting, $first',
-                        featured: _featured,
+                        photo: _photo,
                         unread: n.unread > 0,
+                        onDayTrips: _toDayTrips,
                       ),
                     ),
                     SliverToBoxAdapter(child: _content(context, account)),
@@ -167,15 +174,14 @@ class _HomeScreenState extends State<HomeScreen> {
     );
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 22, 24, 36),
+      padding: const EdgeInsets.fromLTRB(24, 8, 24, 36),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const GoodMorningCard(),
           GetBuilder<PlansController>(
             builder: (plans) => switch (plans.upcomingTrips.firstOrNull) {
               final TripPlan trip => Padding(
-                padding: const EdgeInsets.only(bottom: 22),
+                padding: const EdgeInsets.only(top: 14),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -191,8 +197,8 @@ class _HomeScreenState extends State<HomeScreen> {
               _ => const SizedBox.shrink(),
             },
           ),
-          rise(0, _QuickActions(onDayTrips: _toDayTrips)),
-          rise(1, const _NearYouSection()),
+          rise(0, const _NearYouSection()),
+          rise(1, const _ClubsNearBlock()),
           if (dayTrips.isNotEmpty)
             rise(
               2,
@@ -265,133 +271,297 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
-/// The photograph, the question, and Tanova ready to answer it.
+/// The controller behind "where you are", created on first use.
+NearYouController _nearYou() => Get.isRegistered<NearYouController>()
+    ? Get.find<NearYouController>()
+    : Get.put(NearYouController(), permanent: true);
+
+/// The photograph, the question, Tanova ready to answer it, and the four quick
+/// actions floating over its foot.
 class _Hero extends StatelessWidget {
   const _Hero({
     required this.greeting,
-    required this.featured,
+    required this.photo,
     required this.unread,
+    required this.onDayTrips,
   });
 
   final String greeting;
-  final Destination? featured;
+  final HeroPhoto? photo;
   final bool unread;
+  final VoidCallback onDayTrips;
+
+  /// How far the quick-actions card hangs below the photograph.
+  static const _overlap = 44.0;
 
   @override
   Widget build(BuildContext context) {
-    final top = MediaQuery.of(context).padding.top;
-    final place = featured;
-    return SizedBox(
-      height: 440 + top,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          if (place?.image case final String image when image.isNotEmpty)
-            AdaptiveImage(image, fit: BoxFit.cover)
-          else
-            Image.asset(Localfiles.introduction, fit: BoxFit.cover),
-          // Dark at the top for the logo, clear in the middle for the
-          // photograph, dark at the foot for the words and the button.
-          DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                stops: const [0, 0.24, 0.5, 1],
-                colors: [
-                  LuxColors.charcoal.withValues(alpha: 0.55),
-                  LuxColors.charcoal.withValues(alpha: 0.05),
-                  LuxColors.charcoal.withValues(alpha: 0.55),
-                  LuxColors.charcoal.withValues(alpha: 0.92),
-                ],
-              ),
-            ),
-          ),
-          Padding(
-            padding: EdgeInsets.fromLTRB(24, top + 10, 16, 24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
+    final top = MediaQuery.paddingOf(context).top;
+    final photoHeight = LuxCarousel.scaled(context, 404, text: 160) + top;
+    return GetBuilder<NearYouController>(
+      init: _nearYou(),
+      builder: (c) {
+        // The photograph is always a chosen one (a place's catalogue photo can
+        // be an ordinary street scene); where they are shows in the chip.
+        final here = c.destination;
+        final shown = photo;
+        return Stack(
+          children: [
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: photoHeight,
+              child: ClipRRect(
+                borderRadius: const BorderRadius.vertical(
+                  bottom: Radius.circular(32),
+                ),
+                child: Stack(
+                  fit: StackFit.expand,
                   children: [
-                    const LuxLogo.full(height: 30, onDark: true),
-                    const Spacer(),
-                    _GlassButton(
-                      icon: Icons.notifications_none,
-                      tooltip: Loc.alized.notifications,
-                      badge: unread,
-                      onTap: () => Get.to(() => const NotificationsScreen()),
-                    ),
-                  ],
-                ),
-                const Spacer(),
-                Text(
-                  greeting.toUpperCase(),
-                  style: TextStyles(context).description().copyWith(
-                    color: LuxColors.gold,
-                    fontSize: 12,
-                    letterSpacing: 1.8,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  Loc.alized.where_to_next,
-                  style: TextStyles(context)
-                      .cardName(fontSize: 42)
-                      .copyWith(color: LuxColors.white, height: 1.05),
-                ),
-                const SizedBox(height: 18),
-                Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: _PlanPrompt(
-                    onTap: () =>
-                        Get.find<ShellController>().select(ShellTab.tanova),
-                  ),
-                ),
-                if (place != null) ...[
-                  const SizedBox(height: 12),
-                  InkWell(
-                    borderRadius: BorderRadius.circular(8),
-                    onTap: () =>
-                        Get.to(() => DestinationScreen(destination: place)),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 6),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.place_outlined,
-                            size: 15,
-                            color: Colors.white70,
-                          ),
-                          const SizedBox(width: 6),
-                          Flexible(
-                            child: Text(
-                              Loc.alized.home_featured(
-                                '${place.name}, ${place.country}',
-                              ),
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyles(context).regular().copyWith(
-                                color: Colors.white70,
-                                fontSize: 13,
-                              ),
+                    // Settles in from slightly close, once.
+                    TweenAnimationBuilder<double>(
+                      key: ValueKey(shown?.url),
+                      tween: Tween(begin: 1.07, end: 1),
+                      duration: const Duration(milliseconds: 1400),
+                      curve: Curves.easeOutCubic,
+                      builder: (_, scale, child) =>
+                          Transform.scale(scale: scale, child: child),
+                      child: shown != null
+                          ? AdaptiveImage(
+                              shown.url,
+                              fit: BoxFit.cover,
+                              sizes: shown.sizes,
+                              colour: shown.colour,
+                            )
+                          : Image.asset(
+                              Localfiles.introduction,
+                              fit: BoxFit.cover,
                             ),
+                    ),
+                    // Dark at the top for the logo, clear in the middle for the
+                    // photograph, dark at the foot for the words and the button.
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          stops: const [0, 0.2, 0.4, 1],
+                          colors: [
+                            LuxColors.charcoal.withValues(alpha: 0.6),
+                            LuxColors.charcoal.withValues(alpha: 0.08),
+                            LuxColors.charcoal.withValues(alpha: 0.62),
+                            LuxColors.charcoal.withValues(alpha: 0.94),
+                          ],
+                        ),
+                      ),
+                    ),
+                    // What the photograph is, under the bell; a tap opens it.
+                    if (shown?.item != null)
+                      Positioned(
+                        top: top + 62,
+                        right: 16,
+                        left: 24,
+                        child: Align(
+                          alignment: Alignment.centerRight,
+                          child: _PhotoCaption(photo: shown!),
+                        ),
+                      ),
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        24,
+                        top + 10,
+                        16,
+                        _overlap + 22,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              const LuxLogo.full(height: 30, onDark: true),
+                              const Spacer(),
+                              _GlassButton(
+                                icon: Icons.notifications_none,
+                                tooltip: Loc.alized.notifications,
+                                badge: unread,
+                                onTap: () =>
+                                    Get.to(() => const NotificationsScreen()),
+                              ),
+                            ],
                           ),
-                          const Icon(
-                            Icons.chevron_right,
-                            size: 18,
-                            color: Colors.white70,
+                          const Spacer(),
+                          Padding(
+                            padding: const EdgeInsets.only(right: 8),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  greeting.toUpperCase(),
+                                  style: TextStyles(context)
+                                      .description()
+                                      .copyWith(
+                                        color: LuxColors.gold,
+                                        fontSize: 12,
+                                        letterSpacing: 1.8,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  Loc.alized.where_to_next,
+                                  style: TextStyles(context)
+                                      .cardName(fontSize: 42)
+                                      .copyWith(
+                                        color: LuxColors.white,
+                                        height: 1.05,
+                                      ),
+                                ),
+                                if (here != null) ...[
+                                  const SizedBox(height: 12),
+                                  _PlaceChip(controller: c),
+                                ],
+                                const SizedBox(height: 16),
+                                _PlanPrompt(
+                                  onTap: () => Get.find<ShellController>()
+                                      .select(ShellTab.tanova),
+                                ),
+                              ],
+                            ),
                           ),
                         ],
                       ),
                     ),
+                  ],
+                ),
+              ),
+            ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(20, photoHeight - _overlap, 20, 0),
+              child: _QuickActions(onDayTrips: onDayTrips),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// What the banner shows and where: a small glass label that opens it.
+class _PhotoCaption extends StatelessWidget {
+  const _PhotoCaption({required this.photo});
+
+  final HeroPhoto photo;
+
+  @override
+  Widget build(BuildContext context) {
+    final item = photo.item!;
+    final where = photo.place?.name;
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Semantics(
+        button: true,
+        label: where == null ? item.name : '${item.name}, $where',
+        child: GestureDetector(
+          onTap: () => Get.to(() => ServiceDetailScreen(item: item)),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 230),
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(10, 6, 8, 6),
+              decoration: BoxDecoration(
+                color: Colors.black.withValues(alpha: 0.28),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.photo_camera_outlined,
+                    size: 13,
+                    color: Colors.white70,
+                  ),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      where == null ? item.name : '${item.name} · $where',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyles(context).regular().copyWith(
+                        color: Colors.white,
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                  const Icon(
+                    Icons.chevron_right,
+                    size: 15,
+                    color: Colors.white70,
                   ),
                 ],
-              ],
+              ),
             ),
           ),
-        ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Where they are right now, with the place's own time and weather: a glass
+/// pill over the photograph. Weather is left out until it is known.
+class _PlaceChip extends StatelessWidget {
+  const _PlaceChip({required this.controller});
+
+  final NearYouController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final place = controller.destination;
+    if (place == null) return const SizedBox.shrink();
+    final weather = controller.weather;
+    final style = TextStyles(context).regular().copyWith(
+      color: LuxColors.white,
+      fontSize: 13,
+      fontWeight: FontWeight.w500,
+    );
+    return Semantics(
+      container: true,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(10, 7, 14, 7),
+        decoration: BoxDecoration(
+          color: Colors.black.withValues(alpha: 0.32),
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.location_on, size: 16, color: LuxColors.gold),
+            const SizedBox(width: 5),
+            Flexible(
+              child: Text(
+                place.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: style.copyWith(fontWeight: FontWeight.w600),
+              ),
+            ),
+            if (weather != null) ...[
+              const SizedBox(width: 10),
+              Container(width: 1, height: 14, color: Colors.white38),
+              const SizedBox(width: 10),
+              Icon(
+                WeatherGlyph.of(weather.condition, isDay: weather.isDay),
+                size: 17,
+                color: LuxColors.white,
+              ),
+              const SizedBox(width: 6),
+              Text('${weather.tempC.round()}°', style: style),
+            ],
+          ],
+        ),
       ),
     );
   }
@@ -409,11 +579,13 @@ class _PlanPrompt extends StatelessWidget {
     label: Loc.alized.home_plan_prompt,
     child: Material(
       color: LuxColors.white,
-      borderRadius: BorderRadius.circular(18),
-      elevation: 0,
+      borderRadius: BorderRadius.circular(20),
       child: InkWell(
-        borderRadius: BorderRadius.circular(18),
-        onTap: onTap,
+        borderRadius: BorderRadius.circular(20),
+        onTap: () {
+          HapticFeedback.selectionClick();
+          onTap();
+        },
         child: Padding(
           padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
           child: Row(
@@ -516,6 +688,53 @@ class _GlassButton extends StatelessWidget {
   );
 }
 
+/// Clubs in the place they are: a day pass where one is sold, else how to join.
+/// Nothing at all until the place has clubs to show.
+class _ClubsNearBlock extends StatelessWidget {
+  const _ClubsNearBlock();
+
+  @override
+  Widget build(BuildContext context) => GetBuilder<NearYouController>(
+    init: _nearYou(),
+    builder: (nc) {
+      final place = nc.destination?.name;
+      if (place == null || place.isEmpty) return const SizedBox.shrink();
+      final at = nc.position ?? nc.destination?.location;
+      final clubs = ClubsController.find();
+      if (clubs.place != place) {
+        // After this frame: loading updates the controller, which must not
+        // happen in the middle of a build.
+        WidgetsBinding.instance.addPostFrameCallback(
+          (_) => clubs.ensureLoaded(place: place, at: at),
+        );
+      }
+      return GetBuilder<ClubsController>(
+        init: clubs,
+        builder: (cc) {
+          if (cc.place != place || cc.clubs.isEmpty) {
+            return const SizedBox.shrink();
+          }
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _SectionTitle(
+                title: Loc.alized.clubs_near(place),
+                subtitle: Loc.alized.clubs_near_sub,
+              ),
+              LuxCarousel(
+                bleed: 24,
+                height: LuxCarousel.scaled(context, ClubsCard.height, text: 70),
+                itemCount: cc.clubs.length,
+                itemBuilder: (_, i) => ClubsCard(club: cc.clubs[i], at: at),
+              ),
+            ],
+          );
+        },
+      );
+    },
+  );
+}
+
 /// The four things people come to Home to do, side by side so none is hidden
 /// off the edge of the screen.
 class _QuickActions extends StatelessWidget {
@@ -542,11 +761,11 @@ class _QuickActions extends StatelessWidget {
             child: Column(
               children: [
                 Container(
-                  width: 56,
-                  height: 56,
+                  width: 52,
+                  height: 52,
                   decoration: BoxDecoration(
                     color: b.fill,
-                    borderRadius: BorderRadius.circular(18),
+                    shape: BoxShape.circle,
                   ),
                   child: Icon(icon, color: b.accentText, size: 24),
                 ),
@@ -557,8 +776,8 @@ class _QuickActions extends StatelessWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyles(context).regular().copyWith(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w500,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
                     height: 1.2,
                   ),
                 ),
@@ -569,7 +788,7 @@ class _QuickActions extends StatelessWidget {
       ),
     );
 
-    return Row(
+    final row = Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         tile(
@@ -595,6 +814,24 @@ class _QuickActions extends StatelessWidget {
           ),
         ),
       ],
+    );
+
+    // A card that floats over the photograph's foot.
+    return Container(
+      padding: const EdgeInsets.fromLTRB(6, 10, 6, 8),
+      decoration: BoxDecoration(
+        color: b.surface,
+        borderRadius: BorderRadius.circular(LuxRadius.card + 8),
+        border: b.hairlineBorder,
+        boxShadow: [
+          BoxShadow(
+            color: LuxColors.charcoal.withValues(alpha: 0.12),
+            blurRadius: 28,
+            offset: const Offset(0, 12),
+          ),
+        ],
+      ),
+      child: row,
     );
   }
 }

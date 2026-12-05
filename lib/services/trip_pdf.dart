@@ -59,7 +59,7 @@ class TripPdf {
     final photo = await _image(plan.destination.image);
 
     final quote = PricingService.current.quote(plan);
-    final code = TripShare.encode(plan);
+    final code = TripShare.link(plan);
     final canScan = code.length <= TripShare.maxQrLength;
 
     pw.TextStyle t(

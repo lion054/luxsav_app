@@ -6,5 +6,16 @@
 	     this to "production" for App Store builds. -->
 	<key>aps-environment</key>
 	<string>development</string>
+	<!-- Shared trips and listings on luxsav.com open the app (Universal
+	     Links): luxsav.com/.well-known/apple-app-site-association names it. -->
+	<key>com.apple.developer.associated-domains</key>
+	<array>
+		<string>applinks:luxsav.com</string>
+		<string>applinks:www.luxsav.com</string>
+	</array>
+	<key>com.apple.developer.applesignin</key>
+	<array>
+		<string>Default</string>
+	</array>
 </dict>
 </plist>

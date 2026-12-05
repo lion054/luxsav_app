@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'package:luxsav_companion/services/analytics_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -8,6 +10,7 @@ import 'package:luxsav_companion/language/app_localizations.dart';
 import 'package:luxsav_companion/logic/controllers/account_controller.dart';
 import 'package:luxsav_companion/services/customer_api.dart';
 import 'package:luxsav_companion/widgets/common_button.dart';
+import 'package:luxsav_companion/widgets/phone_field.dart';
 
 /// Signing in with a phone: LuxSav sends a six-digit code by WhatsApp (or,
 /// until WhatsApp can reach them, to the email of their account), and the
@@ -33,7 +36,7 @@ class PhoneSignInSheet extends StatefulWidget {
 }
 
 class _PhoneSignInSheetState extends State<PhoneSignInSheet> {
-  final _phone = TextEditingController();
+  final _phone = PhoneInputController();
   final _code = TextEditingController();
   final _first = TextEditingController();
   final _last = TextEditingController();
@@ -58,7 +61,14 @@ class _PhoneSignInSheetState extends State<PhoneSignInSheet> {
       _error = null;
     });
     try {
-      final sent = await CustomerApi.phoneStart(_phone.text.trim());
+      if (!_phone.looksComplete) {
+        setState(() {
+          _busy = false;
+          _error = Loc.alized.phone_invalid;
+        });
+        return;
+      }
+      final sent = await CustomerApi.phoneStart(_phone.international);
       if (!mounted) return;
       setState(() {
         _sent = sent;
@@ -72,6 +82,20 @@ class _PhoneSignInSheetState extends State<PhoneSignInSheet> {
         });
       }
     }
+  }
+
+  /// Takes the six digits from whatever was copied (WhatsApp copies just the
+  /// code, an email copy may carry words around it).
+  Future<void> _paste() async {
+    final data = await Clipboard.getData(Clipboard.kTextPlain);
+    final match = RegExp(r'\b(\d{3})\s?(\d{3})\b').firstMatch(data?.text ?? '');
+    if (match == null) {
+      if (mounted) setState(() => _error = Loc.alized.phone_paste_none);
+      return;
+    }
+    _code.text = '${match[1]}${match[2]}';
+    setState(() => _error = null);
+    if (!(_sent?.newAccount ?? true)) await _verify();
   }
 
   Future<void> _verify() async {
@@ -89,7 +113,7 @@ class _PhoneSignInSheetState extends State<PhoneSignInSheet> {
     });
     try {
       final session = await CustomerApi.phoneVerify(
-        _phone.text.trim(),
+        _phone.international,
         _code.text.trim(),
         first: sent.newAccount ? _first.text.trim() : null,
         last: sent.newAccount ? _last.text.trim() : null,
@@ -97,6 +121,12 @@ class _PhoneSignInSheetState extends State<PhoneSignInSheet> {
         terms: sent.newAccount && _terms,
       );
       await Get.find<AccountController>().startSession(session);
+      unawaited(
+        sent.newAccount
+            ? AnalyticsService.signUp('phone')
+            : AnalyticsService.login('phone'),
+      );
+      TextInput.finishAutofillContext();
       if (mounted) Navigator.pop(context, true);
     } on CustomerApiException catch (e) {
       if (mounted) {
@@ -148,17 +178,18 @@ class _PhoneSignInSheetState extends State<PhoneSignInSheet> {
           ),
           const SizedBox(height: 18),
           if (sent == null)
-            TextField(
+            PhoneField(
               controller: _phone,
-              keyboardType: TextInputType.phone,
-              autofillHints: const [AutofillHints.telephoneNumber],
+              autofocus: true,
               style: style,
               decoration: _decoration(Loc.alized.phone_number_label),
+              textInputAction: TextInputAction.send,
               onSubmitted: (_) => _busy ? null : _send(),
             )
           else ...[
             TextField(
               controller: _code,
+              autofocus: true,
               keyboardType: TextInputType.number,
               autofillHints: const [AutofillHints.oneTimeCode],
               inputFormatters: [
@@ -166,7 +197,21 @@ class _PhoneSignInSheetState extends State<PhoneSignInSheet> {
                 LengthLimitingTextInputFormatter(6),
               ],
               style: style.copyWith(letterSpacing: 6, fontSize: 22),
-              decoration: _decoration(Loc.alized.phone_code_label),
+              decoration: _decoration(Loc.alized.phone_code_label).copyWith(
+                // WhatsApp's "Copy code" button puts it on the clipboard.
+                suffixIcon: TextButton.icon(
+                  onPressed: _paste,
+                  icon: const Icon(Icons.content_paste, size: 18),
+                  label: Text(Loc.alized.phone_paste_code),
+                ),
+              ),
+              onChanged: (v) {
+                // Six digits in: sign in without another tap (an existing
+                // account; a new one still has its details to give).
+                if (v.length == 6 && !_busy && !(_sent?.newAccount ?? true)) {
+                  _verify();
+                }
+              },
             ),
             if (sent.newAccount) ...[
               const SizedBox(height: 12),

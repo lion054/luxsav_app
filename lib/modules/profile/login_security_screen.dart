@@ -25,7 +25,9 @@ class LoginSecurityScreen extends StatelessWidget {
   };
 
   Future<void> _delete(BuildContext context, AccountController a) async {
-    // Against the portal the account is deleted there, which needs the password.
+    // Against the portal the account is deleted there, confirmed with the
+    // password, or the account's email for someone who signs in with phone,
+    // Google or Apple and never chose a password.
     final live = a.token != null;
     final password = TextEditingController();
     final sure = await showDialog<bool>(
@@ -45,9 +47,16 @@ class LoginSecurityScreen extends StatelessWidget {
               const SizedBox(height: 14),
               TextField(
                 controller: password,
-                obscureText: true,
+                obscureText: a.method == SignInMethod.phoneOrEmail,
+                autocorrect: false,
                 decoration: InputDecoration(
-                  hintText: Loc.alized.delete_account_password,
+                  hintText: a.method == SignInMethod.phoneOrEmail
+                      ? Loc.alized.delete_account_password
+                      : Loc.alized.delete_account_email,
+                  helperText: a.method == SignInMethod.phoneOrEmail
+                      ? Loc.alized.delete_account_email_hint
+                      : null,
+                  helperMaxLines: 3,
                 ),
               ),
             ],

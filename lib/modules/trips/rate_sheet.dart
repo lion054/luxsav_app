@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:luxsav_companion/services/review_prompt.dart';
 import 'package:luxsav_companion/constants/luxsav_brand.dart';
 import 'package:luxsav_companion/constants/text_styles.dart';
 import 'package:luxsav_companion/constants/themes.dart';
@@ -35,6 +36,13 @@ class _RateSheetState extends State<RateSheet> {
     try {
       await widget.onSend(_stars, _comment.text);
       if (mounted) Navigator.pop(context, true);
+      // Happy with their trip: the moment to ask for a store rating.
+      if (_stars >= 4 && ReviewPrompt.enabled) {
+        Future<void>.delayed(
+          const Duration(milliseconds: 900),
+          ReviewPrompt.goodMoment,
+        );
+      }
     } catch (e) {
       if (!mounted) return;
       setState(() {

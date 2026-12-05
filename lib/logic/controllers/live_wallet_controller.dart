@@ -74,6 +74,33 @@ class LiveWalletController extends GetxController {
     }
   }
 
+  /// The ticket whose code is [code] (as a gate scans it), if it is one of
+  /// the traveller's.
+  Voucher? byCode(String code) {
+    final c = code.trim().toUpperCase();
+    for (final b in _bookings) {
+      if (b.voucher != null && b.voucher!.code.toUpperCase() == c) {
+        return Voucher.fromBooking(b);
+      }
+    }
+    return null;
+  }
+
+  /// Takes in one booking read from the portal (found by its code), so its
+  /// ticket shows at once, before the next refresh.
+  Future<void> adopt(PortalBooking booking) async {
+    _bookings = [
+      booking,
+      for (final b in _bookings)
+        if (b.code != booking.code) b,
+    ];
+    update();
+    await (await SharedPreferences.getInstance()).setString(
+      _key,
+      jsonEncode([for (final b in _bookings) b.raw]),
+    );
+  }
+
   /// Forgets everything (signed out).
   Future<void> clear() async {
     _bookings = const [];

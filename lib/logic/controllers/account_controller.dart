@@ -8,9 +8,11 @@ import 'package:luxsav_companion/logic/controllers/live_wallet_controller.dart';
 import 'package:luxsav_companion/logic/controllers/notifications_controller.dart';
 import 'package:luxsav_companion/logic/controllers/plans_controller.dart';
 import 'package:luxsav_companion/logic/controllers/saved_controller.dart';
+import 'package:luxsav_companion/logic/controllers/scanned_passes_controller.dart';
 import 'package:luxsav_companion/logic/controllers/travellers_controller.dart';
 import 'package:luxsav_companion/services/auth_service.dart';
 import 'package:luxsav_companion/services/customer_api.dart';
+import 'package:luxsav_companion/services/social_sign_in.dart';
 import 'package:luxsav_companion/services/token_store.dart';
 import 'package:luxsav_companion/services/tsoka_trip_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -187,14 +189,17 @@ class AccountController extends GetxController {
   }
 
   /// Signs in with what the portal gave back after a sign-in or sign-up.
-  Future<void> startSession(CustomerSession s) async {
+  Future<void> startSession(
+    CustomerSession s, {
+    SignInMethod via = SignInMethod.phoneOrEmail,
+  }) async {
     token = s.token;
     await TokenStore.current.write(s.token);
     first = s.profile.first;
     last = s.profile.last;
     contact = s.profile.email;
     phone = s.profile.phone;
-    method = SignInMethod.phoneOrEmail;
+    method = via;
     signedIn = true;
     onboardingDone = true;
     await _save();
@@ -202,6 +207,10 @@ class AccountController extends GetxController {
     unawaited(PushService.register(s.token));
     // Trips waiting for their payment catch up on this phone.
     unawaited(PaymentSync.now());
+    // What they hearted on this phone joins what their account already has.
+    if (Get.isRegistered<SavedController>()) {
+      unawaited(Get.find<SavedController>().attach(s.token));
+    }
   }
 
   Future<void> signOut() async {
@@ -218,6 +227,11 @@ class AccountController extends GetxController {
     if (Get.isRegistered<LiveWalletController>()) {
       await Get.find<LiveWalletController>().clear();
     }
+    // Their saved places stay with the account, not on a phone they left.
+    if (t != null && Get.isRegistered<SavedController>()) {
+      await Get.find<SavedController>().detach();
+    }
+    unawaited(SocialSignIn.signOut());
     await _save();
     // Tell the portal too, so the token stops working; the phone is already
     // signed out whether or not that reaches it.
@@ -283,6 +297,7 @@ class AccountController extends GetxController {
     final t = token;
     if (t != null) {
       await CustomerApi.deleteAccount(t, password ?? '');
+      unawaited(SocialSignIn.signOut());
     }
     if (t != null) await TokenStore.current.clear();
     token = null;
@@ -307,6 +322,7 @@ class AccountController extends GetxController {
     if (Get.isRegistered<PlansController>()) {
       await Get.find<PlansController>().clearAll();
     }
+    await ScannedPassesController.find().clear();
     if (Get.isRegistered<NotificationsController>()) {
       await Get.find<NotificationsController>().clear();
     }

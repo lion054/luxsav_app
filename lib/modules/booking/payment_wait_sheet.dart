@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:luxsav_companion/services/analytics_service.dart';
 import 'package:flutter/material.dart';
 import 'package:luxsav_companion/constants/text_styles.dart';
 import 'package:luxsav_companion/constants/themes.dart';
@@ -126,6 +127,14 @@ class _PaymentWaitSheetState extends State<PaymentWaitSheet>
       }
       if (status.isPaid) {
         if (_step + 1 >= widget.steps.length) {
+          // Paid: the moment Analytics' revenue reports count.
+          final all = [for (final b in widget.bookings) _latest[b.code] ?? b];
+          unawaited(
+            AnalyticsService.purchase(
+              AnalyticsService.anonymousId(all.map((b) => b.code)),
+              AnalyticsService.itemsOf(all),
+            ),
+          );
           Navigator.pop(context, [
             for (final b in widget.bookings) _latest[b.code] ?? b,
           ]);

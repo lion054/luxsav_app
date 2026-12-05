@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'dart:math';
 
+import 'package:luxsav_companion/services/analytics_service.dart';
 import 'package:luxsav_companion/data/catalogue.dart';
 import 'package:luxsav_companion/services/customer_api.dart';
 
@@ -94,9 +96,13 @@ class PortalCheckout {
     List<PortalBooking> bookings,
   ) async {
     try {
-      return bookings.length == 1
+      final steps = bookings.length == 1
           ? [await CustomerApi.pay(token, bookings.single.code)]
           : await CustomerApi.payAll(token, [for (final b in bookings) b.code]);
+      unawaited(
+        AnalyticsService.beginCheckout(AnalyticsService.itemsOf(bookings)),
+      );
+      return steps;
     } on CustomerApiException catch (e) {
       if (!e.isOffline && !e.isSignedOut) await cancelAll(token, bookings);
       rethrow;

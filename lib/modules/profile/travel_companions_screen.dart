@@ -1,67 +1,268 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:luxsav_companion/constants/brand_tokens.dart';
 import 'package:luxsav_companion/constants/luxsav_brand.dart';
 import 'package:luxsav_companion/constants/text_styles.dart';
 import 'package:luxsav_companion/constants/themes.dart';
 import 'package:luxsav_companion/language/app_localizations.dart';
+import 'package:luxsav_companion/logic/controllers/shell_controller.dart';
 import 'package:luxsav_companion/logic/controllers/travellers_controller.dart';
 import 'package:luxsav_companion/models/traveller.dart';
 import 'package:luxsav_companion/models/trip_plan.dart';
 import 'package:luxsav_companion/modules/discover/discover_widgets.dart';
+import 'package:luxsav_companion/modules/tanova/tanova_controller.dart';
 import 'package:luxsav_companion/widgets/lux_pickers.dart';
 import 'package:luxsav_companion/widgets/morph_app_bar.dart';
 import 'package:luxsav_companion/widgets/common_button.dart';
+import 'package:luxsav_companion/widgets/party_sheet.dart';
+import 'package:luxsav_companion/widgets/people_picker.dart';
 import 'package:luxsav_companion/widgets/step_button.dart';
 import 'package:luxsav_companion/widgets/traveller_avatar.dart';
 
-/// The people you usually travel with, so a trip's party fills in one tap.
-/// Children's ages are saved here because rates and age limits depend on them.
-class TravelCompanionsScreen extends StatelessWidget {
+/// The people you travel with, as a quick way to say who is coming: tap the
+/// faces of whoever is travelling with you next and every plan and booking
+/// starts with them; keep a set of them as a quick fill to pick in one tap
+/// next time. Children's ages are saved here because rates and age limits
+/// depend on them.
+class TravelCompanionsScreen extends StatefulWidget {
   const TravelCompanionsScreen({super.key});
+
+  @override
+  State<TravelCompanionsScreen> createState() => _TravelCompanionsScreenState();
+}
+
+class _TravelCompanionsScreenState extends State<TravelCompanionsScreen> {
+  late Party _party;
+
+  TravellersController get _c => Get.find<TravellersController>();
+
+  @override
+  void initState() {
+    super.initState();
+    _party = _c.travellingWith ?? Party([_c.me]);
+  }
+
+  /// "You, Sarah and Tom".
+  String _who(Party p) {
+    final names = [
+      for (final t in p.travellers)
+        t.id == TravellersController.meId || t.isLead
+            ? Loc.alized.people_you
+            : (t.firstName.isEmpty
+                  ? '#${p.travellers.indexOf(t) + 1}'
+                  : t.firstName),
+    ];
+    if (names.length <= 1) return names.join();
+    return '${names.sublist(0, names.length - 1).join(', ')} & ${names.last}';
+  }
+
+  Future<void> _choose(Party p) async {
+    setState(() => _party = p);
+    await _c.travelWith(p);
+    if (Get.isRegistered<TanovaController>()) {
+      Get.find<TanovaController>().setParty(p);
+    }
+  }
+
+  void _planWithThem() {
+    _choose(_party);
+    Get.until((r) => r.isFirst);
+    Get.find<ShellController>().select(ShellTab.tanova);
+  }
+
+  Future<void> _saveGroup() async {
+    final name = TextEditingController();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(Loc.alized.companions_group_name),
+        content: TextField(
+          controller: name,
+          autofocus: true,
+          textCapitalization: TextCapitalization.words,
+          decoration: InputDecoration(
+            hintText: Loc.alized.companions_group_hint,
+          ),
+          onSubmitted: (_) => Navigator.pop(ctx, true),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(Loc.alized.cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(Loc.alized.save),
+          ),
+        ],
+      ),
+    );
+    final text = name.text.trim();
+    name.dispose();
+    if (ok != true || text.isEmpty) return;
+    await _c.saveGroup(text, [
+      for (final t in _party.travellers)
+        t.isLead ? TravellersController.meId : t.id,
+    ]);
+    if (!mounted) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(Loc.alized.companions_group_saved)));
+  }
+
+  Future<void> _deleteGroup(String id, String name) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(name),
+        content: Text(Loc.alized.companions_group_delete),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(Loc.alized.cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(Loc.alized.remove),
+          ),
+        ],
+      ),
+    );
+    if (ok == true) await _c.removeGroup(id);
+  }
 
   @override
   Widget build(BuildContext context) {
     return GetBuilder<TravellersController>(
-      builder: (c) => LuxPage(
-        title: Loc.alized.travel_companions,
-        padding: const EdgeInsets.fromLTRB(24, 8, 24, 40),
-        children: [
-          Text(
-            Loc.alized.companions_intro,
-            style: TextStyles(context).description().copyWith(fontSize: 13.5),
-          ),
-          const SizedBox(height: 16),
-          if (c.companions.isEmpty)
-            EmptyState(
-              icon: Icons.groups_outlined,
-              title: Loc.alized.companions_empty,
-            )
-          else
-            for (var i = 0; i < c.companions.length; i++) ...[
-              _CompanionCard(
-                traveller: c.companions[i],
-                index: i,
-                onTap: () => _CompanionSheet.show(context, c.companions[i]),
+      builder: (c) {
+        // Someone removed since stays out of the party shown.
+        final people = {
+          c.me.id,
+          TravellersController.meId,
+          for (final t in c.companions) t.id,
+        };
+        final shown = Party([
+          for (final t in _party.travellers)
+            if (people.contains(t.id) || t.isLead) t,
+        ]);
+        final party = shown.size == 0 ? Party([c.me]) : shown;
+        return LuxPage(
+          title: Loc.alized.travel_companions,
+          padding: const EdgeInsets.fromLTRB(24, 8, 24, 40),
+          children: [
+            // Who is coming next.
+            Container(
+              padding: const EdgeInsets.fromLTRB(18, 18, 18, 18),
+              decoration: BoxDecoration(
+                color: AppTheme.isLightMode
+                    ? LuxColors.tint
+                    : LuxColors.darkSurface,
+                borderRadius: BorderRadius.circular(LuxRadius.card + 6),
               ),
-              const SizedBox(height: 10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    Loc.alized.companions_whos_next,
+                    style: TextStyles(context).heading(fontSize: 24),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    Loc.alized.companions_whos_next_sub,
+                    style: TextStyles(
+                      context,
+                    ).description().copyWith(fontSize: 13),
+                  ),
+                  const SizedBox(height: 14),
+                  PeoplePicker(
+                    party: party,
+                    showGroups: false,
+                    onChanged: _choose,
+                    onAddPerson: () => _CompanionSheet.show(context, null),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    '${_who(party)} · ${partySummary(party)}',
+                    style: TextStyles(context).regular().copyWith(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  CommonButton(
+                    buttonText: Loc.alized.companions_plan_with,
+                    onTap: _planWithThem,
+                  ),
+                  if (party.size > 1) ...[
+                    const SizedBox(height: 10),
+                    CommonButton(
+                      isOutlined: true,
+                      buttonText: Loc.alized.companions_save_group,
+                      onTap: _saveGroup,
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            if (c.groups.isNotEmpty) ...[
+              const SizedBox(height: 28),
+              Text(
+                Loc.alized.quick_fill,
+                style: TextStyles(context).heading(fontSize: 24),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                Loc.alized.companions_quick_fill_sub,
+                style: TextStyles(context).description().copyWith(fontSize: 13),
+              ),
+              const SizedBox(height: 12),
+              for (final g in c.groups)
+                _GroupRow(
+                  group: g,
+                  selected:
+                      g.people.isNotEmpty &&
+                      g.people.length == party.size &&
+                      g.people.every((t) => PeoplePicker.has(party, t)),
+                  onTap: g.people.isEmpty
+                      ? null
+                      : () => _choose(PeoplePicker.group(g.people)),
+                  onDelete: () => _deleteGroup(g.id, g.name),
+                ),
             ],
-          const SizedBox(height: 8),
-          CommonButton(
-            buttonText: Loc.alized.add_companion,
-            isOutlined: true,
-            onTap: () => _CompanionSheet.show(context, null),
-          ),
-          if (c.groups.isNotEmpty) ...[
             const SizedBox(height: 28),
             Text(
-              Loc.alized.quick_fill,
+              Loc.alized.travel_companions,
               style: TextStyles(context).heading(fontSize: 24),
             ),
-            const SizedBox(height: 10),
-            for (final g in c.groups) _GroupRow(group: g),
+            const SizedBox(height: 2),
+            Text(
+              Loc.alized.companions_intro,
+              style: TextStyles(context).description().copyWith(fontSize: 13),
+            ),
+            const SizedBox(height: 12),
+            if (c.companions.isEmpty)
+              EmptyState(
+                icon: Icons.groups_outlined,
+                title: Loc.alized.companions_empty,
+              )
+            else
+              for (var i = 0; i < c.companions.length; i++) ...[
+                _CompanionCard(
+                  traveller: c.companions[i],
+                  index: i + 1,
+                  onTap: () => _CompanionSheet.show(context, c.companions[i]),
+                ),
+                const SizedBox(height: 10),
+              ],
+            const SizedBox(height: 8),
+            CommonButton(
+              buttonText: Loc.alized.add_companion,
+              isOutlined: true,
+              onTap: () => _CompanionSheet.show(context, null),
+            ),
           ],
-        ],
-      ),
+        );
+      },
     );
   }
 }
@@ -118,7 +319,11 @@ class _CompanionCard extends StatelessWidget {
                 ],
               ),
             ),
-            Icon(Icons.chevron_right, color: AppTheme.secondaryTextColor),
+            Icon(
+              Icons.edit_outlined,
+              size: 20,
+              color: AppTheme.secondaryTextColor,
+            ),
           ],
         ),
       ),
@@ -126,45 +331,90 @@ class _CompanionCard extends StatelessWidget {
   }
 }
 
+/// A quick fill: its people, its name, and how many; tapping it makes it the
+/// party. Ticked when it is the party now.
 class _GroupRow extends StatelessWidget {
-  const _GroupRow({required this.group});
+  const _GroupRow({
+    required this.group,
+    required this.selected,
+    required this.onTap,
+    required this.onDelete,
+  });
 
-  final ({String name, List<Traveller> people}) group;
+  final ({String id, String name, List<Traveller> people}) group;
+  final bool selected;
+  final VoidCallback? onTap;
+  final VoidCallback onDelete;
 
   @override
   Widget build(BuildContext context) {
     final party = Party(group.people);
+    final b = context.brand;
+    final surface = selected
+        ? b.primary
+        : (AppTheme.isLightMode ? LuxColors.tint : LuxColors.darkSurface);
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
-      child: Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: AppTheme.isLightMode ? LuxColors.tint : LuxColors.darkSurface,
+      child: Semantics(
+        button: true,
+        selected: selected,
+        child: InkWell(
           borderRadius: BorderRadius.circular(LuxRadius.card),
-        ),
-        child: Row(
-          children: [
-            AvatarStack(
-              travellers: group.people,
-              party: party,
-              ring: AppTheme.isLightMode
-                  ? LuxColors.tint
-                  : LuxColors.darkSurface,
+          onTap: onTap,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            padding: const EdgeInsets.fromLTRB(14, 12, 6, 12),
+            decoration: BoxDecoration(
+              color: surface,
+              borderRadius: BorderRadius.circular(LuxRadius.card),
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                group.name,
-                style: TextStyles(
-                  context,
-                ).regular().copyWith(fontSize: 15, fontWeight: FontWeight.w600),
-              ),
+            child: Row(
+              children: [
+                AvatarStack(
+                  travellers: group.people,
+                  party: party,
+                  ring: surface,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        group.name,
+                        style: TextStyles(context).regular().copyWith(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                          color: selected ? Colors.white : null,
+                        ),
+                      ),
+                      Text(
+                        partySummary(party),
+                        style: TextStyles(context).description().copyWith(
+                          fontSize: 12.5,
+                          color: selected
+                              ? Colors.white.withValues(alpha: 0.85)
+                              : null,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (selected)
+                  const Icon(Icons.check_circle, color: Colors.white, size: 22),
+                IconButton(
+                  tooltip: Loc.alized.remove,
+                  icon: Icon(
+                    Icons.more_horiz,
+                    color: selected
+                        ? Colors.white
+                        : AppTheme.secondaryTextColor,
+                  ),
+                  onPressed: onDelete,
+                ),
+              ],
             ),
-            Text(
-              '${party.size}',
-              style: TextStyles(context).description().copyWith(fontSize: 13),
-            ),
-          ],
+          ),
         ),
       ),
     );

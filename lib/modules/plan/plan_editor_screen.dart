@@ -2,7 +2,6 @@ import 'package:luxsav_companion/services/pricing_service.dart';
 import 'package:luxsav_companion/services/tsoka_trip_service.dart';
 import 'package:luxsav_companion/modules/booking/my_bookings_screen.dart';
 import 'package:luxsav_companion/config/app_config.dart';
-import 'package:luxsav_companion/widgets/adaptive_image.dart';
 import 'package:flutter/material.dart';
 import 'package:luxsav_companion/constants/brand_tokens.dart';
 import 'package:flutter/services.dart';
@@ -16,6 +15,7 @@ import 'package:luxsav_companion/modules/auth/auth_sheet.dart';
 import 'package:luxsav_companion/modules/booking/booking_screen.dart';
 import 'package:luxsav_companion/modules/discover/destination_screen.dart';
 import 'package:luxsav_companion/modules/discover/discover_widgets.dart';
+import 'package:luxsav_companion/widgets/plan_cover.dart';
 import 'package:luxsav_companion/modules/plan/day_card.dart';
 import 'package:luxsav_companion/modules/plan/day_context.dart';
 import 'package:luxsav_companion/modules/tanova/day/day_map.dart';
@@ -515,8 +515,7 @@ class _PlanEditorState extends State<_PlanEditor> {
           background: Stack(
             fit: StackFit.expand,
             children: [
-              if (c.plan.destination.image != null)
-                AdaptiveImage(c.plan.destination.image!, fit: BoxFit.cover),
+              PlanCover.of(c.plan, mark: null),
               DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(

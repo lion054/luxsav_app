@@ -34,7 +34,11 @@ class TanovaOption {
     for (final i in plan.allItems) {
       final a = i.service;
       if (!a.isExperience || a.subtype == 'restaurant') continue;
-      final kind = a.type.isNotEmpty ? a.type : a.subtype;
+      // The listing's own kind ("River", "Air"); else its sort, in words
+      // ("day_trip" reads "Day trip").
+      final raw = a.type.isNotEmpty ? a.type : a.subtype.replaceAll('_', ' ');
+      if (raw.isEmpty) continue;
+      final kind = raw[0].toUpperCase() + raw.substring(1);
       if (seen.add(kind)) out.add(kind);
     }
     return out.take(4).toList();
@@ -61,10 +65,7 @@ class TanovaOption {
   ServiceRating? get rating {
     var reviews = 0;
     var sum = 0.0;
-    for (final s in [
-      ...highlights,
-      for (final st in plan.stays) st.service,
-    ]) {
+    for (final s in [...highlights, for (final st in plan.stays) st.service]) {
       final r = s.rating;
       if (r == null || r.count == 0) continue;
       reviews += r.count;

@@ -186,6 +186,28 @@ void main() {
         expect(item.minAge, isNull);
       },
     );
+
+    test('a listing keeps its own photographs, and only those', () {
+      final d = data.destinations.first;
+      final item = PortalParser.service({
+        'id': 'activity-9',
+        'category': 'activity',
+        'subtype': 'activity',
+        'name': 'Sunset Walk',
+        'price': 10,
+        'image': 'https://x.test/a.jpg',
+        'images': ['https://x.test/a.jpg', 'https://x.test/b.jpg', null],
+      }, d);
+      expect(item.images, ['https://x.test/a.jpg', 'https://x.test/b.jpg']);
+      final none = PortalParser.service({
+        'id': 'activity-10',
+        'category': 'activity',
+        'subtype': 'activity',
+        'name': 'Night Walk',
+        'price': 10,
+      }, d);
+      expect(none.images, isEmpty);
+    });
   });
 
   group('replacing the bundled data', () {

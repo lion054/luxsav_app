@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'package:luxsav_companion/services/analytics_service.dart';
 import 'package:luxsav_companion/widgets/morph_app_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -8,6 +10,7 @@ import 'package:luxsav_companion/data/catalogue.dart';
 import 'package:luxsav_companion/language/app_localizations.dart';
 import 'package:luxsav_companion/modules/discover/destination_screen.dart';
 import 'package:luxsav_companion/modules/discover/discover_widgets.dart';
+import 'package:luxsav_companion/modules/discover/listing_card.dart';
 
 /// One global search across destinations and every kind of service. Category
 /// chips narrow the service results without needing a separate screen.
@@ -33,6 +36,8 @@ class _SearchScreenState extends State<SearchScreen> {
 
   @override
   void dispose() {
+    // What they looked for, once, when they leave the search.
+    unawaited(AnalyticsService.search(_query));
     _controller.dispose();
     super.dispose();
   }
@@ -153,12 +158,12 @@ class _SearchScreenState extends State<SearchScreen> {
                     Eyebrow(Loc.alized.n_results(services.length)),
                     const SizedBox(height: 10),
                     for (final s in services) ...[
-                      s.category == ServiceCategory.package
-                          ? PackageCard(item: s)
+                      // Browsing one kind: big photo cards; a search across
+                      // everything: compact rows, quicker to scan.
+                      q.isEmpty
+                          ? ListingCard(item: s)
                           : ServiceRowCard(item: s),
-                      SizedBox(
-                        height: s.category == ServiceCategory.package ? 16 : 10,
-                      ),
+                      SizedBox(height: q.isEmpty ? 24 : 10),
                     ],
                   ],
                   if (q.isNotEmpty && destinations.isEmpty && services.isEmpty)

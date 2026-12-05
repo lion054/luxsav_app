@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'package:luxsav_companion/services/analytics_service.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:luxsav_companion/modules/auth/phone_sign_in_sheet.dart';
@@ -13,6 +15,9 @@ import 'package:luxsav_companion/modules/profile/policy_screen.dart';
 import 'package:luxsav_companion/services/customer_api.dart';
 import 'package:luxsav_companion/widgets/common_button.dart';
 import 'package:luxsav_companion/widgets/lux_logo.dart';
+import 'package:luxsav_companion/widgets/phone_field.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:luxsav_companion/services/social_sign_in.dart';
 
 /// Log in or create an account, on the portal: an email and a password, and
 /// for a new account a name and agreement to the terms. Resolves to true when
@@ -34,7 +39,7 @@ class _CustomerAuthSheetState extends State<CustomerAuthSheet> {
   final _last = TextEditingController();
   final _emailField = TextEditingController();
   final _password = TextEditingController();
-  final _phone = TextEditingController();
+  final _phone = PhoneInputController();
 
   bool _signUp = false;
   bool _showPassword = false;
@@ -91,10 +96,15 @@ class _CustomerAuthSheetState extends State<CustomerAuthSheet> {
               last: _last.text.trim(),
               email: email,
               password: _password.text,
-              phone: _phone.text.trim(),
+              phone: _phone.international,
             )
           : await CustomerApi.login(email, _password.text);
       await Get.find<AccountController>().startSession(session);
+      unawaited(
+        _signUp
+            ? AnalyticsService.signUp('email')
+            : AnalyticsService.login('email'),
+      );
       if (mounted) _finish();
     } on CustomerApiException catch (e) {
       if (mounted) {
@@ -277,6 +287,17 @@ class _CustomerAuthSheetState extends State<CustomerAuthSheet> {
                   ),
                 ),
                 const SizedBox(height: 18),
+                _SocialButtons(
+                  busy: _busy,
+                  onBusy: (b) => setState(() {
+                    _busy = b;
+                    if (b) _error = null;
+                  }),
+                  onError: (m) => setState(() => _error = m),
+                  onDone: () {
+                    if (mounted) _finish();
+                  },
+                ),
                 if (_signUp) ...[
                   Row(
                     children: [
@@ -349,10 +370,8 @@ class _CustomerAuthSheetState extends State<CustomerAuthSheet> {
                   const SizedBox(height: 6),
                   Text(Loc.alized.auth_password_rule, style: muted),
                   const SizedBox(height: 12),
-                  TextField(
+                  PhoneField(
                     controller: _phone,
-                    keyboardType: TextInputType.phone,
-                    autofillHints: const [AutofillHints.telephoneNumber],
                     style: _input,
                     decoration: _decoration(Loc.alized.auth_phone_optional),
                   ),
@@ -494,6 +513,114 @@ class _CustomerAuthSheetState extends State<CustomerAuthSheet> {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// "Continue with Apple" and "Continue with Google", above the email form, then
+/// an "or". Shows nothing until LuxSav and this phone can both do them.
+class _SocialButtons extends StatefulWidget {
+  const _SocialButtons({
+    required this.busy,
+    required this.onBusy,
+    required this.onError,
+    required this.onDone,
+  });
+
+  final bool busy;
+  final ValueChanged<bool> onBusy;
+  final ValueChanged<String> onError;
+  final VoidCallback onDone;
+
+  @override
+  State<_SocialButtons> createState() => _SocialButtonsState();
+}
+
+class _SocialButtonsState extends State<_SocialButtons> {
+  late final Future<List<String>> _providers = SocialSignIn.providers();
+
+  Future<void> _go(String provider) async {
+    widget.onBusy(true);
+    try {
+      final session = await SocialSignIn.signIn(provider);
+      if (session == null) {
+        widget.onBusy(false);
+        return;
+      }
+      await Get.find<AccountController>().startSession(
+        session,
+        via: provider == 'apple' ? SignInMethod.apple : SignInMethod.google,
+      );
+      unawaited(AnalyticsService.login(provider));
+      widget.onDone();
+    } on CustomerApiException catch (e) {
+      widget.onBusy(false);
+      widget.onError(e.message);
+    } catch (_) {
+      widget.onBusy(false);
+      widget.onError(Loc.alized.social_failed);
+    }
+  }
+
+  Widget _button(String provider) {
+    final apple = provider == 'apple';
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: SizedBox(
+        height: 52,
+        width: double.infinity,
+        child: OutlinedButton.icon(
+          onPressed: widget.busy ? null : () => _go(provider),
+          icon: FaIcon(
+            apple ? FontAwesomeIcons.apple : FontAwesomeIcons.google,
+            size: 20,
+          ),
+          label: Text(
+            apple
+                ? Loc.alized.social_continue_apple
+                : Loc.alized.social_continue_google,
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+          ),
+          style: OutlinedButton.styleFrom(
+            foregroundColor: AppTheme.primaryTextColor,
+            backgroundColor: AppTheme.backgroundColor,
+            side: BorderSide(color: AppTheme.dividerColor),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(LuxRadius.control + 4),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<List<String>>(
+      future: _providers,
+      builder: (context, snap) {
+        final providers = snap.data ?? const <String>[];
+        if (providers.isEmpty) return const SizedBox.shrink();
+        final muted = TextStyles(context).description().copyWith(fontSize: 13);
+        return Column(
+          children: [
+            for (final p in providers) _button(p),
+            Text(Loc.alized.social_terms, style: muted),
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                Expanded(child: Divider(color: AppTheme.dividerColor)),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: Text(Loc.alized.or_divider, style: muted),
+                ),
+                Expanded(child: Divider(color: AppTheme.dividerColor)),
+              ],
+            ),
+            const SizedBox(height: 14),
+          ],
+        );
+      },
     );
   }
 }

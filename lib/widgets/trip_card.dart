@@ -1,4 +1,4 @@
-import 'package:luxsav_companion/widgets/adaptive_image.dart';
+import 'package:luxsav_companion/widgets/plan_cover.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:luxsav_companion/constants/luxsav_brand.dart';
@@ -20,14 +20,6 @@ class TripCard extends StatelessWidget {
 
   static const _radius = 22.0;
 
-  /// Greys the photo of a finished trip.
-  static const _grey = ColorFilter.matrix([
-    0.2126, 0.7152, 0.0722, 0, 0, //
-    0.2126, 0.7152, 0.0722, 0, 0,
-    0.2126, 0.7152, 0.0722, 0, 0,
-    0, 0, 0, 1, 0,
-  ]);
-
   String get _dates {
     final s = plan.startDate;
     final e = plan.endDate;
@@ -48,17 +40,12 @@ class TripCard extends StatelessWidget {
         : plan.awaitingPayment
         ? Loc.alized.booking_status_awaiting
         : Loc.alized.status_draft;
-    final image = plan.destination.image;
     final meta = [
       _dates,
       if (plan.nights > 0) Loc.alized.n_nights(plan.nights),
       if (!compact) Loc.alized.n_going(plan.party.size),
     ].join(' · ');
-    final label = [
-      plan.title,
-      meta,
-      if (!finished) status,
-    ].join(', ');
+    final label = [plan.title, meta, if (!finished) status].join(', ');
 
     return Semantics(
       button: true,
@@ -77,14 +64,8 @@ class TripCard extends StatelessWidget {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                const ColoredBox(color: LuxColors.green),
-                if (image != null)
-                  finished
-                      ? ColorFiltered(
-                          colorFilter: _grey,
-                          child: AdaptiveImage(image, fit: BoxFit.cover),
-                        )
-                      : AdaptiveImage(image, fit: BoxFit.cover),
+                // What is in the trip, not a photo of the town.
+                PlanCover.of(plan, grey: finished, mark: null),
                 // Dark at the foot for the words, a little at the top for the chips.
                 const DecoratedBox(
                   decoration: BoxDecoration(
@@ -111,10 +92,7 @@ class TripCard extends StatelessWidget {
                             _Chip(Loc.alized.in_n_days(daysAway)),
                           const Spacer(),
                           if (!finished && !compact)
-                            _Chip(
-                              status,
-                              filled: booked,
-                            ),
+                            _Chip(status, filled: booked),
                         ],
                       ),
                       const Spacer(),

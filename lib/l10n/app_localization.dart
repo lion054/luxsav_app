@@ -4941,7 +4941,7 @@ abstract class AppLocalizations {
   /// No description provided for @share_scan_hint.
   ///
   /// In en, this message translates to:
-  /// **'A friend scans this in LuxSav (Saved, then the scan icon) and gets the same plan as their own draft.'**
+  /// **'Anyone can scan this with their phone’s camera: it opens the trip in LuxSav, as their own draft.'**
   String get share_scan_hint;
 
   /// No description provided for @share_pdf.
@@ -4965,7 +4965,7 @@ abstract class AppLocalizations {
   /// No description provided for @share_privacy.
   ///
   /// In en, this message translates to:
-  /// **'The code and PDF hold the plan and first names, not your contact details or booking reference.'**
+  /// **'The link, the code and the PDF hold the plan and first names, never your contact details or booking reference. The link’s trip is read on the phone that opens it, not by LuxSav.'**
   String get share_privacy;
 
   /// No description provided for @import_not_luxsav.
@@ -5823,7 +5823,7 @@ abstract class AppLocalizations {
   /// No description provided for @phone_number_label.
   ///
   /// In en, this message translates to:
-  /// **'Phone number, with country code'**
+  /// **'Phone number'**
   String get phone_number_label;
 
   /// No description provided for @phone_send_code.
@@ -6323,6 +6323,390 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Day trips'**
   String get home_quick_daytrips;
+
+  /// No description provided for @club_day_pass.
+  ///
+  /// In en, this message translates to:
+  /// **'Day pass'**
+  String get club_day_pass;
+
+  /// No description provided for @club_how_to_join.
+  ///
+  /// In en, this message translates to:
+  /// **'How to join'**
+  String get club_how_to_join;
+
+  /// No description provided for @club_apply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get club_apply;
+
+  /// No description provided for @club_enquire.
+  ///
+  /// In en, this message translates to:
+  /// **'Enquire'**
+  String get club_enquire;
+
+  /// No description provided for @clubs_near.
+  ///
+  /// In en, this message translates to:
+  /// **'Clubs near {place}'**
+  String clubs_near(String place);
+
+  /// No description provided for @clubs_near_sub.
+  ///
+  /// In en, this message translates to:
+  /// **'Day pass or membership'**
+  String get clubs_near_sub;
+
+  /// No description provided for @saved_explore.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore Discover'**
+  String get saved_explore;
+
+  /// No description provided for @saved_added.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get saved_added;
+
+  /// No description provided for @saved_removed.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed from Saved'**
+  String get saved_removed;
+
+  /// No description provided for @saved_view.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get saved_view;
+
+  /// No description provided for @phone_country_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Country: {name}. Tap to change.'**
+  String phone_country_label(String name);
+
+  /// No description provided for @phone_country_search.
+  ///
+  /// In en, this message translates to:
+  /// **'Search country or code'**
+  String get phone_country_search;
+
+  /// No description provided for @phone_invalid.
+  ///
+  /// In en, this message translates to:
+  /// **'That number looks too short. Check it and its country.'**
+  String get phone_invalid;
+
+  /// No description provided for @phone_paste_code.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste'**
+  String get phone_paste_code;
+
+  /// No description provided for @phone_paste_none.
+  ///
+  /// In en, this message translates to:
+  /// **'No six-digit code was copied. In WhatsApp, tap “Copy code”, then Paste.'**
+  String get phone_paste_none;
+
+  /// No description provided for @social_continue_apple.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Apple'**
+  String get social_continue_apple;
+
+  /// No description provided for @social_continue_google.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Google'**
+  String get social_continue_google;
+
+  /// No description provided for @social_terms.
+  ///
+  /// In en, this message translates to:
+  /// **'New to LuxSav? Continuing makes your account and accepts our terms and privacy policy.'**
+  String get social_terms;
+
+  /// No description provided for @social_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'That sign-in did not work. Please try again, or use email or phone.'**
+  String get social_failed;
+
+  /// No description provided for @delete_account_email.
+  ///
+  /// In en, this message translates to:
+  /// **'Type your account’s email'**
+  String get delete_account_email;
+
+  /// No description provided for @delete_account_email_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in with your phone and never set a password? Type your account’s email instead.'**
+  String get delete_account_email_hint;
+
+  /// No description provided for @share_send_link.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a link'**
+  String get share_send_link;
+
+  /// No description provided for @share_copy_link.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy link'**
+  String get share_copy_link;
+
+  /// No description provided for @share_listing.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get share_listing;
+
+  /// No description provided for @offline_bar.
+  ///
+  /// In en, this message translates to:
+  /// **'You’re offline. LuxSav shows what’s saved on this phone.'**
+  String get offline_bar;
+
+  /// No description provided for @update_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Time to update'**
+  String get update_title;
+
+  /// No description provided for @update_body.
+  ///
+  /// In en, this message translates to:
+  /// **'This version of LuxSav can no longer book or pay safely. The update takes a minute, and your trips and tickets stay as they are.'**
+  String get update_body;
+
+  /// No description provided for @update_cta.
+  ///
+  /// In en, this message translates to:
+  /// **'Update LuxSav'**
+  String get update_cta;
+
+  /// No description provided for @sort_recommended.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended'**
+  String get sort_recommended;
+
+  /// No description provided for @sort_price_low.
+  ///
+  /// In en, this message translates to:
+  /// **'Lowest price'**
+  String get sort_price_low;
+
+  /// No description provided for @sort_price_high.
+  ///
+  /// In en, this message translates to:
+  /// **'Highest price'**
+  String get sort_price_high;
+
+  /// No description provided for @people_you.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get people_you;
+
+  /// No description provided for @people_add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get people_add;
+
+  /// No description provided for @people_yours.
+  ///
+  /// In en, this message translates to:
+  /// **'Your people'**
+  String get people_yours;
+
+  /// No description provided for @people_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the people who are coming.'**
+  String get people_hint;
+
+  /// No description provided for @companions_add_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the people you travel with in Account › Travel companions, then pick them here in one tap.'**
+  String get companions_add_hint;
+
+  /// No description provided for @companions_whos_next.
+  ///
+  /// In en, this message translates to:
+  /// **'Who’s travelling with you?'**
+  String get companions_whos_next;
+
+  /// No description provided for @companions_whos_next_sub.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick them once: every plan and booking starts with them.'**
+  String get companions_whos_next_sub;
+
+  /// No description provided for @companions_travel_with.
+  ///
+  /// In en, this message translates to:
+  /// **'Travel with {who}'**
+  String companions_travel_with(String who);
+
+  /// No description provided for @companions_plan_with.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan a trip with them'**
+  String get companions_plan_with;
+
+  /// No description provided for @companions_save_group.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as quick fill'**
+  String get companions_save_group;
+
+  /// No description provided for @companions_group_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Name this quick fill'**
+  String get companions_group_name;
+
+  /// No description provided for @companions_group_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. The family'**
+  String get companions_group_hint;
+
+  /// No description provided for @companions_group_saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved. Tap it whenever they’re coming.'**
+  String get companions_group_saved;
+
+  /// No description provided for @companions_group_delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this quick fill?'**
+  String get companions_group_delete;
+
+  /// No description provided for @companions_quick_fill_sub.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap one to travel with them.'**
+  String get companions_quick_fill_sub;
+
+  /// No description provided for @companions_set.
+  ///
+  /// In en, this message translates to:
+  /// **'Every plan and booking now starts with {who}.'**
+  String companions_set(String who);
+
+  /// No description provided for @wallet_scan.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a ticket'**
+  String get wallet_scan;
+
+  /// No description provided for @wallet_scan_intro.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan the barcode or QR code of any ticket: a boarding pass, a park entry, a train seat. It is kept on this phone and shows the same code at the gate, with no signal.'**
+  String get wallet_scan_intro;
+
+  /// No description provided for @wallet_scan_camera_off.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera isn’t available. Type the ticket’s code below instead.'**
+  String get wallet_scan_camera_off;
+
+  /// No description provided for @wallet_scan_type.
+  ///
+  /// In en, this message translates to:
+  /// **'Or type the code'**
+  String get wallet_scan_type;
+
+  /// No description provided for @wallet_scan_code_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'The code on the ticket'**
+  String get wallet_scan_code_hint;
+
+  /// No description provided for @wallet_scan_add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to wallet'**
+  String get wallet_scan_add;
+
+  /// No description provided for @wallet_scan_already.
+  ///
+  /// In en, this message translates to:
+  /// **'That ticket is already in your wallet'**
+  String get wallet_scan_already;
+
+  /// No description provided for @wallet_scan_booking_added.
+  ///
+  /// In en, this message translates to:
+  /// **'Your LuxSav booking is now in your wallet'**
+  String get wallet_scan_booking_added;
+
+  /// No description provided for @wallet_pass_name.
+  ///
+  /// In en, this message translates to:
+  /// **'What is this ticket for?'**
+  String get wallet_pass_name;
+
+  /// No description provided for @wallet_pass_name_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Flight to Victoria Falls'**
+  String get wallet_pass_name_hint;
+
+  /// No description provided for @wallet_pass_default.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket'**
+  String get wallet_pass_default;
+
+  /// No description provided for @wallet_pass_rename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get wallet_pass_rename;
+
+  /// No description provided for @wallet_pass_delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from wallet'**
+  String get wallet_pass_delete;
+
+  /// No description provided for @wallet_pass_show.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn your screen brightness up and hold the code flat to the scanner.'**
+  String get wallet_pass_show;
+
+  /// No description provided for @wallet_pass_unreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'This code can’t be drawn again. Show the code written below.'**
+  String get wallet_pass_unreadable;
+
+  /// No description provided for @wallet_pass_added.
+  ///
+  /// In en, this message translates to:
+  /// **'Added {date}'**
+  String wallet_pass_added(String date);
+
+  /// No description provided for @wallet_passes.
+  ///
+  /// In en, this message translates to:
+  /// **'Your other tickets'**
+  String get wallet_passes;
 }
 
 class _AppLocalizationsDelegate

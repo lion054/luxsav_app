@@ -4,11 +4,11 @@ import 'package:get/get.dart';
 import 'package:luxsav_companion/constants/luxsav_brand.dart';
 import 'package:luxsav_companion/constants/text_styles.dart';
 import 'package:luxsav_companion/language/app_localizations.dart';
-import 'package:luxsav_companion/logic/controllers/account_controller.dart';
 import 'package:luxsav_companion/logic/controllers/travellers_controller.dart';
 import 'package:luxsav_companion/models/traveller.dart';
 import 'package:luxsav_companion/models/trip_plan.dart';
 import 'package:luxsav_companion/widgets/common_button.dart';
+import 'package:luxsav_companion/widgets/people_picker.dart';
 import 'package:luxsav_companion/widgets/step_button.dart';
 import 'package:luxsav_companion/widgets/traveller_avatar.dart';
 
@@ -92,27 +92,11 @@ class _PartySheetState extends State<PartySheet> {
   void _setAge(Traveller t, int age) =>
       _set(_party.replace(t.copyWith(age: age.clamp(0, _maxChildAge))));
 
-  void _useGroup(List<Traveller> people) {
-    for (final t in people) {
-      _names.remove(t.id)?.dispose();
-    }
-    _set(Party(people.take(Party.maxSize).toList()));
-  }
-
-  bool get _signedIn =>
-      Get.isRegistered<AccountController>() &&
-      Get.find<AccountController>().signedIn;
-
   @override
   Widget build(BuildContext context) {
     final travellers = Get.isRegistered<TravellersController>()
         ? Get.find<TravellersController>()
         : null;
-    final companions = [
-      for (final c in travellers?.companions ?? const <Traveller>[])
-        if (_party.byId(c.id) == null) c,
-    ];
-    final groups = travellers?.groups ?? const [];
     final valid = _party.adults > 0;
 
     return Padding(
@@ -143,6 +127,30 @@ class _PartySheetState extends State<PartySheet> {
                 shrinkWrap: true,
                 padding: const EdgeInsets.fromLTRB(24, 14, 24, 8),
                 children: [
+                  // The traveller's own people first, one tap each.
+                  if (travellers != null &&
+                      (travellers.companions.isNotEmpty ||
+                          travellers.groups.isNotEmpty)) ...[
+                    Text(
+                      Loc.alized.people_yours,
+                      style: TextStyles(context).bold().copyWith(fontSize: 14),
+                    ),
+                    const SizedBox(height: 8),
+                    PeoplePicker(
+                      party: _party,
+                      onChanged: (p) {
+                        for (final t in p.travellers) {
+                          if (_party.byId(t.id) == null) {
+                            _names.remove(t.id)?.dispose();
+                          }
+                        }
+                        _set(p);
+                      },
+                    ),
+                    const SizedBox(height: 14),
+                    Divider(height: 1, color: context.brand.divider),
+                    const SizedBox(height: 14),
+                  ],
                   for (var i = 0; i < _party.travellers.length; i++)
                     _TravellerRow(
                       key: ValueKey(_party.travellers[i].id),
@@ -191,42 +199,10 @@ class _PartySheetState extends State<PartySheet> {
                         ),
                       ),
                     ),
-                  if (_signedIn && groups.isNotEmpty) ...[
-                    _label(context, Loc.alized.quick_fill),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        for (final g in groups)
-                          _PickChip(
-                            label: g.name,
-                            icon: Icons.groups_outlined,
-                            onTap: () => _useGroup(g.people),
-                          ),
-                      ],
-                    ),
-                  ],
-                  if (_signedIn && companions.isNotEmpty) ...[
-                    _label(context, Loc.alized.from_companions),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        for (final c in companions)
-                          _PickChip(
-                            label: c.isChild
-                                ? '${c.firstName} · ${Loc.alized.age_n(c.effectiveAge)}'
-                                : c.firstName,
-                            icon: Icons.add,
-                            enabled: !_party.isFull,
-                            onTap: () => _set(_party.add(c)),
-                          ),
-                      ],
-                    ),
-                  ] else if (!_signedIn) ...[
+                  if (travellers != null && travellers.companions.isEmpty) ...[
                     const SizedBox(height: 14),
                     Text(
-                      Loc.alized.sign_in_for_companions,
+                      Loc.alized.companions_add_hint,
                       style: TextStyles(
                         context,
                       ).description().copyWith(fontSize: 12.5),
@@ -252,7 +228,13 @@ class _PartySheetState extends State<PartySheet> {
                   CommonButton(
                     buttonText: Loc.alized.done,
                     isClickable: valid,
-                    onTap: valid ? () => Navigator.pop(context, _party) : null,
+                    onTap: valid
+                        ? () {
+                            // The next plan or booking starts with them too.
+                            travellers?.travelWith(_party);
+                            Navigator.pop(context, _party);
+                          }
+                        : null,
                   ),
                 ],
               ),
@@ -262,11 +244,6 @@ class _PartySheetState extends State<PartySheet> {
       ),
     );
   }
-
-  Widget _label(BuildContext context, String text) => Padding(
-    padding: const EdgeInsets.only(top: 20, bottom: 8),
-    child: Text(text, style: TextStyles(context).bold().copyWith(fontSize: 14)),
-  );
 }
 
 class _TravellerRow extends StatelessWidget {
@@ -440,31 +417,22 @@ class _PickChip extends StatelessWidget {
   const _PickChip({
     required this.label,
     required this.onTap,
-    this.icon,
     this.selected = false,
-    this.enabled = true,
   });
 
   final String label;
   final VoidCallback onTap;
-  final IconData? icon;
   final bool selected;
-  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
-    final foreground = selected
-        ? context.brand.onPrimary
-        : enabled
-        ? context.brand.text
-        : context.brand.textSecondary;
+    final foreground = selected ? context.brand.onPrimary : context.brand.text;
     return Semantics(
       button: true,
       selected: selected,
-      enabled: enabled,
       child: InkWell(
         borderRadius: BorderRadius.circular(LuxRadius.control),
-        onTap: enabled ? onTap : null,
+        onTap: onTap,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
           decoration: BoxDecoration(
@@ -477,10 +445,6 @@ class _PickChip extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (icon != null) ...[
-                Icon(icon, size: 16, color: foreground),
-                const SizedBox(width: 6),
-              ],
               Text(
                 label,
                 style: TextStyles(

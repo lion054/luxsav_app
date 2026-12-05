@@ -11,6 +11,7 @@ import 'package:luxsav_companion/language/app_localizations.dart';
 import 'package:luxsav_companion/models/itinerary.dart';
 import 'package:luxsav_companion/models/trip_plan.dart';
 import 'package:luxsav_companion/modules/discover/discover_widgets.dart';
+import 'package:luxsav_companion/widgets/plan_cover.dart';
 import 'package:luxsav_companion/modules/plan/plan_editor_screen.dart';
 import 'package:luxsav_companion/modules/plan/plan_sheets.dart';
 import 'package:luxsav_companion/widgets/common_button.dart';
@@ -191,11 +192,6 @@ class _PackageCard extends StatelessWidget {
     final stayCost = package.stayCost;
     final expCost = package.experienceCost;
     final small = TextStyles(context).description().copyWith(fontSize: 12.5);
-    final image =
-        // The stay first: it is what most sets one package apart.
-        stay?.image ??
-        highlights.map((s) => s.image).whereType<String>().firstOrNull ??
-        plan.destination.image;
 
     return InkWell(
       borderRadius: BorderRadius.circular(LuxRadius.card),
@@ -214,11 +210,14 @@ class _PackageCard extends StatelessWidget {
           children: [
             Stack(
               children: [
-                ServicePhoto(
-                  image: image,
-                  category: ServiceCategory.package,
-                  width: double.infinity,
+                // The experiences in it, the big one first, with LuxSav's mark.
+                SizedBox(
                   height: 200,
+                  width: double.infinity,
+                  child: PlanCover.of(
+                    plan,
+                    mark: Alignment.bottomRight,
+                  ),
                 ),
                 if (package.badge != null)
                   Positioned(

@@ -12,15 +12,36 @@ import 'package:luxsav_companion/modules/plan/plan_editor_screen.dart';
 import 'package:luxsav_companion/modules/tanova/day/plan_my_day_screen.dart';
 import 'package:luxsav_companion/modules/today/near_you_card.dart';
 import 'package:luxsav_companion/modules/today/near_you_text.dart';
+import 'package:luxsav_companion/services/hero_photos.dart';
 import 'package:luxsav_companion/services/weather_service.dart';
+import 'package:luxsav_companion/widgets/adaptive_image.dart';
 import 'package:luxsav_companion/widgets/common_button.dart';
 import 'package:luxsav_companion/widgets/tanova_brand.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// "Plan my day" at the top of the Tanova tab: the place and today's weather,
-/// on a photo of where they are. Without a place it asks where they are.
-class PlanMyDayCard extends StatelessWidget {
+/// on a photo of something to do there (a different one each visit). Without a
+/// place it asks where they are.
+class PlanMyDayCard extends StatefulWidget {
   const PlanMyDayCard({super.key});
+
+  @override
+  State<PlanMyDayCard> createState() => _PlanMyDayCardState();
+}
+
+class _PlanMyDayCardState extends State<PlanMyDayCard> {
+  /// The photo shown, and the destination it was chosen for.
+  HeroPhoto? _photo;
+  int? _photoFor;
+
+  HeroPhoto? _photoOf(int destinationId) {
+    if (_photoFor != destinationId || _photo == null) {
+      _photoFor = destinationId;
+      _photo = HeroPhotos.next('planday', destinationId: destinationId);
+    }
+    // Only a photo of that city: one from elsewhere would mislead.
+    return _photo?.place?.id == destinationId ? _photo : null;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -41,9 +62,17 @@ class PlanMyDayCard extends StatelessWidget {
                 NearYouStatus.loading || NearYouStatus.idle => '',
                 _ => Loc.alized.nu_where_title,
               };
+        final photo = dest == null ? null : _photoOf(dest.id);
         return _HubCard(
           key: const ValueKey('planMyDayCard'),
-          background: w == null
+          background: photo != null
+              ? AdaptiveImage(
+                  photo.url,
+                  sizes: photo.sizes,
+                  colour: photo.colour,
+                  fit: BoxFit.cover,
+                )
+              : w == null
               ? null
               : _WeatherHero(condition: w.condition, isDay: w.isDay),
           title: Loc.alized.dp_title,
@@ -70,9 +99,10 @@ class _HubCard extends StatelessWidget {
   final String title;
   final String subtitle;
 
-  /// What sits behind the text, under the dark gradient. Black when there is
-  /// none yet (no photo is trustworthy enough across every destination to use
-  /// here, so this never reaches for one).
+  /// What sits behind the text, under the dark gradient: a photo of an
+  /// experience in the city (never the city's own general photo, which can be
+  /// an ordinary street), the weather's colours without one, black before
+  /// either is known.
   final Widget? background;
   final IconData? glyph;
   final VoidCallback onTap;

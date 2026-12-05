@@ -13,12 +13,14 @@ import 'package:luxsav_companion/language/app_localizations.dart';
 import 'package:luxsav_companion/logic/controllers/account_controller.dart';
 import 'package:luxsav_companion/logic/controllers/live_wallet_controller.dart';
 import 'package:luxsav_companion/logic/controllers/plans_controller.dart';
+import 'package:luxsav_companion/logic/controllers/scanned_passes_controller.dart';
 import 'package:luxsav_companion/logic/controllers/shell_controller.dart';
 import 'package:luxsav_companion/logic/controllers/wallet_controller.dart';
 import 'package:luxsav_companion/models/trip_plan.dart';
 import 'package:luxsav_companion/models/voucher.dart';
 import 'package:luxsav_companion/modules/discover/discover_widgets.dart';
 import 'package:luxsav_companion/modules/plan/plan_texts.dart';
+import 'package:luxsav_companion/modules/wallet/scan_pass_screen.dart';
 import 'package:luxsav_companion/services/tsoka_trip_service.dart';
 import 'package:luxsav_companion/services/wallet_pass_service.dart';
 import 'package:luxsav_companion/widgets/pill_button.dart';
@@ -43,6 +45,7 @@ class _WalletScreenState extends State<WalletScreen> {
   void initState() {
     super.initState();
     if (!Get.isRegistered<WalletController>()) Get.put(WalletController());
+    ScannedPassesController.find().load();
     if (TsokaTripService.isLive) {
       final live = LiveWalletController.find();
       live.load();
@@ -53,8 +56,45 @@ class _WalletScreenState extends State<WalletScreen> {
     }
   }
 
+  /// "Add a ticket": scan any barcode into the wallet.
+  List<Widget> get _actions => [
+    IconButton(
+      tooltip: Loc.alized.wallet_scan,
+      icon: const Icon(Icons.qr_code_scanner),
+      onPressed: ScanPassScreen.open,
+    ),
+  ];
+
+  /// The tickets they scanned in themselves, after LuxSav's.
+  List<Widget> _passes(BuildContext context) {
+    final passes = ScannedPassesController.find().passes;
+    if (passes.isEmpty) return const [];
+    return [
+      const SizedBox(height: 26),
+      Text(
+        Loc.alized.wallet_passes.toUpperCase(),
+        style: TextStyles(context).description().copyWith(
+          fontSize: 11.5,
+          letterSpacing: 1.6,
+          fontWeight: FontWeight.w600,
+          color: context.brand.accentText,
+        ),
+      ),
+      const SizedBox(height: 10),
+      for (final p in passes) ...[
+        PassTile(pass: p),
+        const SizedBox(height: 10),
+      ],
+    ];
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => GetBuilder<ScannedPassesController>(
+    init: ScannedPassesController.find(),
+    builder: (_) => _build(context),
+  );
+
+  Widget _build(BuildContext context) {
     // Live: the traveller's paid Tanova bookings, each with its own code.
     if (TsokaTripService.isLive) {
       return GetBuilder<LiveWalletController>(
@@ -79,7 +119,9 @@ class _WalletScreenState extends State<WalletScreen> {
 
   Widget _empty(BuildContext context) => LuxPage(
     title: Loc.alized.wallet,
+    actions: _actions,
     children: [
+      ..._passes(context),
       const SizedBox(height: 40),
       EmptyState(
         icon: Icons.confirmation_number_outlined,
@@ -95,6 +137,14 @@ class _WalletScreenState extends State<WalletScreen> {
           },
         ),
       ),
+      const SizedBox(height: 14),
+      Center(
+        child: PillButton(
+          label: Loc.alized.wallet_scan,
+          icon: Icons.qr_code_scanner,
+          onTap: ScanPassScreen.open,
+        ),
+      ),
     ],
   );
 
@@ -107,6 +157,7 @@ class _WalletScreenState extends State<WalletScreen> {
     return GetBuilder<WalletController>(
       builder: (wallet) => LuxPage(
         title: Loc.alized.wallet,
+        actions: _actions,
         padding: const EdgeInsets.fromLTRB(24, 4, 24, 48),
         children: [
           Row(
@@ -145,6 +196,7 @@ class _WalletScreenState extends State<WalletScreen> {
               const SizedBox(height: 14),
             ],
           ],
+          ..._passes(context),
         ],
       ),
     );
@@ -167,6 +219,7 @@ class _WalletScreenState extends State<WalletScreen> {
     return GetBuilder<WalletController>(
       builder: (wallet) => LuxPage(
         title: Loc.alized.wallet,
+        actions: _actions,
         padding: const EdgeInsets.fromLTRB(24, 4, 24, 48),
         children: [
           Row(
@@ -235,6 +288,7 @@ class _WalletScreenState extends State<WalletScreen> {
               const SizedBox(height: 14),
             ],
           ],
+          ..._passes(context),
         ],
       ),
     );

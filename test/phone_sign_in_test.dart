@@ -101,15 +101,49 @@ void main() {
       find.text('We sent a code on WhatsApp to +276 ••• 115.'),
       findsOneWidget,
     );
+    // An existing account: the sixth digit signs them in, no tap needed.
     await tester.enterText(find.byType(TextField), '481516');
-    await tap(tester, 'LOG IN');
+    await tester.pump();
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 30)),
+    );
+    await tester.pumpAndSettle();
 
+    expect(sent['/api/account/phone/start'], {'phone': '+27646917115'});
     expect(sent['/api/account/phone/verify'], {
-      'phone': '+27 64 691 7115',
+      'phone': '+27646917115',
       'code': '481516',
       'device_name': 'LuxSav app',
     });
     expect(Get.find<AccountController>().signedIn, isTrue);
+  });
+
+  testWidgets('a local number is sent with the country picked for it', (
+    tester,
+  ) async {
+    newAccount = false;
+    await open(tester);
+    // Pick Zimbabwe from the list, then type the number as written at home.
+    await tester.tap(find.byIcon(Icons.arrow_drop_down));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, 'zimb');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Zimbabwe'));
+    await tester.pumpAndSettle();
+    expect(find.text('+263'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), '077 123 4567');
+    await tap(tester, 'SEND CODE');
+    expect(sent['/api/account/phone/start'], {'phone': '+263771234567'});
+  });
+
+  testWidgets('too short a number is caught before anything is sent', (
+    tester,
+  ) async {
+    await open(tester);
+    await tester.enterText(find.byType(TextField), '1234');
+    await tap(tester, 'SEND CODE');
+    expect(sent, isEmpty);
+    expect(find.textContaining('looks too short'), findsOneWidget);
   });
 
   testWidgets('a new number asks for name, email and the terms first', (

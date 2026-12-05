@@ -366,6 +366,67 @@ class CustomerApi {
     return _session(data);
   }
 
+  /// Signs in with the ID token Google or Apple gave this phone. A traveller
+  /// new to LuxSav gets an account; Apple shares their name only the first
+  /// time, so it is passed along then.
+  static Future<CustomerSession> social(
+    String provider,
+    String idToken, {
+    String? first,
+    String? last,
+  }) async {
+    final data = await _send('POST', '/api/account/social', {
+      'provider': provider,
+      'id_token': idToken,
+      'device_name': 'LuxSav app',
+      if (first != null && first.isNotEmpty) 'first_name': first,
+      if (last != null && last.isNotEmpty) 'last_name': last,
+    });
+    return _session(data);
+  }
+
+  /// Which one-tap sign-ins LuxSav has set up (`google`, `apple`).
+  static Future<Set<String>> signInOptions() async {
+    final data = await _send('GET', '/api/account/sign-in-options', null);
+    return {
+      for (final p
+          in (data is Map ? data['providers'] as List? : null) ?? const [])
+        '$p',
+    };
+  }
+
+  /// What the traveller has hearted, kept with their account (oldest first).
+  static Future<List<String>> saved(String token) async {
+    final data = await _send('GET', '/api/customer/saved', null, token: token);
+    return [
+      for (final id in (data is Map ? data['ids'] as List? : null) ?? const [])
+        '$id',
+    ];
+  }
+
+  /// Sets the account's saved list (oldest first). With [merge], [ids] are
+  /// added to what the account already has; the full list comes back.
+  static Future<List<String>> putSaved(
+    String token,
+    List<String> ids, {
+    bool merge = false,
+  }) async {
+    final data = await _send('PUT', '/api/customer/saved', {
+      'ids': ids,
+      if (merge) 'merge': true,
+    }, token: token);
+    return [
+      for (final id in (data is Map ? data['ids'] as List? : null) ?? const [])
+        '$id',
+    ];
+  }
+
+  /// The oldest app version LuxSav still serves, the newest, and the stores.
+  static Future<AppVersionInfo> appConfig() async => AppVersionInfo.fromJson(
+    (await _send('GET', '/api/app/config', null)) as Map<String, dynamic>? ??
+        const {},
+  );
+
   static Future<CustomerSession> login(String email, String password) async {
     final data = await _send('POST', '/api/account/login', {
       'email': email,
@@ -405,9 +466,14 @@ class CustomerApi {
     await _send('POST', '/api/account/forgot-password', {'email': email});
   }
 
-  static Future<void> deleteAccount(String token, String password) async {
+  /// Deletes the account. [confirmation] is the password, or, for a
+  /// traveller who signs in with phone, Google or Apple and has none, the
+  /// account's email typed out.
+  static Future<void> deleteAccount(String token, String confirmation) async {
+    // A password may hold an "@" too: the portal accepts whichever matches.
     await _send('DELETE', '/api/account/me', {
-      'password': password,
+      'password': confirmation,
+      if (confirmation.contains('@')) 'confirm_email': confirmation.trim(),
     }, token: token);
   }
 
@@ -973,4 +1039,29 @@ class PhoneCodeSent {
     to: '${j['to'] ?? ''}',
     newAccount: j['new_account'] == true,
   );
+}
+
+/// What `/api/app/config` says about app versions.
+class AppVersionInfo {
+  const AppVersionInfo({
+    required this.minVersion,
+    required this.latestVersion,
+    this.androidStore,
+    this.iosStore,
+  });
+
+  final String minVersion;
+  final String latestVersion;
+  final String? androidStore;
+  final String? iosStore;
+
+  factory AppVersionInfo.fromJson(Map<String, dynamic> j) {
+    final stores = j['stores'] is Map ? j['stores'] as Map : const {};
+    return AppVersionInfo(
+      minVersion: '${j['min_version'] ?? '0.0.0'}',
+      latestVersion: '${j['latest_version'] ?? j['min_version'] ?? '0.0.0'}',
+      androidStore: stores['android'] as String?,
+      iosStore: stores['ios'] as String?,
+    );
+  }
 }

@@ -5,6 +5,7 @@ import 'package:luxsav_companion/models/itinerary.dart';
 import 'package:luxsav_companion/models/restaurant.dart';
 import 'package:luxsav_companion/services/day_planner.dart';
 import 'package:luxsav_companion/logic/controllers/account_controller.dart';
+import 'package:luxsav_companion/logic/controllers/travellers_controller.dart';
 import 'package:luxsav_companion/models/traveller.dart';
 import 'package:luxsav_companion/models/trip_plan.dart';
 import 'package:luxsav_companion/services/tsoka_planner_service.dart';
@@ -78,8 +79,14 @@ class TanovaController extends GetxController {
         .toList();
   }
 
-  /// Who is coming, from what the traveller said in the welcome questions.
+  /// Who is coming: whoever the traveller last said they are travelling with
+  /// (Companions, or the party of their last booking), else what they said in
+  /// the welcome questions.
   static Party defaultParty() {
+    final chosen = Get.isRegistered<TravellersController>()
+        ? Get.find<TravellersController>().travellingWith
+        : null;
+    if (chosen != null) return chosen;
     final group = Get.isRegistered<AccountController>()
         ? Get.find<AccountController>().profile.group
         : null;

@@ -260,13 +260,15 @@ class PlanGround extends ChangeNotifier {
           'guests': guests,
         },
     ];
-    final allDays = carDays.length == plan.days.length;
     return {
       'items': items,
       if ((mode == GroundMode.car || mode == GroundMode.pass) && car != null)
         'transport': '${car!.id}${vehicle == null ? '' : ':${vehicle!.value}'}',
-      if (mode == GroundMode.car) 'car_mode': allDays ? 'all' : 'days',
-      if (mode == GroundMode.car && !allDays)
+      // The days are always named, so the car is charged for exactly the
+      // days shown here, even on a plan whose first or last day has nothing
+      // booked on it.
+      if (mode == GroundMode.car) 'car_mode': 'days',
+      if (mode == GroundMode.car)
         'car_dates': [for (final d in carDays) _ymd(d)],
       if ((mode == GroundMode.transfers || mode == GroundMode.car) &&
           options.transferId != null)

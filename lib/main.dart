@@ -7,7 +7,8 @@ import 'package:get/get.dart';
 import 'package:luxsav_companion/modules/booking/my_bookings_screen.dart';
 import 'package:luxsav_companion/modules/wallet/wallet_screen.dart';
 import 'package:luxsav_companion/services/push_service.dart';
-import 'package:luxsav_companion/services/payment_page.dart';
+import 'package:luxsav_companion/services/deep_links.dart';
+import 'package:luxsav_companion/services/review_prompt.dart';
 import 'package:luxsav_companion/config/app_config.dart';
 import 'package:luxsav_companion/data/app_ready.dart';
 import 'package:luxsav_companion/language/app_localizations.dart';
@@ -16,6 +17,7 @@ import 'package:luxsav_companion/logic/controllers/shell_controller.dart';
 import 'package:luxsav_companion/logic/controllers/theme_provider.dart';
 import 'package:luxsav_companion/luxsav_app.dart';
 import 'package:luxsav_companion/services/analytics_service.dart';
+import 'package:luxsav_companion/services/crash_reports.dart';
 import 'package:luxsav_companion/services/tsoka_trip_service.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
@@ -35,12 +37,16 @@ void main() async {
 Future<void> _start() async {
   WidgetsFlutterBinding.ensureInitialized();
   await AnalyticsService.init();
+  // Crashes in store builds reach LuxSav's Firebase (Crashlytics).
+  await CrashReports.start();
   _registerFontLicenses();
   // Live: real tsokaportal data via luxsav.com. Empty would use the bundled
   // sample data everywhere (design builds), see TsokaTripService.isLive.
   TsokaTripService.baseUrl = AppConfig.apiBase;
-  // The payment page hands the traveller back with luxsav://booking.
-  PaymentPage.listen();
+  // Links into the app: the payment page handing the traveller back
+  // (luxsav://booking), shared trips and shared listings.
+  unawaited(DeepLinks.start());
+  unawaited(ReviewPrompt.noteLaunch());
   // Booking news from LuxSav (needs Firebase, started with analytics above).
   // Tapping one opens what it is about: tickets for the trip, bookings
   // for payments and reviews.

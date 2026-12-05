@@ -10,6 +10,9 @@ import 'package:luxsav_companion/logic/controllers/account_controller.dart';
 import 'package:luxsav_companion/modules/discover/country_screen.dart';
 import 'package:luxsav_companion/modules/discover/discover_widgets.dart';
 import 'package:luxsav_companion/modules/discover/search_screen.dart';
+import 'package:luxsav_companion/modules/discover/service_list_screen.dart';
+import 'package:luxsav_companion/logic/controllers/saved_controller.dart';
+import 'package:luxsav_companion/modules/saved/saved_screen.dart';
 import 'package:luxsav_companion/modules/saved/saved_section.dart';
 import 'package:luxsav_companion/widgets/bottom_top_move_animation_view.dart';
 import 'package:luxsav_companion/widgets/common_button.dart';
@@ -48,6 +51,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
         scaffold: false,
         title: Loc.alized.discover_title,
         largeSize: 29,
+        actions: const [_SavedAction()],
         slivers: [
           SliverList.list(children: _content(context, countries, packages)),
         ],
@@ -103,8 +107,8 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
               buttonText: Loc.alized.pkg_view_all,
               // The same page as the Packages tile above.
               onTap: () => Get.to(
-                () => const SearchScreen(
-                  initialCategory: ServiceCategory.package,
+                () => const ServiceListScreen(
+                  category: ServiceCategory.package,
                 ),
               ),
             ),
@@ -145,6 +149,35 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
   );
 }
 
+/// The heart at the top of Discover: everything saved, on its own page. Shows
+/// how many there are once there are any.
+class _SavedAction extends StatelessWidget {
+  const _SavedAction();
+
+  @override
+  Widget build(BuildContext context) => GetBuilder<SavedController>(
+    builder: (saved) {
+      final n = saved.count;
+      return Padding(
+        padding: const EdgeInsets.only(right: 12),
+        child: IconButton(
+          tooltip: Loc.alized.saved_tab,
+          onPressed: SavedScreen.open,
+          icon: Badge(
+            isLabelVisible: n > 0,
+            label: Text('$n'),
+            backgroundColor: LuxColors.green,
+            child: Icon(
+              n > 0 ? Icons.favorite : Icons.favorite_border,
+              color: n > 0 ? LuxColors.green : AppTheme.primaryTextColor,
+            ),
+          ),
+        ),
+      );
+    },
+  );
+}
+
 /// What to browse by, one tap away: a row of circles, the way Airbnb's
 /// category bar sits right under its own search box.
 class _CategoryRail extends StatelessWidget {
@@ -176,7 +209,7 @@ class _CategoryCircle extends StatelessWidget {
         : LuxColors.darkSurface;
     return InkWell(
       borderRadius: BorderRadius.circular(40),
-      onTap: () => Get.to(() => SearchScreen(initialCategory: category)),
+      onTap: () => Get.to(() => ServiceListScreen(category: category)),
       child: SizedBox(
         width: 78,
         child: Column(

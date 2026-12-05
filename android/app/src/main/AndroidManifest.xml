@@ -47,6 +47,27 @@
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data android:scheme="luxsav" android:host="booking"/>
             </intent-filter>
+            <!-- Shared trips (luxsav.com/t#...) and listings (luxsav.com/s/...)
+                 open here when the app is installed: luxsav.com publishes
+                 /.well-known/assetlinks.json naming this app's signing key. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https"/>
+                <data android:host="luxsav.com"/>
+                <data android:host="www.luxsav.com"/>
+                <data android:path="/t"/>
+                <data android:pathPrefix="/s/"/>
+            </intent-filter>
+            <!-- The page's "Open in the app" button, and older trip codes. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="luxsav" android:host="trip"/>
+                <data android:scheme="luxsav" android:host="service"/>
+            </intent-filter>
             <!-- The link only brings the app forward; Flutter must not also try
                  to open it as a screen. -->
             <meta-data

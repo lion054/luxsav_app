@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'dart:io';
 
+import 'package:luxsav_companion/services/analytics_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
@@ -40,7 +42,11 @@ class _ShareTripSheetState extends State<ShareTripSheet> {
   bool _busy = false;
   late final String _code = TripShare.encode(widget.plan);
 
-  bool get _fitsQr => _code.length <= TripShare.maxQrLength;
+  /// The same trip as a link: opens the app, or a page with the stores. The
+  /// QR holds it too, so any phone's camera can open it.
+  late final String _link = TripShare.linkFor(_code);
+
+  bool get _fitsQr => _link.length <= TripShare.maxQrLength;
 
   String get _dates {
     final p = widget.plan;
@@ -64,6 +70,7 @@ class _ShareTripSheetState extends State<ShareTripSheet> {
 
   Future<void> _sharePdf() async {
     if (_busy) return;
+    unawaited(AnalyticsService.share('trip', widget.plan.id, 'pdf'));
     setState(() => _busy = true);
     try {
       final bytes = await TripPdf.build(widget.plan);
@@ -86,6 +93,7 @@ class _ShareTripSheetState extends State<ShareTripSheet> {
   }
 
   Future<void> _shareText() async {
+    unawaited(AnalyticsService.share('trip', widget.plan.id, 'text'));
     try {
       await SharePlus.instance.share(
         ShareParams(
@@ -98,8 +106,22 @@ class _ShareTripSheetState extends State<ShareTripSheet> {
     }
   }
 
+  Future<void> _shareLink() async {
+    unawaited(AnalyticsService.share('trip', widget.plan.id, 'link'));
+    try {
+      await SharePlus.instance.share(
+        ShareParams(
+          text: '${widget.plan.title} · $_dates\n$_link',
+          subject: widget.plan.title,
+        ),
+      );
+    } catch (_) {
+      if (mounted) _say(Loc.alized.share_failed);
+    }
+  }
+
   Future<void> _copyCode() async {
-    await Clipboard.setData(ClipboardData(text: _code));
+    await Clipboard.setData(ClipboardData(text: _link));
     if (mounted) _say(Loc.alized.share_code_copied);
   }
 
@@ -147,7 +169,7 @@ class _ShareTripSheetState extends State<ShareTripSheet> {
                     child: Semantics(
                       label: Loc.alized.share_qr_label,
                       child: QrImageView(
-                        data: _code,
+                        data: _link,
                         size: 240,
                         padding: EdgeInsets.zero,
                         backgroundColor: Colors.white,
@@ -180,6 +202,12 @@ class _ShareTripSheetState extends State<ShareTripSheet> {
           ),
           const SizedBox(height: 16),
           CommonButton(
+            buttonText: Loc.alized.share_send_link,
+            onTap: _shareLink,
+          ),
+          const SizedBox(height: 10),
+          CommonButton(
+            isOutlined: true,
             buttonText: Loc.alized.share_pdf,
             isClickable: !_busy,
             buttonTextWidget: _busy
@@ -208,7 +236,7 @@ class _ShareTripSheetState extends State<ShareTripSheet> {
               Expanded(
                 child: CommonButton(
                   isOutlined: true,
-                  buttonText: Loc.alized.share_copy_code,
+                  buttonText: Loc.alized.share_copy_link,
                   onTap: _copyCode,
                 ),
               ),

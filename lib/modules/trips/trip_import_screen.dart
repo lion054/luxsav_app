@@ -17,13 +17,20 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 /// Bring a trip into the app: scan a friend's QR code, or paste their trip code.
 /// The trip arrives as the traveller's own draft, in Saved.
 class TripImportScreen extends StatefulWidget {
-  const TripImportScreen({super.key});
+  const TripImportScreen({super.key, this.initialCode});
+
+  /// A trip that arrived by link: shown at once, no scanning needed.
+  final String? initialCode;
 
   /// Off in tests, which have no camera.
   @visibleForTesting
   static bool cameraEnabled = true;
 
   static void open() => Get.to(() => const TripImportScreen());
+
+  /// Opens with a shared trip's link or code already in.
+  static void openCode(String code) =>
+      Get.to(() => TripImportScreen(initialCode: code));
 
   @override
   State<TripImportScreen> createState() => _TripImportScreenState();
@@ -38,7 +45,16 @@ class _TripImportScreenState extends State<TripImportScreen> {
   @override
   void initState() {
     super.initState();
-    if (TripImportScreen.cameraEnabled) {
+    final code = widget.initialCode;
+    if (code != null) {
+      _text.text = code;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && !_import(code)) {
+          setState(() => _error = Loc.alized.import_not_luxsav);
+        }
+      });
+    }
+    if (TripImportScreen.cameraEnabled && code == null) {
       _camera = MobileScannerController(
         formats: const [BarcodeFormat.qrCode],
         detectionSpeed: DetectionSpeed.noDuplicates,

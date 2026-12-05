@@ -1,5 +1,9 @@
+import 'dart:async';
+import 'package:luxsav_companion/services/analytics_service.dart';
 import 'package:flutter/material.dart';
 import 'package:luxsav_companion/widgets/pill_button.dart';
+import 'package:luxsav_companion/config/app_config.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:get/get.dart';
 import 'package:luxsav_companion/constants/luxsav_brand.dart';
 import 'package:luxsav_companion/constants/text_styles.dart';
@@ -29,7 +33,35 @@ class ServiceDetailScreen extends StatefulWidget {
 }
 
 class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
+  @override
+  void initState() {
+    super.initState();
+    final item = widget.item;
+    unawaited(
+      AnalyticsService.viewItem(
+        item.id,
+        item.name,
+        item.category.name,
+        price: item.price > 0 ? item.price : null,
+        currency: 'USD',
+      ),
+    );
+  }
+
   bool _expanded = false;
+
+  /// A link to this listing: opens it in the app where LuxSav is installed,
+  /// and a page with its photo and the stores where it is not.
+  Future<void> _share(ServiceItem item) async {
+    unawaited(AnalyticsService.share('listing', item.id, 'link'));
+    final link =
+        'https://${AppConfig.linkHost}/s/${item.destinationId}/${item.id}';
+    try {
+      await SharePlus.instance.share(
+        ShareParams(text: '${item.name} · LuxSav\n$link', subject: item.name),
+      );
+    } catch (_) {}
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -55,13 +87,13 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
         (Icons.groups_outlined, Loc.alized.min_group(item.minPax)),
       (Icons.place_outlined, '${destination.name}, ${destination.country}'),
     ];
-    final gallery = Catalogue.services(
-      destinationId: item.destinationId,
-    ).where((s) => s.image != null && s.id != item.id).take(6).toList();
-    final allImages = <String>[
-      if (item.image != null) item.image!,
-      ...gallery.map((s) => s.image!),
+    // Only this listing's own photographs: never other listings' pictures
+    // shown as if they were this one's.
+    final gallery = [
+      for (final u in item.images)
+        if (u != item.image) u,
     ];
+    final allImages = <String>[if (item.image != null) item.image!, ...gallery];
 
     return Scaffold(
       backgroundColor: AppTheme.scaffoldBackgroundColor,
@@ -79,6 +111,30 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
               child: PhotoBackButton(),
             ),
             actions: [
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Semantics(
+                  button: true,
+                  label: Loc.alized.share_listing,
+                  child: InkWell(
+                    customBorder: const CircleBorder(),
+                    onTap: () => _share(item),
+                    child: Container(
+                      width: 36,
+                      height: 36,
+                      decoration: const BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.ios_share,
+                        size: 19,
+                        color: AppTheme.primaryTextColor,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
               Padding(
                 padding: const EdgeInsets.all(8),
                 child: SaveButton(item: item, onPhoto: true),
@@ -303,7 +359,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                             LuxRadius.small + 2,
                           ),
                           child: AdaptiveImage(
-                            gallery[i].image!,
+                            gallery[i],
                             width: 200,
                             height: 140,
                           ),

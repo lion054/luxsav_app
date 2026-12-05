@@ -194,6 +194,11 @@ Widget _page(String page, Destination dest, DateTime placeNow) {
       return DestinationScreen(destination: dest);
     case 'search':
       return const SearchScreen();
+    case 'service' || 'stay' when Uri.base.queryParameters['id'] != null:
+      // ?id= opens that listing, e.g. activity-2.
+      return ServiceDetailScreen(
+        item: Catalogue.service(Uri.base.queryParameters['id']!)!,
+      );
     case 'service':
       return ServiceDetailScreen(
         item:

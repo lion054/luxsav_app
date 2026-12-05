@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:luxsav_companion/widgets/skeleton.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -164,10 +165,7 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
       padding: const EdgeInsets.fromLTRB(24, 8, 24, 40),
       children: [
         if (list == null && _error == null)
-          const Padding(
-            padding: EdgeInsets.only(top: 60),
-            child: Center(child: CircularProgressIndicator()),
-          )
+          const Padding(padding: EdgeInsets.only(top: 8), child: SkeletonList())
         else if (_error != null && list == null)
           EmptyState(
             icon: Icons.cloud_off_outlined,

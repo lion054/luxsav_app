@@ -232,6 +232,21 @@ void main() {
   });
 
   group('sharing a trip', () {
+    test('a trip link carries the trip after the "#" and comes back', () {
+      final plan = _trip();
+      final link = TripShare.link(plan);
+      expect(link, startsWith('https://luxsav.com/t#'));
+      expect(Uri.parse(link).path, '/t', reason: 'the server sees no trip');
+      final back = TripShare.decode('Our trip · 5 Nov\n$link')!;
+      expect(back.title, plan.title);
+      expect(
+        [for (final i in back.allItems) i.service.id],
+        [for (final i in plan.allItems) i.service.id],
+      );
+      // An older code still reads.
+      expect(TripShare.decode(TripShare.encode(plan))?.title, plan.title);
+    });
+
     test('a trip comes back from its code as a new draft', () {
       final plan = PlanOps.setTransport(
         _trip(),

@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:luxsav_companion/widgets/app_status.dart';
 import 'package:luxsav_companion/services/analytics_service.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -67,7 +68,7 @@ class _LuxSavAppState extends State<LuxSavApp> {
                             : 0.8,
                       ),
                     ),
-                    child: child ?? const SizedBox(),
+                    child: AppStatus(child: child ?? const SizedBox()),
                   ),
                 );
               },

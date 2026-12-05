@@ -2921,7 +2921,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get share_scan_hint =>
-      'A friend scans this in LuxSav (Saved, then the scan icon) and gets the same plan as their own draft.';
+      'Anyone can scan this with their phone’s camera: it opens the trip in LuxSav, as their own draft.';
 
   @override
   String get share_pdf => 'Share as PDF';
@@ -2934,7 +2934,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get share_privacy =>
-      'The code and PDF hold the plan and first names, not your contact details or booking reference.';
+      'The link, the code and the PDF hold the plan and first names, never your contact details or booking reference. The link’s trip is read on the phone that opens it, not by LuxSav.';
 
   @override
   String get import_not_luxsav => 'That isn’t a LuxSav trip code.';
@@ -3434,7 +3434,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get phone_intro => 'We\'ll send you a six-digit code on WhatsApp.';
 
   @override
-  String get phone_number_label => 'Phone number, with country code';
+  String get phone_number_label => 'Phone number';
 
   @override
   String get phone_send_code => 'Send code';
@@ -3734,4 +3734,220 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get home_quick_daytrips => 'Excursions';
+
+  @override
+  String get club_day_pass => 'Day pass';
+
+  @override
+  String get club_how_to_join => 'How to join';
+
+  @override
+  String get club_apply => 'Apply';
+
+  @override
+  String get club_enquire => 'Enquire';
+
+  @override
+  String clubs_near(String place) {
+    return 'Clubs near $place';
+  }
+
+  @override
+  String get clubs_near_sub => 'Day pass or membership';
+
+  @override
+  String get saved_explore => 'Explore Discover';
+
+  @override
+  String get saved_added => 'Saved';
+
+  @override
+  String get saved_removed => 'Removed from Saved';
+
+  @override
+  String get saved_view => 'View';
+
+  @override
+  String phone_country_label(String name) {
+    return 'Country: $name. Tap to change.';
+  }
+
+  @override
+  String get phone_country_search => 'Search country or code';
+
+  @override
+  String get phone_invalid =>
+      'That number looks too short. Check it and its country.';
+
+  @override
+  String get phone_paste_code => 'Paste';
+
+  @override
+  String get phone_paste_none =>
+      'No six-digit code was copied. In WhatsApp, tap “Copy code”, then Paste.';
+
+  @override
+  String get social_continue_apple => 'Continue with Apple';
+
+  @override
+  String get social_continue_google => 'Continue with Google';
+
+  @override
+  String get social_terms =>
+      'New to LuxSav? Continuing makes your account and accepts our terms and privacy policy.';
+
+  @override
+  String get social_failed =>
+      'That sign-in did not work. Please try again, or use email or phone.';
+
+  @override
+  String get delete_account_email => 'Type your account’s email';
+
+  @override
+  String get delete_account_email_hint =>
+      'Signed in with your phone and never set a password? Type your account’s email instead.';
+
+  @override
+  String get share_send_link => 'Send a link';
+
+  @override
+  String get share_copy_link => 'Copy link';
+
+  @override
+  String get share_listing => 'Share';
+
+  @override
+  String get offline_bar =>
+      'You’re offline. LuxSav shows what’s saved on this phone.';
+
+  @override
+  String get update_title => 'Time to update';
+
+  @override
+  String get update_body =>
+      'This version of LuxSav can no longer book or pay safely. The update takes a minute, and your trips and tickets stay as they are.';
+
+  @override
+  String get update_cta => 'Update LuxSav';
+
+  @override
+  String get sort_recommended => 'Recommended';
+
+  @override
+  String get sort_price_low => 'Lowest price';
+
+  @override
+  String get sort_price_high => 'Highest price';
+
+  @override
+  String get people_you => 'You';
+
+  @override
+  String get people_add => 'Add';
+
+  @override
+  String get people_yours => 'Your people';
+
+  @override
+  String get people_hint => 'Tap the people who are coming.';
+
+  @override
+  String get companions_add_hint =>
+      'Add the people you travel with in Account › Travel companions, then pick them here in one tap.';
+
+  @override
+  String get companions_whos_next => 'Who’s travelling with you?';
+
+  @override
+  String get companions_whos_next_sub =>
+      'Pick them once: every plan and booking starts with them.';
+
+  @override
+  String companions_travel_with(String who) {
+    return 'Travel with $who';
+  }
+
+  @override
+  String get companions_plan_with => 'Plan a trip with them';
+
+  @override
+  String get companions_save_group => 'Save as quick fill';
+
+  @override
+  String get companions_group_name => 'Name this quick fill';
+
+  @override
+  String get companions_group_hint => 'e.g. The family';
+
+  @override
+  String get companions_group_saved => 'Saved. Tap it whenever they’re coming.';
+
+  @override
+  String get companions_group_delete => 'Delete this quick fill?';
+
+  @override
+  String get companions_quick_fill_sub => 'Tap one to travel with them.';
+
+  @override
+  String companions_set(String who) {
+    return 'Every plan and booking now starts with $who.';
+  }
+
+  @override
+  String get wallet_scan => 'Add a ticket';
+
+  @override
+  String get wallet_scan_intro =>
+      'Scan the barcode or QR code of any ticket: a boarding pass, a park entry, a train seat. It is kept on this phone and shows the same code at the gate, with no signal.';
+
+  @override
+  String get wallet_scan_camera_off =>
+      'The camera isn’t available. Type the ticket’s code below instead.';
+
+  @override
+  String get wallet_scan_type => 'Or type the code';
+
+  @override
+  String get wallet_scan_code_hint => 'The code on the ticket';
+
+  @override
+  String get wallet_scan_add => 'Add to wallet';
+
+  @override
+  String get wallet_scan_already => 'That ticket is already in your wallet';
+
+  @override
+  String get wallet_scan_booking_added =>
+      'Your LuxSav booking is now in your wallet';
+
+  @override
+  String get wallet_pass_name => 'What is this ticket for?';
+
+  @override
+  String get wallet_pass_name_hint => 'Flight to Victoria Falls';
+
+  @override
+  String get wallet_pass_default => 'Ticket';
+
+  @override
+  String get wallet_pass_rename => 'Rename';
+
+  @override
+  String get wallet_pass_delete => 'Remove from wallet';
+
+  @override
+  String get wallet_pass_show =>
+      'Turn your screen brightness up and hold the code flat to the scanner.';
+
+  @override
+  String get wallet_pass_unreadable =>
+      'This code can’t be drawn again. Show the code written below.';
+
+  @override
+  String wallet_pass_added(String date) {
+    return 'Added $date';
+  }
+
+  @override
+  String get wallet_passes => 'Your other tickets';
 }

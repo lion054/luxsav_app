@@ -297,18 +297,15 @@ void main() {
       expect(PricingRules.partyFactor(result!), 2);
     });
 
-    testWidgets('signed out, companions are offered after sign-in', (
+    testWidgets('with no people of their own, only the party is shown', (
       tester,
     ) async {
       await open(tester, Party.adults(2));
-      expect(
-        find.text('Sign in to add your companions in one tap.'),
-        findsOneWidget,
-      );
-      expect(find.text('Add from your companions'), findsNothing);
+      expect(find.text('Your people'), findsNothing);
+      expect(find.text('2 adults'), findsOneWidget);
     });
 
-    testWidgets('signed in, a companion joins in one tap, with their age', (
+    testWidgets('a companion joins in one tap, with their age, and leaves', (
       tester,
     ) async {
       Get.put(await TravellersController.init());
@@ -318,12 +315,15 @@ void main() {
       );
 
       await open(tester, Party.adults(1));
-      expect(find.text('Add from your companions'), findsOneWidget);
-      await tester.tap(find.text('Leo · Age 9'));
+      expect(find.text('Your people'), findsOneWidget);
+      await tester.tap(find.text('Leo'));
       await tester.pumpAndSettle();
       expect(find.text('1 adult · 1 child'), findsOneWidget);
-      // Once added, they are no longer offered.
-      expect(find.text('Leo · Age 9'), findsNothing);
+      expect(find.text('Age 9'), findsWidgets);
+      // Tapped again, they leave.
+      await tester.tap(find.text('Leo'));
+      await tester.pumpAndSettle();
+      expect(find.text('1 adult'), findsOneWidget);
     });
 
     testWidgets('a saved group fills the party', (tester) async {

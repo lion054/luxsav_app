@@ -66,6 +66,8 @@ import 'package:luxsav_companion/modules/tanova/tanova_day_trips_screen.dart';
 import 'package:luxsav_companion/modules/tanova/tanova_results_screen.dart';
 import 'package:luxsav_companion/modules/trips/rate_sheet.dart';
 import 'package:luxsav_companion/modules/today/restaurant_sheet.dart';
+import 'package:luxsav_companion/modules/wallet/scan_pass_screen.dart';
+import 'package:luxsav_companion/logic/controllers/scanned_passes_controller.dart';
 import 'package:luxsav_companion/modules/wallet/wallet_screen.dart';
 import 'package:luxsav_companion/services/day_planner.dart';
 import 'package:luxsav_companion/services/location_service.dart';
@@ -401,6 +403,28 @@ void main() {
       TripImportScreen.cameraEnabled = false;
       return const TripImportScreen();
     },
+    'wallet: add a ticket': () {
+      ScanPassScreen.cameraEnabled = false;
+      return const ScanPassScreen();
+    },
+    'wallet: scanned pass (boarding pass)': () => PassScreen(
+      pass: ScannedPass(
+        id: 'p1',
+        title: 'Flight to Victoria Falls',
+        value: 'M1MOYO/TARIRO EABC123 HREVFAFN 0123 340Y012A0001 100',
+        format: 'pdf417',
+        added: DateTime(2026, 12, 1),
+      ),
+    ),
+    'wallet: scanned pass (park entry)': () => PassScreen(
+      pass: ScannedPass(
+        id: 'p2',
+        title: 'Rainforest entry',
+        value: '0123456789012',
+        format: 'code128',
+        added: DateTime(2026, 12, 1),
+      ),
+    ),
     'service detail: package': () => ServiceDetailScreen(
       item: Catalogue.services(
         category: ServiceCategory.package,
@@ -409,6 +433,10 @@ void main() {
     ),
     'service list: transport': () =>
         const ServiceListScreen(category: ServiceCategory.transport),
+    'service list: stays': () =>
+        const ServiceListScreen(category: ServiceCategory.stay),
+    'service list: packages': () =>
+        const ServiceListScreen(category: ServiceCategory.package),
     'plan editor: trip with transport': () => PlanEditorScreen(
       plan: TanovaPlanner.build(
         destination: dest('Victoria Falls'),

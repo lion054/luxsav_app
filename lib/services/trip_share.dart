@@ -19,6 +19,19 @@ class TripShare {
   /// What a code starts with, so a scan can tell it is a LuxSav trip.
   static const prefix = 'luxsav://trip/';
 
+  /// The same code as a web link: opens the app where it is installed and a
+  /// page with the stores where it is not. The code sits after the "#", which
+  /// a browser never sends to the server, so the trip still never leaves the
+  /// two phones.
+  static const webPrefix = 'https://luxsav.com/t#';
+
+  /// [plan] as a link to send.
+  static String link(TripPlan plan) => linkFor(encode(plan));
+
+  /// A code (from [encode]) as a link.
+  static String linkFor(String code) =>
+      webPrefix + code.substring(prefix.length);
+
   static const _version = 1;
 
   /// The most a version-40 QR code can hold at the lowest error correction.
@@ -98,9 +111,14 @@ class TripShare {
   static TripPlan? decode(String text, {DateTime? now}) {
     try {
       var code = text.trim();
-      final at = code.indexOf(prefix);
-      if (at < 0) return null;
-      code = code.substring(at + prefix.length).split(RegExp(r'\s')).first;
+      final web = RegExp(r'luxsav\.com/t/?#').firstMatch(code);
+      if (web != null) {
+        code = code.substring(web.end).split(RegExp(r'\s')).first;
+      } else {
+        final at = code.indexOf(prefix);
+        if (at < 0) return null;
+        code = code.substring(at + prefix.length).split(RegExp(r'\s')).first;
+      }
       final padded = code.padRight((code.length + 3) ~/ 4 * 4, '=');
       final j =
           jsonDecode(utf8.decode(gzip.decode(base64Url.decode(padded))))

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:luxsav_companion/widgets/tanova_brand.dart';
 import 'package:luxsav_companion/constants/brand_tokens.dart';
 import 'package:get/get.dart';
+import 'package:luxsav_companion/services/deep_links.dart';
 import 'package:luxsav_companion/constants/text_styles.dart';
 import 'package:luxsav_companion/constants/themes.dart';
 import 'package:luxsav_companion/language/app_localizations.dart';
@@ -41,6 +42,8 @@ class _BottomTabScreenState extends State<BottomTabScreen>
     );
     _shown = Get.find<ShellController>().tab;
     _animationController.forward();
+    // A shared trip or listing that opened the app shows now.
+    WidgetsBinding.instance.addPostFrameCallback((_) => DeepLinks.ready());
   }
 
   @override

@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:luxsav_companion/services/hero_photos.dart';
 import 'package:luxsav_companion/widgets/tap_effect.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -13,6 +14,7 @@ import 'package:luxsav_companion/widgets/adaptive_image.dart';
 import 'package:luxsav_companion/widgets/lux_logo.dart';
 import 'package:luxsav_companion/logic/controllers/currency_controller.dart';
 import 'package:luxsav_companion/logic/controllers/saved_controller.dart';
+import 'package:luxsav_companion/modules/saved/saved_screen.dart';
 import 'package:luxsav_companion/modules/discover/service_detail_screen.dart';
 
 /// Labels and icons shared by every screen that lists LuxSav services.
@@ -134,19 +136,27 @@ class ServicePhoto extends StatelessWidget {
     double? height,
     double radius = 0,
     IconData? icon,
+    bool label = true,
   }) : this(
          key: key,
-         image: item.image,
+         // A package with no photo of its own shows what is in it.
+         image: item.image ?? PackageCovers.of(item)?.url,
          category: item.category,
          width: width,
          height: height,
          radius: radius,
          icon: icon,
-         sizes: item.imageSizes,
-         colour: item.imageColour,
+         sizes: item.image != null
+             ? item.imageSizes
+             : PackageCovers.of(item)?.sizes,
+         colour: item.image != null
+             ? item.imageColour
+             : PackageCovers.of(item)?.colour,
          standIn: item.destination.image,
-         standInLabel:
-             '${ServiceLabels.category(item.category)} · ${item.destination.name}',
+         // Off where the card already says what and where it is.
+         standInLabel: label
+             ? '${ServiceLabels.category(item.category)} · ${item.destination.name}'
+             : null,
        );
 
   final String? image;
@@ -322,7 +332,27 @@ class SaveButton extends StatelessWidget {
             customBorder: const CircleBorder(),
             onTap: () {
               HapticFeedback.lightImpact();
+              final was = saved.isSaved(item);
               saved.toggle(item);
+              // Says where it went, and lets a slip be undone.
+              final messenger = ScaffoldMessenger.maybeOf(context);
+              messenger
+                ?..clearSnackBars()
+                ..showSnackBar(
+                  SnackBar(
+                    behavior: SnackBarBehavior.floating,
+                    duration: const Duration(seconds: 3),
+                    content: Text(
+                      was ? Loc.alized.saved_removed : Loc.alized.saved_added,
+                    ),
+                    action: SnackBarAction(
+                      label: was ? Loc.alized.undo : Loc.alized.saved_view,
+                      onPressed: was
+                          ? () => saved.restore(item)
+                          : SavedScreen.open,
+                    ),
+                  ),
+                );
             },
             child: onPhoto
                 ? Container(
@@ -678,6 +708,7 @@ class PackageCard extends StatelessWidget {
                         ServicePhoto.of(
                           item,
                           icon: ServiceLabels.iconFor(item),
+                          label: false,
                         ),
                         const DecoratedBox(
                           decoration: BoxDecoration(

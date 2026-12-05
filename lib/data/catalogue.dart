@@ -191,6 +191,9 @@ class ServiceItem {
   /// The photo's average colour (0xRRGGBB), painted while it loads.
   final int? imageColour;
 
+  /// Its own photographs (the main one first), as the portal lists them.
+  final List<String> images;
+
   /// Guests' own approved reviews; null when there are none (no score is
   /// ever shown without them).
   final ServiceRating? rating;
@@ -256,6 +259,7 @@ class ServiceItem {
     this.image,
     this.imageSizes,
     this.imageColour,
+    this.images = const [],
     this.rating,
     this.cancellation,
     this.description = '',
@@ -328,6 +332,10 @@ class ServiceItem {
     image: j['image'] as String?,
     imageSizes: ImageSizes.fromJson(j['image_sizes']),
     imageColour: ImageSizes.parseHex(j['image_colour']),
+    images: [
+      for (final u in (j['images'] as List? ?? const []))
+        if (u is String && u.isNotEmpty) u,
+    ],
     rating: ServiceRating.fromJson(j['rating']),
     cancellation: cancellationText(j['cancellation']),
     description: j['description'] as String? ?? '',

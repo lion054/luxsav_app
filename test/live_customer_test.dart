@@ -42,6 +42,13 @@ void main() {
         markTestSkipped('local luxsav.com (:8000) is not running');
         return;
       }
+      // A local luxsav.com may well point at the LIVE Tanova (its .env does by
+      // default): this test makes real accounts and bookings, so it only runs
+      // when asked, against a dev portal (LUXSAV_DEV_PORTAL=1).
+      if (Platform.environment['LUXSAV_DEV_PORTAL'] != '1') {
+        markTestSkipped('set LUXSAV_DEV_PORTAL=1 with luxsav on a dev portal');
+        return;
+      }
 
       final session = await CustomerApi.register(
         first: 'Live',
