@@ -283,7 +283,13 @@ class AppTheme {
       surface: backgroundColor,
       error: redErrorColor,
     );
-    final ThemeData base = ThemeData.light();
+    // Built as on Android whatever the phone, so an iPhone gets exactly what
+    // an Android phone gets: the same text styles and the same tap ripple
+    // (these are fixed when a theme is made, from the platform it is made for).
+    final ThemeData base = ThemeData(
+      brightness: Brightness.light,
+      platform: TargetPlatform.android,
+    );
 
     return _branded(
       base.copyWith(
@@ -299,7 +305,7 @@ class AppTheme {
         textTheme: _buildTextTheme(base.textTheme),
         primaryTextTheme: _buildTextTheme(base.textTheme),
         platform: TargetPlatform.iOS,
-        visualDensity: VisualDensity.adaptivePlatformDensity,
+        visualDensity: VisualDensity.standard,
         extensions: [BrandTokens.luxsav()],
       ),
       primary: LuxColors.green,
@@ -325,7 +331,13 @@ class AppTheme {
       surface: backgroundColor,
       error: redErrorColor,
     );
-    final ThemeData base = ThemeData.dark();
+    // Built as on Android whatever the phone, so an iPhone gets exactly what
+    // an Android phone gets: the same text styles and the same tap ripple
+    // (these are fixed when a theme is made, from the platform it is made for).
+    final ThemeData base = ThemeData(
+      brightness: Brightness.dark,
+      platform: TargetPlatform.android,
+    );
 
     return _branded(
       base.copyWith(
@@ -341,7 +353,7 @@ class AppTheme {
         textTheme: _buildTextTheme(base.textTheme),
         primaryTextTheme: _buildTextTheme(base.textTheme),
         platform: TargetPlatform.iOS,
-        visualDensity: VisualDensity.adaptivePlatformDensity,
+        visualDensity: VisualDensity.standard,
         extensions: [BrandTokens.luxsav()],
       ),
       primary: LuxColors.gold,

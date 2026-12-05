@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:luxsav_companion/constants/luxsav_brand.dart';
 import 'package:luxsav_companion/constants/text_styles.dart';
@@ -310,7 +311,10 @@ class _PlaceChip extends StatelessWidget {
     selected: selected,
     label: label,
     child: GestureDetector(
-      onTap: onTap,
+      onTap: () {
+        HapticFeedback.selectionClick();
+        onTap();
+      },
       behavior: HitTestBehavior.opaque,
       child: SizedBox(
         width: 74,
@@ -385,7 +389,10 @@ class _SortBar extends StatelessWidget {
             button: true,
             selected: s == value,
             child: GestureDetector(
-              onTap: () => onChanged(s),
+              onTap: () {
+                HapticFeedback.selectionClick();
+                onChanged(s);
+              },
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 180),
                 padding: const EdgeInsets.symmetric(

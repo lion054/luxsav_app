@@ -1,5 +1,6 @@
 import 'package:barcode_widget/barcode_widget.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:luxsav_companion/constants/brand_tokens.dart';
@@ -69,6 +70,8 @@ class _ScanPassScreenState extends State<ScanPassScreen> {
   }
 
   Future<void> _take(String value, String format) async {
+    // The firm click of a ticket read, the way a wallet confirms a scan.
+    HapticFeedback.mediumImpact();
     setState(() => _busy = true);
     await _camera?.stop();
     final passes = ScannedPassesController.find();

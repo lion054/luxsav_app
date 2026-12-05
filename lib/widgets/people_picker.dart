@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:luxsav_companion/constants/brand_tokens.dart';
 import 'package:luxsav_companion/constants/text_styles.dart';
@@ -141,7 +142,12 @@ class _Face extends StatelessWidget {
       label: label,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: enabled ? onTap : null,
+        onTap: enabled
+            ? () {
+                HapticFeedback.selectionClick();
+                onTap();
+              }
+            : null,
         child: Opacity(
           opacity: enabled ? 1 : 0.4,
           child: SizedBox(
@@ -230,7 +236,10 @@ class _AddFace extends StatelessWidget {
       label: Loc.alized.add_companion,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: onTap,
+        onTap: () {
+          HapticFeedback.selectionClick();
+          onTap();
+        },
         child: SizedBox(
           width: 72,
           child: Column(
@@ -282,7 +291,10 @@ class _GroupChip extends StatelessWidget {
       selected: selected,
       label: '$name, ${people.length}',
       child: GestureDetector(
-        onTap: onTap,
+        onTap: () {
+          HapticFeedback.selectionClick();
+          onTap();
+        },
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
           padding: const EdgeInsets.fromLTRB(6, 6, 14, 6),
