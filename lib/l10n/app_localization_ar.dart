@@ -3940,4 +3940,156 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get wallet_passes => 'Your other tickets';
+
+  @override
+  String wallet_on_way(String name) {
+    return '$name في الطريق لاصطحابك';
+  }
+
+  @override
+  String wallet_meet_at(String place) {
+    return 'نقطة اللقاء: $place';
+  }
+
+  @override
+  String wallet_room(String room) {
+    return 'غرفتك: $room';
+  }
+
+  @override
+  String wallet_guide(String name) {
+    return 'مرشدك: $name';
+  }
+
+  @override
+  String wallet_driver(String name) {
+    return 'سائقك: $name';
+  }
+
+  @override
+  String wallet_vehicle(String name) {
+    return 'مركبتك: $name';
+  }
+
+  @override
+  String wallet_pass_until(String name, String date) {
+    return '$name، صالح حتى $date';
+  }
+
+  @override
+  String wallet_pass_rides(int n) {
+    return 'الرحلات المتبقية: $n';
+  }
+
+  @override
+  String wallet_parking(String text) {
+    return 'المواقف: $text';
+  }
+
+  @override
+  String wallet_wifi(String name, String password) {
+    return 'الواي فاي: $name · $password';
+  }
+
+  @override
+  String wallet_wifi_open(String name) {
+    return 'الواي فاي: $name';
+  }
+
+  @override
+  String get wallet_wifi_copied => 'تم نسخ كلمة مرور الواي فاي';
+
+  @override
+  String get wallet_arrival_prompt => 'أخبرنا بموعد وصولك وأضف جوازات السفر';
+
+  @override
+  String wallet_arrival_status(String time, int n, int total) {
+    return 'الوصول نحو $time · $n من $total هويات';
+  }
+
+  @override
+  String wallet_picked_up(String time) {
+    return 'تم الاصطحاب في $time';
+  }
+
+  @override
+  String wallet_dropped_off(String time) {
+    return 'تم التوصيل في $time';
+  }
+
+  @override
+  String get tip_team => 'إكرامية للفريق';
+
+  @override
+  String get tip_sub => 'كل سنت يذهب إلى المرشد والسائق اللذين اعتنيا بك.';
+
+  @override
+  String get tip_other => 'مبلغ آخر';
+
+  @override
+  String tip_send(String amount) {
+    return 'إكرامية $amount';
+  }
+
+  @override
+  String tip_given(String amount) {
+    return 'قدّمت إكرامية $amount. شكراً!';
+  }
+
+  @override
+  String get tip_thanks => 'شكراً! يصل إلى الفريق بعد الدفع.';
+
+  @override
+  String get timeline_title => 'خطوة بخطوة';
+
+  @override
+  String get tl_paid => 'مدفوع';
+
+  @override
+  String tl_guide(String name) {
+    return 'مرشدك: $name';
+  }
+
+  @override
+  String tl_driver(String name) {
+    return 'سائقك: $name';
+  }
+
+  @override
+  String get tl_team_wait => 'جارٍ تأكيد مرشدك';
+
+  @override
+  String get tl_brief => 'مساء اليوم السابق: التفاصيل';
+
+  @override
+  String get tl_on_the_way_done => 'انطلق سائقك';
+
+  @override
+  String get tl_on_the_way => 'سيخبرك سائقك عند انطلاقه';
+
+  @override
+  String get tl_checked_in => 'تم تسجيل الوصول';
+
+  @override
+  String get tl_check_in => 'تسجيل الوصول';
+
+  @override
+  String get tl_missed => 'لم نجدك. اتصل بنا إن كنت في الطريق.';
+
+  @override
+  String get tl_finished => 'انتهى';
+
+  @override
+  String get tl_review => 'قيّمها واشكر الفريق';
+
+  @override
+  String get tl_reviewed => 'تم التقييم. شكراً!';
+
+  @override
+  String get tl_partners => 'أيضاً في رحلتك';
+
+  @override
+  String tl_partner_by(String service, String company) {
+    return '$service مع $company';
+  }
 }

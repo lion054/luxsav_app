@@ -1010,7 +1010,7 @@ class _NearYouCardState extends State<NearYouCard> {
                 padding: const EdgeInsets.all(12),
                 color: Colors.white,
                 child: QrImageView(
-                  data: v.reference,
+                  data: v.qrData,
                   size: 200,
                   backgroundColor: Colors.white,
                   padding: EdgeInsets.zero,
@@ -1018,7 +1018,7 @@ class _NearYouCardState extends State<NearYouCard> {
               ),
               const SizedBox(height: 12),
               Text(
-                '${Loc.alized.booking_reference}: ${v.reference}',
+                '${Loc.alized.booking_reference}: ${v.shown}',
                 style: TextStyles(ctx).description().copyWith(fontSize: 12.5),
               ),
             ],

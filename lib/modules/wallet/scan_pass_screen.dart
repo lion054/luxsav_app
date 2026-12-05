@@ -85,9 +85,11 @@ class _ScanPassScreenState extends State<ScanPassScreen> {
       final token = Get.isRegistered<AccountController>()
           ? Get.find<AccountController>().token
           : null;
-      if (token != null && RegExp(r'^[A-Za-z0-9-]{4,40}$').hasMatch(value)) {
+      // A LuxSav ticket's link holds the booking's short reference.
+      final code = LiveWalletController.ticketRefOf(value) ?? value.trim();
+      if (token != null && RegExp(r'^[A-Za-z0-9-]{4,40}$').hasMatch(code)) {
         try {
-          final b = await CustomerApi.booking(token, value.trim());
+          final b = await CustomerApi.booking(token, code);
           if (b.voucher != null) {
             await wallet.adopt(b);
             return _done(Loc.alized.wallet_scan_booking_added);

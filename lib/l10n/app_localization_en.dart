@@ -3941,4 +3941,158 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wallet_passes => 'Your other tickets';
+
+  @override
+  String wallet_on_way(String name) {
+    return '$name is on the way to collect you';
+  }
+
+  @override
+  String wallet_meet_at(String place) {
+    return 'Meet at: $place';
+  }
+
+  @override
+  String wallet_room(String room) {
+    return 'Your room: $room';
+  }
+
+  @override
+  String wallet_guide(String name) {
+    return 'Your guide: $name';
+  }
+
+  @override
+  String wallet_driver(String name) {
+    return 'Your driver: $name';
+  }
+
+  @override
+  String wallet_vehicle(String name) {
+    return 'Your vehicle: $name';
+  }
+
+  @override
+  String wallet_pass_until(String name, String date) {
+    return '$name, good until $date';
+  }
+
+  @override
+  String wallet_pass_rides(int n) {
+    return '$n rides left';
+  }
+
+  @override
+  String wallet_parking(String text) {
+    return 'Parking: $text';
+  }
+
+  @override
+  String wallet_wifi(String name, String password) {
+    return 'Wi-Fi: $name · $password';
+  }
+
+  @override
+  String wallet_wifi_open(String name) {
+    return 'Wi-Fi: $name';
+  }
+
+  @override
+  String get wallet_wifi_copied => 'Wi-Fi password copied';
+
+  @override
+  String get wallet_arrival_prompt =>
+      'Tell us when you arrive and add your passports';
+
+  @override
+  String wallet_arrival_status(String time, int n, int total) {
+    return 'Arriving about $time · $n of $total IDs in';
+  }
+
+  @override
+  String wallet_picked_up(String time) {
+    return 'Picked up at $time';
+  }
+
+  @override
+  String wallet_dropped_off(String time) {
+    return 'Dropped off at $time';
+  }
+
+  @override
+  String get tip_team => 'Tip the team';
+
+  @override
+  String get tip_sub =>
+      'Every cent goes to the guide and driver who looked after you.';
+
+  @override
+  String get tip_other => 'Other amount';
+
+  @override
+  String tip_send(String amount) {
+    return 'Tip $amount';
+  }
+
+  @override
+  String tip_given(String amount) {
+    return 'You tipped $amount. Thank you!';
+  }
+
+  @override
+  String get tip_thanks => 'Thank you! The team gets it once it is paid.';
+
+  @override
+  String get timeline_title => 'Step by step';
+
+  @override
+  String get tl_paid => 'Paid';
+
+  @override
+  String tl_guide(String name) {
+    return 'Your guide: $name';
+  }
+
+  @override
+  String tl_driver(String name) {
+    return 'Your driver: $name';
+  }
+
+  @override
+  String get tl_team_wait => 'Your guide is being confirmed';
+
+  @override
+  String get tl_brief => 'The evening before: your brief';
+
+  @override
+  String get tl_on_the_way_done => 'Your driver set off';
+
+  @override
+  String get tl_on_the_way => 'Your driver tells you when they set off';
+
+  @override
+  String get tl_checked_in => 'Checked in';
+
+  @override
+  String get tl_check_in => 'Check in';
+
+  @override
+  String get tl_missed => 'We missed you. Call us if you are on your way.';
+
+  @override
+  String get tl_finished => 'Finished';
+
+  @override
+  String get tl_review => 'Rate it and thank the team';
+
+  @override
+  String get tl_reviewed => 'Rated. Thank you!';
+
+  @override
+  String get tl_partners => 'Also on your trip';
+
+  @override
+  String tl_partner_by(String service, String company) {
+    return '$service with $company';
+  }
 }

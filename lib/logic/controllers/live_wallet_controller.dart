@@ -77,13 +77,32 @@ class LiveWalletController extends GetxController {
   /// The ticket whose code is [code] (as a gate scans it), if it is one of
   /// the traveller's.
   Voucher? byCode(String code) {
-    final c = code.trim().toUpperCase();
+    final raw = code.trim();
+    final c = raw.toUpperCase();
+    final ref = ticketRefOf(raw);
+    String bare(String s) => s.replaceAll('-', '').toUpperCase();
     for (final b in _bookings) {
-      if (b.voucher != null && b.voucher!.code.toUpperCase() == c) {
+      final v = b.voucher;
+      if (v == null) continue;
+      if (v.code.toUpperCase() == c ||
+          (v.ticketUrl != null && v.ticketUrl == raw) ||
+          (v.ref != null && bare(v.ref!) == bare(ref ?? raw))) {
         return Voucher.fromBooking(b);
       }
     }
     return null;
+  }
+
+  /// The booking a scanned text names: the short reference in a ticket's
+  /// link (".../t/KDR4821/x7Qe2xLp9a"), a bare reference ("KDR-4821"), or
+  /// null when it is neither (then it may still be a long booking code).
+  static String? ticketRefOf(String text) {
+    final link = RegExp(
+      r'/t/([A-Za-z]{3}-?[0-9]{4}|[a-fA-F0-9]{32})/[A-Za-z0-9]{10}',
+    ).firstMatch(text);
+    if (link != null) return link[1];
+    final ref = RegExp(r'^[A-Za-z]{3}-?[0-9]{4}$').firstMatch(text.trim());
+    return ref?[0];
   }
 
   /// Takes in one booking read from the portal (found by its code), so its

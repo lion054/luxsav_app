@@ -2359,5 +2359,191 @@
       }
     }
   },
-  "wallet_passes": "Your other tickets"
+  "wallet_passes": "Your other tickets",
+  "wallet_on_way": "{name} is on the way to collect you",
+  "@wallet_on_way": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "wallet_meet_at": "Meet at: {place}",
+  "@wallet_meet_at": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "wallet_room": "Your room: {room}",
+  "@wallet_room": {
+    "placeholders": {
+      "room": {
+        "type": "String"
+      }
+    }
+  },
+  "wallet_guide": "Your guide: {name}",
+  "@wallet_guide": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "wallet_driver": "Your driver: {name}",
+  "@wallet_driver": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "wallet_vehicle": "Your vehicle: {name}",
+  "@wallet_vehicle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "wallet_pass_until": "{name}, good until {date}",
+  "@wallet_pass_until": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "wallet_pass_rides": "{n} rides left",
+  "@wallet_pass_rides": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "wallet_parking": "Parking: {text}",
+  "@wallet_parking": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "wallet_wifi": "Wi-Fi: {name} · {password}",
+  "@wallet_wifi": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "password": {
+        "type": "String"
+      }
+    }
+  },
+  "wallet_wifi_open": "Wi-Fi: {name}",
+  "@wallet_wifi_open": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "wallet_wifi_copied": "Wi-Fi password copied",
+  "wallet_arrival_prompt": "Tell us when you arrive and add your passports",
+  "wallet_arrival_status": "Arriving about {time} · {n} of {total} IDs in",
+  "@wallet_arrival_status": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "wallet_picked_up": "Picked up at {time}",
+  "@wallet_picked_up": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "wallet_dropped_off": "Dropped off at {time}",
+  "@wallet_dropped_off": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "tip_team": "Tip the team",
+  "tip_sub": "Every cent goes to the guide and driver who looked after you.",
+  "tip_other": "Other amount",
+  "tip_send": "Tip {amount}",
+  "@tip_send": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "tip_given": "You tipped {amount}. Thank you!",
+  "@tip_given": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "tip_thanks": "Thank you! The team gets it once it is paid.",
+  "timeline_title": "Step by step",
+  "tl_paid": "Paid",
+  "tl_guide": "Your guide: {name}",
+  "@tl_guide": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tl_driver": "Your driver: {name}",
+  "@tl_driver": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tl_team_wait": "Your guide is being confirmed",
+  "tl_brief": "The evening before: your brief",
+  "tl_on_the_way_done": "Your driver set off",
+  "tl_on_the_way": "Your driver tells you when they set off",
+  "tl_checked_in": "Checked in",
+  "tl_check_in": "Check in",
+  "tl_missed": "We missed you. Call us if you are on your way.",
+  "tl_finished": "Finished",
+  "tl_review": "Rate it and thank the team",
+  "tl_reviewed": "Rated. Thank you!",
+  "tl_partners": "Also on your trip",
+  "tl_partner_by": "{service} with {company}",
+  "@tl_partner_by": {
+    "placeholders": {
+      "service": {
+        "type": "String"
+      },
+      "company": {
+        "type": "String"
+      }
+    }
+  }
 }

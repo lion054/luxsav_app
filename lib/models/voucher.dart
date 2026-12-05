@@ -16,9 +16,30 @@ class Voucher {
     this.pickup,
     this.checkedIn = false,
     this.live = false,
+    this.ref,
+    this.link,
+    this.details,
   });
 
+  /// The team, the driver on the way, the meeting point, the pass and the
+  /// room, when the portal gave them.
+  final BookingVoucher? details;
+
   final String reference;
+
+  /// The short reference printed under the code ("KDR-4821"), when the
+  /// portal gave one.
+  final String? ref;
+
+  /// The ticket's link, when the portal gave one.
+  final String? link;
+
+  /// What the QR code holds: the ticket's link, so any phone camera opens
+  /// the ticket (and LuxSav's team the check-in card).
+  String get qrData => link ?? reference;
+
+  /// What is written under the code and read out at the desk.
+  String get shown => ref ?? reference;
   final ServiceItem service;
 
   /// "Sat 14 Nov · Morning 08:30", or the stay's dates.
@@ -70,6 +91,9 @@ class Voucher {
       pickup: v.pickup,
       checkedIn: v.checkedIn,
       live: true,
+      ref: v.ref,
+      link: v.ticketUrl,
+      details: v,
     );
   }
 

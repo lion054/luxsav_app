@@ -3928,4 +3928,156 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get wallet_passes => 'Your other tickets';
+
+  @override
+  String wallet_on_way(String name) {
+    return '$nameがお迎えに向かっています';
+  }
+
+  @override
+  String wallet_meet_at(String place) {
+    return '集合場所：$place';
+  }
+
+  @override
+  String wallet_room(String room) {
+    return 'お部屋：$room';
+  }
+
+  @override
+  String wallet_guide(String name) {
+    return 'ガイド：$name';
+  }
+
+  @override
+  String wallet_driver(String name) {
+    return 'ドライバー：$name';
+  }
+
+  @override
+  String wallet_vehicle(String name) {
+    return '車両：$name';
+  }
+
+  @override
+  String wallet_pass_until(String name, String date) {
+    return '$name（$dateまで有効）';
+  }
+
+  @override
+  String wallet_pass_rides(int n) {
+    return '残り$n回';
+  }
+
+  @override
+  String wallet_parking(String text) {
+    return '駐車場：$text';
+  }
+
+  @override
+  String wallet_wifi(String name, String password) {
+    return 'Wi-Fi：$name・$password';
+  }
+
+  @override
+  String wallet_wifi_open(String name) {
+    return 'Wi-Fi：$name';
+  }
+
+  @override
+  String get wallet_wifi_copied => 'Wi-Fiのパスワードをコピーしました';
+
+  @override
+  String get wallet_arrival_prompt => '到着時間とパスポート情報を入力してください';
+
+  @override
+  String wallet_arrival_status(String time, int n, int total) {
+    return '$time頃到着・身分証$total件中$n件';
+  }
+
+  @override
+  String wallet_picked_up(String time) {
+    return '$timeにお迎え済み';
+  }
+
+  @override
+  String wallet_dropped_off(String time) {
+    return '$timeにお送り済み';
+  }
+
+  @override
+  String get tip_team => 'チームにチップを贈る';
+
+  @override
+  String get tip_sub => 'チップは全額、担当したガイドとドライバーに届きます。';
+
+  @override
+  String get tip_other => 'その他の金額';
+
+  @override
+  String tip_send(String amount) {
+    return '$amountを贈る';
+  }
+
+  @override
+  String tip_given(String amount) {
+    return '$amountのチップをありがとうございます！';
+  }
+
+  @override
+  String get tip_thanks => 'ありがとうございます！お支払い後にチームへ届きます。';
+
+  @override
+  String get timeline_title => 'ステップごと';
+
+  @override
+  String get tl_paid => 'お支払い済み';
+
+  @override
+  String tl_guide(String name) {
+    return 'ガイド：$name';
+  }
+
+  @override
+  String tl_driver(String name) {
+    return 'ドライバー：$name';
+  }
+
+  @override
+  String get tl_team_wait => 'ガイドを手配中です';
+
+  @override
+  String get tl_brief => '前日の夕方：ご案内';
+
+  @override
+  String get tl_on_the_way_done => 'ドライバーが出発しました';
+
+  @override
+  String get tl_on_the_way => 'ドライバーが出発時にお知らせします';
+
+  @override
+  String get tl_checked_in => 'チェックイン済み';
+
+  @override
+  String get tl_check_in => 'チェックイン';
+
+  @override
+  String get tl_missed => 'お会いできませんでした。向かっている場合はお電話ください。';
+
+  @override
+  String get tl_finished => '終了';
+
+  @override
+  String get tl_review => '評価してチームにお礼を';
+
+  @override
+  String get tl_reviewed => '評価ありがとうございます！';
+
+  @override
+  String get tl_partners => '旅程のその他の予定';
+
+  @override
+  String tl_partner_by(String service, String company) {
+    return '$companyの$service';
+  }
 }

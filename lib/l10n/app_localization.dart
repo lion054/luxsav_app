@@ -6707,6 +6707,234 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your other tickets'**
   String get wallet_passes;
+
+  /// No description provided for @wallet_on_way.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is on the way to collect you'**
+  String wallet_on_way(String name);
+
+  /// No description provided for @wallet_meet_at.
+  ///
+  /// In en, this message translates to:
+  /// **'Meet at: {place}'**
+  String wallet_meet_at(String place);
+
+  /// No description provided for @wallet_room.
+  ///
+  /// In en, this message translates to:
+  /// **'Your room: {room}'**
+  String wallet_room(String room);
+
+  /// No description provided for @wallet_guide.
+  ///
+  /// In en, this message translates to:
+  /// **'Your guide: {name}'**
+  String wallet_guide(String name);
+
+  /// No description provided for @wallet_driver.
+  ///
+  /// In en, this message translates to:
+  /// **'Your driver: {name}'**
+  String wallet_driver(String name);
+
+  /// No description provided for @wallet_vehicle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your vehicle: {name}'**
+  String wallet_vehicle(String name);
+
+  /// No description provided for @wallet_pass_until.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, good until {date}'**
+  String wallet_pass_until(String name, String date);
+
+  /// No description provided for @wallet_pass_rides.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} rides left'**
+  String wallet_pass_rides(int n);
+
+  /// No description provided for @wallet_parking.
+  ///
+  /// In en, this message translates to:
+  /// **'Parking: {text}'**
+  String wallet_parking(String text);
+
+  /// No description provided for @wallet_wifi.
+  ///
+  /// In en, this message translates to:
+  /// **'Wi-Fi: {name} · {password}'**
+  String wallet_wifi(String name, String password);
+
+  /// No description provided for @wallet_wifi_open.
+  ///
+  /// In en, this message translates to:
+  /// **'Wi-Fi: {name}'**
+  String wallet_wifi_open(String name);
+
+  /// No description provided for @wallet_wifi_copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Wi-Fi password copied'**
+  String get wallet_wifi_copied;
+
+  /// No description provided for @wallet_arrival_prompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us when you arrive and add your passports'**
+  String get wallet_arrival_prompt;
+
+  /// No description provided for @wallet_arrival_status.
+  ///
+  /// In en, this message translates to:
+  /// **'Arriving about {time} · {n} of {total} IDs in'**
+  String wallet_arrival_status(String time, int n, int total);
+
+  /// No description provided for @wallet_picked_up.
+  ///
+  /// In en, this message translates to:
+  /// **'Picked up at {time}'**
+  String wallet_picked_up(String time);
+
+  /// No description provided for @wallet_dropped_off.
+  ///
+  /// In en, this message translates to:
+  /// **'Dropped off at {time}'**
+  String wallet_dropped_off(String time);
+
+  /// No description provided for @tip_team.
+  ///
+  /// In en, this message translates to:
+  /// **'Tip the team'**
+  String get tip_team;
+
+  /// No description provided for @tip_sub.
+  ///
+  /// In en, this message translates to:
+  /// **'Every cent goes to the guide and driver who looked after you.'**
+  String get tip_sub;
+
+  /// No description provided for @tip_other.
+  ///
+  /// In en, this message translates to:
+  /// **'Other amount'**
+  String get tip_other;
+
+  /// No description provided for @tip_send.
+  ///
+  /// In en, this message translates to:
+  /// **'Tip {amount}'**
+  String tip_send(String amount);
+
+  /// No description provided for @tip_given.
+  ///
+  /// In en, this message translates to:
+  /// **'You tipped {amount}. Thank you!'**
+  String tip_given(String amount);
+
+  /// No description provided for @tip_thanks.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you! The team gets it once it is paid.'**
+  String get tip_thanks;
+
+  /// No description provided for @timeline_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Step by step'**
+  String get timeline_title;
+
+  /// No description provided for @tl_paid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get tl_paid;
+
+  /// No description provided for @tl_guide.
+  ///
+  /// In en, this message translates to:
+  /// **'Your guide: {name}'**
+  String tl_guide(String name);
+
+  /// No description provided for @tl_driver.
+  ///
+  /// In en, this message translates to:
+  /// **'Your driver: {name}'**
+  String tl_driver(String name);
+
+  /// No description provided for @tl_team_wait.
+  ///
+  /// In en, this message translates to:
+  /// **'Your guide is being confirmed'**
+  String get tl_team_wait;
+
+  /// No description provided for @tl_brief.
+  ///
+  /// In en, this message translates to:
+  /// **'The evening before: your brief'**
+  String get tl_brief;
+
+  /// No description provided for @tl_on_the_way_done.
+  ///
+  /// In en, this message translates to:
+  /// **'Your driver set off'**
+  String get tl_on_the_way_done;
+
+  /// No description provided for @tl_on_the_way.
+  ///
+  /// In en, this message translates to:
+  /// **'Your driver tells you when they set off'**
+  String get tl_on_the_way;
+
+  /// No description provided for @tl_checked_in.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked in'**
+  String get tl_checked_in;
+
+  /// No description provided for @tl_check_in.
+  ///
+  /// In en, this message translates to:
+  /// **'Check in'**
+  String get tl_check_in;
+
+  /// No description provided for @tl_missed.
+  ///
+  /// In en, this message translates to:
+  /// **'We missed you. Call us if you are on your way.'**
+  String get tl_missed;
+
+  /// No description provided for @tl_finished.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished'**
+  String get tl_finished;
+
+  /// No description provided for @tl_review.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate it and thank the team'**
+  String get tl_review;
+
+  /// No description provided for @tl_reviewed.
+  ///
+  /// In en, this message translates to:
+  /// **'Rated. Thank you!'**
+  String get tl_reviewed;
+
+  /// No description provided for @tl_partners.
+  ///
+  /// In en, this message translates to:
+  /// **'Also on your trip'**
+  String get tl_partners;
+
+  /// No description provided for @tl_partner_by.
+  ///
+  /// In en, this message translates to:
+  /// **'{service} with {company}'**
+  String tl_partner_by(String service, String company);
 }
 
 class _AppLocalizationsDelegate

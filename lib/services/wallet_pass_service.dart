@@ -45,12 +45,12 @@ class WalletPassBuilder {
     'textModulesData': [
       {'id': 'when', 'header': 'When', 'body': v.when},
       {'id': 'who', 'header': 'Who', 'body': v.who},
-      {'id': 'ref', 'header': 'Booking reference', 'body': v.reference},
+      {'id': 'ref', 'header': 'Booking reference', 'body': v.shown},
     ],
     'barcode': {
       'type': 'QR_CODE',
-      'value': v.reference,
-      'alternateText': v.reference,
+      'value': v.qrData,
+      'alternateText': v.shown,
     },
   };
 
@@ -80,9 +80,9 @@ class WalletPassBuilder {
     'barcodes': [
       {
         'format': 'PKBarcodeFormatQR',
-        'message': v.reference,
+        'message': v.qrData,
         'messageEncoding': 'iso-8859-1',
-        'altText': v.reference,
+        'altText': v.shown,
       },
     ],
     'eventTicket': {
@@ -97,7 +97,7 @@ class WalletPassBuilder {
         {'key': 'trip', 'label': 'TRIP', 'value': plan.title},
       ],
       'backFields': [
-        {'key': 'ref', 'label': 'Booking reference', 'value': v.reference},
+        {'key': 'ref', 'label': 'Booking reference', 'value': v.shown},
       ],
     },
   };

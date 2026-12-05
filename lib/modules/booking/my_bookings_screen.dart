@@ -11,6 +11,7 @@ import 'package:luxsav_companion/constants/text_styles.dart';
 import 'package:luxsav_companion/constants/themes.dart';
 import 'package:luxsav_companion/language/app_localizations.dart';
 import 'package:luxsav_companion/logic/controllers/account_controller.dart';
+import 'package:luxsav_companion/modules/booking/booking_timeline.dart';
 import 'package:luxsav_companion/modules/booking/payment_wait_sheet.dart';
 import 'package:luxsav_companion/modules/discover/discover_widgets.dart';
 import 'package:luxsav_companion/logic/controllers/currency_controller.dart';
@@ -118,6 +119,37 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
     await _load();
   }
 
+  /// A tip for the team, paid on the business's own payment page.
+  Future<void> _tip(PortalBooking b) async {
+    final token = _token;
+    final v = b.voucher;
+    if (token == null || v == null) return;
+    final amount = await showModalBottomSheet<double>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppTheme.backgroundColor,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (_) =>
+          _TipSheet(currency: b.currency, suggested: v.tipSuggested),
+    );
+    if (amount == null || amount <= 0 || !mounted) return;
+    setState(() => _busy.add(b.code));
+    try {
+      final step = await CustomerApi.tip(token, b.code, amount);
+      if (!mounted) return;
+      final opened = await PaymentPage.open(step.url);
+      if (!mounted) return;
+      _snack(opened ? Loc.alized.tip_thanks : Loc.alized.payment_open_failed);
+    } on CustomerApiException catch (e) {
+      if (mounted) _snack(e.message);
+    } finally {
+      if (mounted) setState(() => _busy.remove(b.code));
+    }
+    await _load();
+  }
+
   Future<void> _cancel(PortalBooking b) async {
     final token = _token;
     if (token == null) return;
@@ -193,6 +225,7 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
               onPay: () => _pay(b),
               onCancel: () => _cancel(b),
               onRate: () => _rate(b),
+              onTip: () => _tip(b),
             ),
             const SizedBox(height: 14),
           ],
@@ -208,8 +241,10 @@ class _BookingCard extends StatelessWidget {
     required this.onPay,
     required this.onCancel,
     required this.onRate,
+    required this.onTip,
   });
 
+  final VoidCallback onTip;
   final PortalBooking booking;
   final bool busy;
   final VoidCallback onPay;
@@ -293,6 +328,11 @@ class _BookingCard extends StatelessWidget {
             '${Loc.alized.booking_reference} ${b.reference}',
             style: TextStyles(context).description().copyWith(fontSize: 12.5),
           ),
+          if (b.status != BookingStatus.cancelled &&
+              BookingTimeline.shows(b.voucher)) ...[
+            const SizedBox(height: 14),
+            BookingTimeline(voucher: b.voucher!),
+          ],
           const SizedBox(height: 10),
           Text(
             CurrencyController.charged(b.total, b.currency),
@@ -354,6 +394,24 @@ class _BookingCard extends StatelessWidget {
               onTap: busy ? null : onRate,
             ),
           ],
+          if (b.voucher?.canTip ?? false) ...[
+            const SizedBox(height: 12),
+            CommonButton(
+              buttonText: Loc.alized.tip_team,
+              isOutlined: true,
+              isClickable: !busy,
+              onTap: busy ? null : onTip,
+            ),
+          ],
+          if ((b.voucher?.tipGiven ?? 0) > 0) ...[
+            const SizedBox(height: 8),
+            Text(
+              Loc.alized.tip_given(
+                CurrencyController.charged(b.voucher!.tipGiven, b.currency),
+              ),
+              style: TextStyles(context).description().copyWith(fontSize: 13),
+            ),
+          ],
           if (b.status.isOpen) ...[
             const SizedBox(height: 12),
             CommonButton(
@@ -375,6 +433,108 @@ class _BookingCard extends StatelessWidget {
                 ),
               ),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+/// How much to tip: the amounts the business suggests, or another.
+class _TipSheet extends StatefulWidget {
+  const _TipSheet({required this.currency, required this.suggested});
+
+  final String currency;
+  final List<int> suggested;
+
+  @override
+  State<_TipSheet> createState() => _TipSheetState();
+}
+
+class _TipSheetState extends State<_TipSheet> {
+  late double? _amount = widget.suggested.length > 1
+      ? widget.suggested[1].toDouble()
+      : (widget.suggested.isNotEmpty
+            ? widget.suggested.first.toDouble()
+            : null);
+  final _other = TextEditingController();
+
+  @override
+  void dispose() {
+    _other.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = Loc.alized;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        20,
+        20,
+        20,
+        20 + MediaQuery.viewInsetsOf(context).bottom,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            l.tip_team,
+            style: TextStyles(context).bold().copyWith(fontSize: 20),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            l.tip_sub,
+            style: TextStyles(context).description().copyWith(fontSize: 14),
+          ),
+          const SizedBox(height: 16),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final a in widget.suggested)
+                ChoiceChip(
+                  label: Text(
+                    CurrencyController.charged(a.toDouble(), widget.currency),
+                  ),
+                  selected: _other.text.isEmpty && _amount == a.toDouble(),
+                  selectedColor: LuxColors.green,
+                  labelStyle: TextStyle(
+                    color: _other.text.isEmpty && _amount == a.toDouble()
+                        ? Colors.white
+                        : null,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  onSelected: (_) => setState(() {
+                    _other.clear();
+                    _amount = a.toDouble();
+                  }),
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _other,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: InputDecoration(
+              labelText: l.tip_other,
+              suffixText: widget.currency,
+            ),
+            onChanged: (t) =>
+                setState(() => _amount = double.tryParse(t.trim())),
+          ),
+          const SizedBox(height: 16),
+          CommonButton(
+            buttonText: l.tip_send(
+              _amount == null
+                  ? ''
+                  : CurrencyController.charged(_amount!, widget.currency),
+            ),
+            isClickable: (_amount ?? 0) >= 1,
+            onTap: (_amount ?? 0) >= 1
+                ? () => Navigator.pop(context, _amount)
+                : null,
+          ),
         ],
       ),
     );

@@ -122,8 +122,10 @@ class PortalBooking {
 
   /// What the traveller quotes: the first characters of the portal's code, in
   /// capitals, which is enough to find it and short enough to read out.
+  /// The portal's short reference once paid ("KDR-4821").
   String get reference =>
-      code.length <= 8 ? code : code.substring(0, 8).toUpperCase();
+      voucher?.ref ??
+      (code.length <= 8 ? code : code.substring(0, 8).toUpperCase());
 
   factory PortalBooking.fromJson(Map<String, dynamic> j) {
     final service = (j['service'] as Map?) ?? const {};
@@ -166,13 +168,95 @@ class PortalBooking {
 class BookingVoucher {
   const BookingVoucher({
     required this.code,
+    this.ref,
+    this.ticketUrl,
     this.startTime,
     this.pickup,
     this.returnTo,
     this.checkedInAt,
+    this.team = const [],
+    this.onTheWay,
+    this.meetAt,
+    this.meetMapUrl,
+    this.passName,
+    this.passUntil,
+    this.ridesLeft,
+    this.room,
+    this.parking,
+    this.wifiName,
+    this.wifiPassword,
+    this.arrivalEta,
+    this.idsGiven = 0,
+    this.partySize = 0,
+    this.detailsUrl,
+    this.pickedUpAt,
+    this.droppedOffAt,
+    this.canTip = false,
+    this.tipGiven = 0,
+    this.tipSuggested = const [],
+    this.timeline = const [],
+    this.partners = const [],
   });
 
+  /// The booking step by step (paid, guide, brief, driver on the way,
+  /// checked in, finished, review), as the business recorded it.
+  final List<TimelineStep> timeline;
+
+  /// Parts of the trip another company delivers (a cruise, a lunch).
+  final List<PartnerStop> partners;
+
+  /// Where to park, for guests who come on their own.
+  final String? parking;
+
+  /// A stay's Wi-Fi, shown once they are checked in.
+  final String? wifiName;
+  final String? wifiPassword;
+
+  /// Before a stay: the arrival time given, how many of the party have their
+  /// passport or ID in, and the link to add them.
+  final String? arrivalEta;
+  final int idsGiven;
+  final int partySize;
+  final String? detailsUrl;
+
+  /// A transfer's two moments.
+  final DateTime? pickedUpAt;
+  final DateTime? droppedOffAt;
+
+  /// Tipping the team: whether it can be done now, what was given, and the
+  /// amounts to offer.
+  final bool canTip;
+  final double tipGiven;
+  final List<int> tipSuggested;
+
   final String code;
+
+  /// Who looks after them: guide, driver and vehicle (with its plate).
+  final List<TicketPerson> team;
+
+  /// Who is on the way to collect them ("Tendai · Toyota Quantum"), while
+  /// they are on the way.
+  final String? onTheWay;
+
+  /// Where to meet when nobody collects them, and its map link.
+  final String? meetAt;
+  final String? meetMapUrl;
+
+  /// A transport pass held on the trip: its name, its last day, and the
+  /// rides left (null: unlimited).
+  final String? passName;
+  final DateTime? passUntil;
+  final int? ridesLeft;
+
+  /// The room a stay holds, once the front desk has given one.
+  final String? room;
+
+  /// The short reference people read out ("KDR-4821").
+  final String? ref;
+
+  /// What the ticket's QR code holds: the ticket's link. Staff who scan it
+  /// get the check-in card; anyone else sees the ticket.
+  final String? ticketUrl;
 
   /// "16:30"
   final String? startTime;
@@ -186,14 +270,158 @@ class BookingVoucher {
     String? text(Object? v) => v is String && v.trim().isNotEmpty ? v : null;
     return BookingVoucher(
       code: '${j['code']}',
+      ref: text(j['ref']),
+      ticketUrl: text(j['ticket_url']),
       startTime: text(j['start_time']),
       pickup: text(j['pickup']),
       returnTo: text(j['return_to']),
       checkedInAt: j['checked_in_at'] is String
           ? DateTime.tryParse(j['checked_in_at'] as String)
           : null,
+      team: [
+        for (final t in (j['team'] is List ? j['team'] as List : const []))
+          if (t is Map && text(t['name']) != null)
+            TicketPerson(
+              kind: t['type'] == 'vehicle'
+                  ? 'vehicle'
+                  : t['role'] == 'driver'
+                  ? 'driver'
+                  : 'guide',
+              name: [
+                text(t['name']),
+                text(t['plate']),
+              ].whereType<String>().join(' · '),
+              photoUrl: text(t['photo_url']),
+            ),
+      ],
+      onTheWay: j['on_the_way'] is Map
+          ? text((j['on_the_way'] as Map)['by'])
+          : null,
+      meetAt: j['meet_at'] is Map
+          ? text((j['meet_at'] as Map)['address'])
+          : null,
+      meetMapUrl: j['meet_at'] is Map
+          ? text((j['meet_at'] as Map)['map_url'])
+          : null,
+      passName: j['pass'] is Map ? text((j['pass'] as Map)['name']) : null,
+      passUntil: j['pass'] is Map && (j['pass'] as Map)['until'] is String
+          ? DateTime.tryParse((j['pass'] as Map)['until'] as String)
+          : null,
+      ridesLeft: j['pass'] is Map && (j['pass'] as Map)['rides_left'] is num
+          ? ((j['pass'] as Map)['rides_left'] as num).toInt()
+          : null,
+      room: text(j['room']),
+      parking: j['meet_at'] is Map
+          ? text((j['meet_at'] as Map)['parking'])
+          : null,
+      wifiName: j['wifi'] is Map ? text((j['wifi'] as Map)['name']) : null,
+      wifiPassword: j['wifi'] is Map
+          ? text((j['wifi'] as Map)['password'])
+          : null,
+      arrivalEta: j['arrival'] is Map
+          ? text((j['arrival'] as Map)['eta'])
+          : null,
+      idsGiven: j['arrival'] is Map && (j['arrival'] as Map)['ids_given'] is num
+          ? ((j['arrival'] as Map)['ids_given'] as num).toInt()
+          : 0,
+      partySize: j['arrival'] is Map && (j['arrival'] as Map)['guests'] is num
+          ? ((j['arrival'] as Map)['guests'] as num).toInt()
+          : 0,
+      detailsUrl: j['arrival'] is Map
+          ? text((j['arrival'] as Map)['details_url'])
+          : null,
+      pickedUpAt:
+          j['ride'] is Map && (j['ride'] as Map)['picked_up_at'] is String
+          ? DateTime.tryParse(
+              (j['ride'] as Map)['picked_up_at'] as String,
+            )?.toLocal()
+          : null,
+      droppedOffAt:
+          j['ride'] is Map && (j['ride'] as Map)['dropped_off_at'] is String
+          ? DateTime.tryParse(
+              (j['ride'] as Map)['dropped_off_at'] as String,
+            )?.toLocal()
+          : null,
+      canTip: j['tip'] is Map && (j['tip'] as Map)['can_tip'] == true,
+      tipGiven: j['tip'] is Map && (j['tip'] as Map)['given'] is num
+          ? ((j['tip'] as Map)['given'] as num).toDouble()
+          : 0,
+      tipSuggested: [
+        if (j['tip'] is Map)
+          for (final a in ((j['tip'] as Map)['suggested'] as List? ?? const []))
+            if (a is num) a.toInt(),
+      ],
+      timeline: [
+        for (final t in (j['timeline'] is List ? j['timeline'] as List : const []))
+          if (t is Map && t['key'] is String)
+            TimelineStep(
+              key: t['key'] as String,
+              state: '${t['state'] ?? 'next'}',
+              at: t['at'] is String
+                  ? DateTime.tryParse(t['at'] as String)?.toLocal()
+                  : null,
+            ),
+      ],
+      partners: [
+        for (final p in (j['partners'] is List ? j['partners'] as List : const []))
+          if (p is Map && text(p['service']) != null)
+            PartnerStop(
+              service: p['service'] as String,
+              by: text(p['by']),
+              date: p['date'] is String ? DateTime.tryParse(p['date'] as String) : null,
+              time: text(p['time']),
+              status: text(p['status']),
+            ),
+      ],
     );
   }
+}
+
+/// One step of a booking's timeline.
+class TimelineStep {
+  const TimelineStep({required this.key, required this.state, this.at});
+
+  /// paid, team, brief, on_the_way, checked_in, finished or review
+  final String key;
+
+  /// done, now (the next to happen), next, skipped (passed unrecorded) or
+  /// missed (a no-show)
+  final String state;
+  final DateTime? at;
+
+  bool get done => state == 'done';
+}
+
+/// A part of the trip another company delivers, and whether the guest was
+/// checked in there.
+class PartnerStop {
+  const PartnerStop({
+    required this.service,
+    this.by,
+    this.date,
+    this.time,
+    this.status,
+  });
+
+  final String service;
+  final String? by;
+  final DateTime? date;
+  final String? time;
+
+  /// checked_in, no_show, or null: still to come
+  final String? status;
+}
+
+/// One of the people (or the vehicle) looking after a booking.
+class TicketPerson {
+  const TicketPerson({required this.kind, required this.name, this.photoUrl});
+
+  /// guide, driver or vehicle
+  final String kind;
+  final String name;
+
+  /// Their photo, when the business added one.
+  final String? photoUrl;
 }
 
 /// One payment to make: a booking's invoice, on the business's own payment
@@ -621,6 +849,19 @@ class CustomerApi {
             as Map<String, dynamic>?;
     return '${data?['status'] ?? 'pending'}';
   }
+
+  /// A tip for the team who looked after them: a bill of its own on the
+  /// business's payment page, never part of the booking's price.
+  static Future<PaymentStart> tip(
+    String token,
+    String code,
+    double amount,
+  ) async => PaymentStart.fromJson(
+    await _send('POST', '/api/customer/bookings/$code/tip', {
+          'amount': amount,
+        }, token: token)
+        as Map<String, dynamic>,
+  );
 
   static Future<PortalBooking> cancel(String token, String code) async =>
       PortalBooking.fromJson(

@@ -21,10 +21,12 @@ import 'package:luxsav_companion/models/voucher.dart';
 import 'package:luxsav_companion/modules/discover/discover_widgets.dart';
 import 'package:luxsav_companion/modules/plan/plan_texts.dart';
 import 'package:luxsav_companion/modules/wallet/scan_pass_screen.dart';
+import 'package:luxsav_companion/services/customer_api.dart';
 import 'package:luxsav_companion/services/tsoka_trip_service.dart';
 import 'package:luxsav_companion/services/wallet_pass_service.dart';
 import 'package:luxsav_companion/widgets/pill_button.dart';
 import 'package:qr_flutter/qr_flutter.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 export 'package:luxsav_companion/models/voucher.dart';
 
@@ -674,6 +676,7 @@ class _TicketCard extends StatelessWidget {
                         ],
                       ),
                     ],
+                    ..._ticketLines(context, voucher.details, b.accentText),
                     if (voucher.checkedIn) ...[
                       const SizedBox(height: 8),
                       Row(
@@ -711,7 +714,7 @@ class _TicketCard extends StatelessWidget {
                                 border: Border.all(color: b.hairline),
                               ),
                               child: QrImageView(
-                                data: voucher.reference,
+                                data: voucher.qrData,
                                 size: 92,
                                 backgroundColor: Colors.white,
                                 padding: EdgeInsets.zero,
@@ -736,7 +739,7 @@ class _TicketCard extends StatelessWidget {
                               ),
                               const SizedBox(height: 3),
                               Text(
-                                voucher.reference,
+                                voucher.shown,
                                 style: TextStyles(
                                   context,
                                 ).bold().copyWith(fontSize: 13.5),
@@ -757,7 +760,7 @@ class _TicketCard extends StatelessWidget {
                                     icon: Icons.copy,
                                     onTap: () async {
                                       await Clipboard.setData(
-                                        ClipboardData(text: voucher.reference),
+                                        ClipboardData(text: voucher.shown),
                                       );
                                       if (!context.mounted) return;
                                       ScaffoldMessenger.of(context)
@@ -910,7 +913,7 @@ Future<void> showVoucherCode(BuildContext context, Voucher v) {
                 border: Border.all(color: ctx.brand.hairline),
               ),
               child: QrImageView(
-                data: v.reference,
+                data: v.qrData,
                 size: side,
                 backgroundColor: Colors.white,
                 padding: EdgeInsets.zero,
@@ -918,8 +921,10 @@ Future<void> showVoucherCode(BuildContext context, Voucher v) {
             ),
             const SizedBox(height: 14),
             Text(
-              v.reference,
-              style: TextStyles(ctx).bold().copyWith(fontSize: 15),
+              v.shown,
+              style: TextStyles(
+                ctx,
+              ).bold().copyWith(fontSize: 22, letterSpacing: 2.4),
             ),
             const SizedBox(height: 6),
             Text(
@@ -932,4 +937,147 @@ Future<void> showVoucherCode(BuildContext context, Voucher v) {
       );
     },
   );
+}
+
+/// What the portal says about the people and the place of a booking: the
+/// driver on the way, where to meet (opens the map), the guide, driver and
+/// vehicle, the transport pass and the room. Nothing when it said nothing.
+List<Widget> _ticketLines(
+  BuildContext context,
+  BookingVoucher? d,
+  Color accent,
+) {
+  if (d == null) return const [];
+  final l = Loc.alized;
+  final lines = <(IconData, String, String?, bool)>[
+    if (d.onTheWay != null)
+      (Icons.directions_car_filled, l.wallet_on_way(d.onTheWay!), null, true),
+    if (d.meetAt != null)
+      (Icons.place_outlined, l.wallet_meet_at(d.meetAt!), d.meetMapUrl, false),
+    for (final p in d.team)
+      (
+        p.kind == 'vehicle'
+            ? Icons.airport_shuttle_outlined
+            : p.kind == 'driver'
+            ? Icons.badge_outlined
+            : Icons.hiking,
+        p.kind == 'vehicle'
+            ? l.wallet_vehicle(p.name)
+            : p.kind == 'driver'
+            ? l.wallet_driver(p.name)
+            : l.wallet_guide(p.name),
+        null,
+        false,
+      ),
+    if (d.passName != null)
+      (
+        Icons.confirmation_number_outlined,
+        [
+          d.passUntil == null
+              ? d.passName!
+              : l.wallet_pass_until(d.passName!, PlanTexts.date(d.passUntil!)),
+          if (d.ridesLeft != null) l.wallet_pass_rides(d.ridesLeft!),
+        ].join(' · '),
+        null,
+        false,
+      ),
+    if (d.room != null)
+      (Icons.meeting_room_outlined, l.wallet_room(d.room!), null, false),
+    if (d.parking != null)
+      (Icons.local_parking_outlined, l.wallet_parking(d.parking!), null, false),
+    if (d.pickedUpAt != null)
+      (
+        Icons.check_circle_outline,
+        l.wallet_picked_up(
+          PlanTexts.time(d.pickedUpAt!.hour * 60 + d.pickedUpAt!.minute),
+        ),
+        null,
+        false,
+      ),
+    if (d.droppedOffAt != null)
+      (
+        Icons.check_circle_outline,
+        l.wallet_dropped_off(
+          PlanTexts.time(d.droppedOffAt!.hour * 60 + d.droppedOffAt!.minute),
+        ),
+        null,
+        false,
+      ),
+    if (d.detailsUrl != null)
+      (
+        Icons.badge_outlined,
+        d.arrivalEta != null
+            ? l.wallet_arrival_status(d.arrivalEta!, d.idsGiven, d.partySize)
+            : l.wallet_arrival_prompt,
+        d.detailsUrl,
+        d.arrivalEta == null || d.idsGiven < d.partySize,
+      ),
+  ];
+  final wifi = d.wifiName;
+  return [
+    if (wifi != null) ...[
+      const SizedBox(height: 6),
+      InkWell(
+        onTap: d.wifiPassword == null
+            ? null
+            : () {
+                Clipboard.setData(ClipboardData(text: d.wifiPassword!));
+                ScaffoldMessenger.of(
+                  context,
+                ).showSnackBar(SnackBar(content: Text(l.wallet_wifi_copied)));
+              },
+        child: Row(
+          children: [
+            Icon(Icons.wifi, size: 15, color: accent),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(
+                d.wifiPassword == null
+                    ? l.wallet_wifi_open(wifi)
+                    : l.wallet_wifi(wifi, d.wifiPassword!),
+                style: TextStyles(context).bold().copyWith(fontSize: 13),
+              ),
+            ),
+            if (d.wifiPassword != null)
+              Icon(Icons.copy_rounded, size: 14, color: accent),
+          ],
+        ),
+      ),
+    ],
+    for (final (icon, label, url, strong) in lines) ...[
+      const SizedBox(height: 6),
+      InkWell(
+        onTap: url == null
+            ? null
+            : () => launchUrl(
+                Uri.parse(url),
+                mode: LaunchMode.externalApplication,
+              ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, size: 15, color: strong ? LuxColors.green : accent),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(
+                label,
+                style:
+                    (strong
+                            ? TextStyles(
+                                context,
+                              ).bold().copyWith(color: LuxColors.green)
+                            : TextStyles(context).regular())
+                        .copyWith(
+                          fontSize: 13,
+                          decoration: url == null
+                              ? null
+                              : TextDecoration.underline,
+                        ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ],
+  ];
 }

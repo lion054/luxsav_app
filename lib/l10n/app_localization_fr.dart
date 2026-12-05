@@ -3950,4 +3950,159 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get wallet_passes => 'Your other tickets';
+
+  @override
+  String wallet_on_way(String name) {
+    return '$name est en route pour venir vous chercher';
+  }
+
+  @override
+  String wallet_meet_at(String place) {
+    return 'Rendez-vous : $place';
+  }
+
+  @override
+  String wallet_room(String room) {
+    return 'Votre chambre : $room';
+  }
+
+  @override
+  String wallet_guide(String name) {
+    return 'Votre guide : $name';
+  }
+
+  @override
+  String wallet_driver(String name) {
+    return 'Votre chauffeur : $name';
+  }
+
+  @override
+  String wallet_vehicle(String name) {
+    return 'Votre véhicule : $name';
+  }
+
+  @override
+  String wallet_pass_until(String name, String date) {
+    return '$name, valable jusqu’au $date';
+  }
+
+  @override
+  String wallet_pass_rides(int n) {
+    return '$n trajets restants';
+  }
+
+  @override
+  String wallet_parking(String text) {
+    return 'Stationnement : $text';
+  }
+
+  @override
+  String wallet_wifi(String name, String password) {
+    return 'Wi-Fi : $name · $password';
+  }
+
+  @override
+  String wallet_wifi_open(String name) {
+    return 'Wi-Fi : $name';
+  }
+
+  @override
+  String get wallet_wifi_copied => 'Mot de passe Wi-Fi copié';
+
+  @override
+  String get wallet_arrival_prompt =>
+      'Indiquez votre heure d’arrivée et ajoutez vos passeports';
+
+  @override
+  String wallet_arrival_status(String time, int n, int total) {
+    return 'Arrivée vers $time · $n pièces d’identité sur $total';
+  }
+
+  @override
+  String wallet_picked_up(String time) {
+    return 'Pris en charge à $time';
+  }
+
+  @override
+  String wallet_dropped_off(String time) {
+    return 'Déposé à $time';
+  }
+
+  @override
+  String get tip_team => 'Laisser un pourboire';
+
+  @override
+  String get tip_sub =>
+      'Chaque centime va au guide et au chauffeur qui se sont occupés de vous.';
+
+  @override
+  String get tip_other => 'Autre montant';
+
+  @override
+  String tip_send(String amount) {
+    return 'Donner $amount';
+  }
+
+  @override
+  String tip_given(String amount) {
+    return 'Vous avez donné $amount. Merci !';
+  }
+
+  @override
+  String get tip_thanks => 'Merci ! L’équipe le reçoit une fois payé.';
+
+  @override
+  String get timeline_title => 'Étape par étape';
+
+  @override
+  String get tl_paid => 'Payé';
+
+  @override
+  String tl_guide(String name) {
+    return 'Votre guide : $name';
+  }
+
+  @override
+  String tl_driver(String name) {
+    return 'Votre chauffeur : $name';
+  }
+
+  @override
+  String get tl_team_wait => 'Votre guide est en cours de confirmation';
+
+  @override
+  String get tl_brief => 'La veille au soir : vos infos';
+
+  @override
+  String get tl_on_the_way_done => 'Votre chauffeur est parti';
+
+  @override
+  String get tl_on_the_way => 'Votre chauffeur vous prévient à son départ';
+
+  @override
+  String get tl_checked_in => 'Enregistré';
+
+  @override
+  String get tl_check_in => 'Enregistrement';
+
+  @override
+  String get tl_missed =>
+      'Nous ne vous avons pas trouvé. Appelez-nous si vous êtes en route.';
+
+  @override
+  String get tl_finished => 'Terminé';
+
+  @override
+  String get tl_review => 'Notez-le et remerciez l\'équipe';
+
+  @override
+  String get tl_reviewed => 'Noté. Merci !';
+
+  @override
+  String get tl_partners => 'Aussi dans votre voyage';
+
+  @override
+  String tl_partner_by(String service, String company) {
+    return '$service avec $company';
+  }
 }
