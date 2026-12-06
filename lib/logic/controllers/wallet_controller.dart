@@ -14,11 +14,14 @@ class WalletController extends GetxController {
   /// None until passes really reach a wallet ([WalletPassService.live]).
   static List<WalletTarget> get targets => !WalletPassService.current.live
       ? const []
-      : switch (defaultTargetPlatform) {
-          TargetPlatform.android => const [WalletTarget.google],
-          TargetPlatform.iOS => const [WalletTarget.apple],
-          _ => const [WalletTarget.google, WalletTarget.apple],
-        };
+      : [
+          for (final t in switch (defaultTargetPlatform) {
+            TargetPlatform.android => const [WalletTarget.google],
+            TargetPlatform.iOS => const [WalletTarget.apple],
+            _ => const [WalletTarget.google, WalletTarget.apple],
+          })
+            if (WalletPassService.current.supports(t)) t,
+        ];
 
   @override
   void onInit() {
@@ -39,7 +42,7 @@ class WalletController extends GetxController {
   bool allAdded(TripPlan plan, WalletTarget t) =>
       Voucher.of(plan).every((v) => isAdded(v.reference, t));
 
-  Future<WalletResult> add(Voucher v, TripPlan plan, WalletTarget t) async {
+  Future<WalletResult> add(Voucher v, TripPlan? plan, WalletTarget t) async {
     final r = await WalletPassService.current.add(v, plan, t);
     if (r != WalletResult.failed) {
       _added.add(WalletPassService.key(t, v.reference));

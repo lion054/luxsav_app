@@ -147,7 +147,12 @@ class _HomeScreenState extends State<HomeScreen> {
                         onDayTrips: _toDayTrips,
                       ),
                     ),
-                    SliverToBoxAdapter(child: _content(context, account)),
+                    // Redrawn once the app knows where the traveller is, for the 60% near them.
+                    SliverToBoxAdapter(
+                      child: GetBuilder<NearYouController>(
+                        builder: (_) => _content(context, account),
+                      ),
+                    ),
                   ],
                 ),
               );
@@ -162,12 +167,13 @@ class _HomeScreenState extends State<HomeScreen> {
     final destinations = Catalogue.destinations
         .where((d) => (d.image ?? '').isNotEmpty)
         .toList();
-    final experiences = Catalogue.featuredFor(account.profile.interests);
-    // Day trips: one of LuxSav's best sellers, so they come first among things
-    // to browse, the photographed ones that match what the traveller loves first.
-    final dayTrips = Catalogue.services(category: ServiceCategory.activity)
-        .where((s) => s.subtype == 'day_trip' && (s.image ?? '').isNotEmpty)
-        .toList();
+    // Experiences (under five hours) and day trips (over six): random each
+    // time the app opens, about 60% where the traveller is now.
+    final here = Get.isRegistered<NearYouController>()
+        ? Get.find<NearYouController>().destination?.id
+        : null;
+    final experiences = Catalogue.homeMix(dayTrips: false, hereId: here);
+    final dayTrips = Catalogue.homeMix(dayTrips: true, hereId: here);
     Widget rise(int i, Widget child) => FadeSlideIn(
       delay: Duration(milliseconds: 80 * i),
       child: child,

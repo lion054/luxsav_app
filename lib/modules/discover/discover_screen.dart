@@ -6,7 +6,6 @@ import 'package:luxsav_companion/constants/text_styles.dart';
 import 'package:luxsav_companion/constants/themes.dart';
 import 'package:luxsav_companion/data/catalogue.dart';
 import 'package:luxsav_companion/language/app_localizations.dart';
-import 'package:luxsav_companion/logic/controllers/account_controller.dart';
 import 'package:luxsav_companion/modules/discover/country_screen.dart';
 import 'package:luxsav_companion/modules/discover/discover_widgets.dart';
 import 'package:luxsav_companion/modules/discover/search_screen.dart';
@@ -41,9 +40,11 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final countries = Catalogue.countries;
-    final interests = Get.find<AccountController>().profile.interests;
-    final packages = Catalogue.packagesFor(interests);
+    final countries = Catalogue.shuffled(Catalogue.countries, 5);
+    final packages = Catalogue.shuffled(
+      Catalogue.services(category: ServiceCategory.package),
+      9,
+    ).take(10).toList();
 
     return BottomTopMoveAnimationView(
       animationController: widget.animationController,
@@ -107,9 +108,8 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
               buttonText: Loc.alized.pkg_view_all,
               // The same page as the Packages tile above.
               onTap: () => Get.to(
-                () => const ServiceListScreen(
-                  category: ServiceCategory.package,
-                ),
+                () =>
+                    const ServiceListScreen(category: ServiceCategory.package),
               ),
             ),
           ],

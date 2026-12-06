@@ -744,53 +744,56 @@ class _TicketCard extends StatelessWidget {
                                   context,
                                 ).bold().copyWith(fontSize: 13.5),
                               ),
-                              const SizedBox(height: 10),
-                              Wrap(
-                                spacing: 8,
-                                runSpacing: 8,
-                                children: [
-                                  PillButton(
-                                    label: Loc.alized.wallet_show_code,
-                                    icon: Icons.qr_code_2,
-                                    onTap: () =>
-                                        showVoucherCode(context, voucher),
-                                  ),
-                                  PillButton(
-                                    label: Loc.alized.wallet_copy,
-                                    icon: Icons.copy,
-                                    onTap: () async {
-                                      await Clipboard.setData(
-                                        ClipboardData(text: voucher.shown),
-                                      );
-                                      if (!context.mounted) return;
-                                      ScaffoldMessenger.of(context)
-                                        ..clearSnackBars()
-                                        ..showSnackBar(
-                                          SnackBar(
-                                            content: Text(
-                                              Loc.alized.wallet_ref_copied,
-                                            ),
-                                          ),
-                                        );
-                                    },
-                                  ),
-                                ],
-                              ),
                             ],
                           ),
                         ),
                       ],
                     ),
                     const SizedBox(height: 14),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: PillButton(
+                            label: Loc.alized.wallet_show_code,
+                            icon: Icons.qr_code_2,
+                            filled: true,
+                            dense: false,
+                            onTap: () => showVoucherCode(context, voucher),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: PillButton(
+                            label: Loc.alized.wallet_copy,
+                            icon: Icons.copy,
+                            dense: false,
+                            onTap: () async {
+                              await Clipboard.setData(
+                                ClipboardData(text: voucher.shown),
+                              );
+                              if (!context.mounted) return;
+                              ScaffoldMessenger.of(context)
+                                ..clearSnackBars()
+                                ..showSnackBar(
+                                  SnackBar(
+                                    content: Text(Loc.alized.wallet_ref_copied),
+                                  ),
+                                );
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
                     for (final t
-                        in plan == null
+                        in plan == null && !voucher.live
                             ? const <WalletTarget>[]
                             : WalletController.targets) ...[
                       _WalletButton(
                         target: t,
                         added: wallet.isAdded(voucher.reference, t),
                         onTap: () async {
-                          final r = await wallet.add(voucher, plan!, t);
+                          final r = await wallet.add(voucher, plan, t);
                           if (!context.mounted) return;
                           _confirm(context, r, t);
                         },

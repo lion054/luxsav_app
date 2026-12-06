@@ -352,7 +352,8 @@ class BookingVoucher {
             if (a is num) a.toInt(),
       ],
       timeline: [
-        for (final t in (j['timeline'] is List ? j['timeline'] as List : const []))
+        for (final t
+            in (j['timeline'] is List ? j['timeline'] as List : const []))
           if (t is Map && t['key'] is String)
             TimelineStep(
               key: t['key'] as String,
@@ -363,12 +364,15 @@ class BookingVoucher {
             ),
       ],
       partners: [
-        for (final p in (j['partners'] is List ? j['partners'] as List : const []))
+        for (final p
+            in (j['partners'] is List ? j['partners'] as List : const []))
           if (p is Map && text(p['service']) != null)
             PartnerStop(
               service: p['service'] as String,
               by: text(p['by']),
-              date: p['date'] is String ? DateTime.tryParse(p['date'] as String) : null,
+              date: p['date'] is String
+                  ? DateTime.tryParse(p['date'] as String)
+                  : null,
               time: text(p['time']),
               status: text(p['status']),
             ),
@@ -647,6 +651,50 @@ class CustomerApi {
       for (final id in (data is Map ? data['ids'] as List? : null) ?? const [])
         '$id',
     ];
+  }
+
+  /// The people the traveller travels with, kept with their account: as the
+  /// portal sends it ({companions, groups, travelling_with}).
+  static Future<Map<String, dynamic>> companions(String token) async {
+    final data = await _send(
+      'GET',
+      '/api/customer/companions',
+      null,
+      token: token,
+    );
+    return data is Map<String, dynamic> ? data : const {};
+  }
+
+  /// Sets them. With [merge] the phone's people are added to the account's
+  /// (the account keeps its own where both have one); the whole set comes back.
+  static Future<Map<String, dynamic>> putCompanions(
+    String token,
+    Map<String, dynamic> set, {
+    bool merge = false,
+  }) async {
+    final data = await _send('PUT', '/api/customer/companions', {
+      ...set,
+      if (merge) 'merge': true,
+    }, token: token);
+    return data is Map<String, dynamic> ? data : const {};
+  }
+
+  /// Which wallets LuxSav can make passes for now ({google, apple}).
+  static Future<({bool google, bool apple})> walletStatus() async {
+    final d = await _send('GET', '/api/wallet/status', null);
+    return (
+      google: d is Map && d['google'] == true,
+      apple: d is Map && d['apple'] == true,
+    );
+  }
+
+  /// The address that puts booking [code]'s ticket in [target]'s wallet
+  /// ("google" or "apple"): a save link, or a signed pass to open in Safari.
+  static Future<String> walletPass(String token, String target, String code) async {
+    final d = await _send('POST', '/api/wallet/$target/${Uri.encodeComponent(code)}', const {}, token: token);
+    final url = d is Map ? d['url'] : null;
+    if (url is! String || url.isEmpty) throw StateError('no pass');
+    return url;
   }
 
   /// The oldest app version LuxSav still serves, the newest, and the stores.

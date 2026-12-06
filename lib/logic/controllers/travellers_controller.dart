@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:get/get.dart';
 import 'package:luxsav_companion/data/sample_data.dart';
 import 'package:luxsav_companion/logic/controllers/account_controller.dart';
 import 'package:luxsav_companion/models/traveller.dart';
+import 'package:luxsav_companion/services/customer_api.dart';
 import 'package:luxsav_companion/services/tsoka_trip_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -30,7 +32,10 @@ class QuickFill {
 /// traveller's own quick fills (named groups of them), and who they said they
 /// are travelling with now, which every plan and booking then starts from.
 ///
-/// Stored on the phone. The live app starts with nobody (the traveller adds
+/// Stored on the phone, and once signed in also with their LuxSav account, so
+/// a new phone has them without typing them again: signing in adds this
+/// phone's people to the account's, and every change after that goes up. The
+/// live app starts with nobody (the traveller adds
 /// their own people); design builds start from the sample circle in
 /// `sample_travellers.json`.
 class TravellersController extends GetxController {
@@ -42,6 +47,8 @@ class TravellersController extends GetxController {
   static const meId = 'me';
 
   List<Traveller> _companions = [];
+  String? _token;
+  Timer? _push;
   List<QuickFill>? _groups;
   List<String>? _travellingWith;
 
@@ -67,6 +74,11 @@ class TravellersController extends GetxController {
       ];
     }
     c._travellingWith = prefs.getStringList(_withKey);
+    // Signed in already (an earlier launch): catch up with the account.
+    if (Get.isRegistered<AccountController>()) {
+      final token = Get.find<AccountController>().token;
+      if (token != null) unawaited(c.attach(token, merge: false));
+    }
     return c;
   }
 
@@ -77,17 +89,13 @@ class TravellersController extends GetxController {
         : null;
     final name = account?.signedIn == true ? account!.name.trim() : '';
     if (_sample && name.isEmpty) return SampleData.me;
-    return Traveller(
-      id: meId,
-      name: name,
-      relation: 'Me',
-      isLead: true,
-    );
+    return Traveller(id: meId, name: name, relation: 'Me', isLead: true);
   }
 
   List<Traveller> get companions => List.unmodifiable(_companions);
 
-  Traveller? byId(String id) => id == meId || (_sample && id == SampleData.me.id)
+  Traveller? byId(String id) =>
+      id == meId || (_sample && id == SampleData.me.id)
       ? me
       : _companions.firstWhereOrNull((c) => c.id == id);
 
@@ -137,12 +145,14 @@ class TravellersController extends GetxController {
     i < 0 ? _companions.add(t) : _companions[i] = t;
     update();
     await _persist();
+    _schedulePush();
   }
 
   Future<void> remove(String id) async {
     _companions.removeWhere((c) => c.id == id);
     update();
     await _persist();
+    _schedulePush();
   }
 
   /// Keeps [ids] as a quick fill called [name] (replacing one of that id).
@@ -158,12 +168,17 @@ class TravellersController extends GetxController {
     _groups = all;
     update();
     await _persistGroups();
+    _schedulePush();
   }
 
   Future<void> removeGroup(String id) async {
-    _groups = [for (final g in groupsAsSaved) if (g.id != id) g];
+    _groups = [
+      for (final g in groupsAsSaved)
+        if (g.id != id) g,
+    ];
     update();
     await _persistGroups();
+    _schedulePush();
   }
 
   /// The quick fills as stored (the sample ones become the traveller's own
@@ -188,6 +203,85 @@ class TravellersController extends GetxController {
     ids.isEmpty
         ? await prefs.remove(_withKey)
         : await prefs.setStringList(_withKey, ids);
+    _schedulePush();
+  }
+
+  // ── Kept with the account ──
+
+  /// What goes up to the account.
+  Map<String, dynamic> get _set => {
+    'companions': [for (final c in _companions) c.toJson()..remove('lead')],
+    'groups': [for (final g in _groups ?? const <QuickFill>[]) g.toJson()],
+    'travelling_with': _travellingWith ?? const <String>[],
+  };
+
+  /// Joins the account signed in with [token]. With [merge] (a fresh sign-in)
+  /// this phone's people are added to the account's; otherwise the account's
+  /// are the truth.
+  Future<void> attach(String token, {bool merge = true}) async {
+    _token = token;
+    if (_sample) return; // design builds keep their sample circle
+    try {
+      final d = merge
+          ? await CustomerApi.putCompanions(token, _set, merge: true)
+          : await CustomerApi.companions(token);
+      if (_token != token) return; // signed out meanwhile
+      await _take(d);
+    } catch (_) {
+      // Offline: the phone's people stand, and go up with the next change.
+    }
+  }
+
+  /// Leaves the account (signing out): its people go with it.
+  Future<void> detach() async {
+    _push?.cancel();
+    _token = null;
+    await clearAll();
+  }
+
+  Future<void> _take(Map<String, dynamic> d) async {
+    final people = d['companions'];
+    if (people is! List) return;
+    _companions = [
+      for (final p in people)
+        if (p is Map<String, dynamic> && p['id'] != null && p['name'] != null)
+          Traveller.fromJson(p),
+    ];
+    _groups = [
+      for (final g in (d['groups'] as List? ?? const []))
+        if (g is Map<String, dynamic>) QuickFill.fromJson(g),
+    ];
+    final w = [
+      for (final i in (d['travelling_with'] as List? ?? const [])) '$i',
+    ];
+    _travellingWith = w.isEmpty ? null : w;
+    update();
+    await _persist();
+    await _persistGroups();
+    final prefs = await SharedPreferences.getInstance();
+    w.isEmpty
+        ? await prefs.remove(_withKey)
+        : await prefs.setStringList(_withKey, w);
+  }
+
+  /// Several changes in a row go up as one.
+  void _schedulePush() {
+    final token = _token;
+    if (token == null || _sample) return;
+    _push?.cancel();
+    _push = Timer(const Duration(milliseconds: 800), () async {
+      try {
+        await CustomerApi.putCompanions(token, _set);
+      } catch (_) {
+        // Sent again with the next change, or merged at the next sign-in.
+      }
+    });
+  }
+
+  @override
+  void onClose() {
+    _push?.cancel();
+    super.onClose();
   }
 
   Future<void> _persist() async {

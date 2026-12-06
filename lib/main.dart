@@ -19,6 +19,7 @@ import 'package:luxsav_companion/luxsav_app.dart';
 import 'package:luxsav_companion/services/analytics_service.dart';
 import 'package:luxsav_companion/services/crash_reports.dart';
 import 'package:luxsav_companion/services/tsoka_trip_service.dart';
+import 'package:luxsav_companion/services/wallet_pass_service.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
 void main() async {
@@ -43,6 +44,7 @@ Future<void> _start() async {
   // Live: real tsokaportal data via luxsav.com. Empty would use the bundled
   // sample data everywhere (design builds), see TsokaTripService.isLive.
   TsokaTripService.baseUrl = AppConfig.apiBase;
+  unawaited(WalletPassService.refresh());
   // Links into the app: the payment page handing the traveller back
   // (luxsav://booking), shared trips and shared listings.
   unawaited(DeepLinks.start());

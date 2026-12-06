@@ -1,5 +1,9 @@
+import 'package:get/get.dart';
 import 'package:intl/intl.dart';
+import 'package:luxsav_companion/logic/controllers/account_controller.dart';
 import 'package:luxsav_companion/models/trip_plan.dart';
+import 'package:luxsav_companion/services/customer_api.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:luxsav_companion/models/voucher.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -115,11 +119,25 @@ class WalletPassBuilder {
 abstract class WalletPassService {
   static WalletPassService current = PreviewWalletPassService();
 
-  Future<WalletResult> add(Voucher v, TripPlan plan, WalletTarget target);
+  Future<WalletResult> add(Voucher v, TripPlan? plan, WalletTarget target);
 
   /// True only when passes really reach the phone's wallet (a signing service
   /// exists). Until then the app offers no "Add to Wallet" at all.
   bool get live;
+
+  /// Whether passes can be made for [target]'s wallet.
+  bool supports(WalletTarget target) => live;
+
+  /// Asks LuxSav which wallets it can sign passes for; from then on the
+  /// tickets offer those. Kept as it is when LuxSav cannot be reached.
+  static Future<void> refresh() async {
+    try {
+      final s = await CustomerApi.walletStatus();
+      if (s.google || s.apple) {
+        current = PortalWalletPassService(google: s.google, apple: s.apple);
+      }
+    } catch (_) {}
+  }
 
   /// Which vouchers were added already, as `target:reference`.
   Future<Set<String>> added();
@@ -136,7 +154,7 @@ abstract class WalletPassService {
 ///  * Apple: `POST /wallet/apple` with [WalletPassBuilder.apple] returns the
 ///    address of a signed `.pkpass`; open it in Safari.
 /// Needs a Google Wallet issuer account, and an Apple Pass Type ID certificate.
-class PreviewWalletPassService implements WalletPassService {
+class PreviewWalletPassService extends WalletPassService {
   PreviewWalletPassService({this.live = false});
 
   static const _prefsKey = 'luxsav_wallet_added_v1';
@@ -148,9 +166,10 @@ class PreviewWalletPassService implements WalletPassService {
   @override
   Future<WalletResult> add(
     Voucher v,
-    TripPlan plan,
+    TripPlan? plan,
     WalletTarget target,
   ) async {
+    if (plan == null) return WalletResult.failed;
     // Built even though nothing sends it, so a bad pass shows up here.
     final pass = target == WalletTarget.google
         ? WalletPassBuilder.google(v, plan)
@@ -161,6 +180,61 @@ class PreviewWalletPassService implements WalletPassService {
       ..add(WalletPassService.key(target, v.reference));
     await prefs.setStringList(_prefsKey, set.toList());
     return WalletResult.preview;
+  }
+
+  @override
+  Future<Set<String>> added() async {
+    final prefs = await SharedPreferences.getInstance();
+    return {...(prefs.getStringList(_prefsKey) ?? const <String>[])};
+  }
+}
+
+/// Real passes, signed by luxsav.com with LuxSav's own Apple and Google
+/// credentials, for the traveller's own paid bookings: Google opens the "Save
+/// to Google Wallet" page, Apple opens the signed pass, which Wallet takes.
+class PortalWalletPassService extends WalletPassService {
+  PortalWalletPassService({required this.google, required this.apple});
+
+  final bool google;
+  final bool apple;
+
+  static const _prefsKey = 'luxsav_wallet_added_v1';
+
+  @override
+  bool get live => google || apple;
+
+  @override
+  bool supports(WalletTarget target) =>
+      target == WalletTarget.google ? google : apple;
+
+  @override
+  Future<WalletResult> add(
+    Voucher v,
+    TripPlan? plan,
+    WalletTarget target,
+  ) async {
+    final token = Get.isRegistered<AccountController>()
+        ? Get.find<AccountController>().token
+        : null;
+    if (!v.live || token == null || !supports(target)) {
+      return WalletResult.failed;
+    }
+    try {
+      final url = await CustomerApi.walletPass(token, target.name, v.reference);
+      final ok = await launchUrl(
+        Uri.parse(url),
+        mode: LaunchMode.externalApplication,
+      );
+      if (!ok) return WalletResult.failed;
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList(_prefsKey, [
+        ...{...(prefs.getStringList(_prefsKey) ?? const <String>[])},
+        WalletPassService.key(target, v.reference),
+      ]);
+      return WalletResult.added;
+    } catch (_) {
+      return WalletResult.failed;
+    }
   }
 
   @override

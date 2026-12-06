@@ -862,6 +862,53 @@ class Catalogue {
     return [for (final (_, s) in ranked.take(10)) s];
   }
 
+  /// A random order that is new each time the app starts and stays put while
+  /// it runs, so a list never reshuffles under the traveller's thumb.
+  static final int sessionSeed = DateTime.now().microsecondsSinceEpoch;
+
+  /// [items] in this run's random order ([salt] gives each list its own).
+  static List<T> shuffled<T>(Iterable<T> items, [int salt = 0]) =>
+      List<T>.of(items)..shuffle(Random(sessionSeed + salt));
+
+  /// Experiences last under five hours; day trips more than six.
+  static bool isExperience(ServiceItem s) =>
+      s.category == ServiceCategory.activity &&
+      s.durationHours != null &&
+      s.durationHours! < 5;
+  static bool isDayTrip(ServiceItem s) =>
+      s.category == ServiceCategory.activity &&
+      s.durationHours != null &&
+      s.durationHours! > 6;
+
+  /// Home's experiences or day trips: random, with about 60% where the
+  /// traveller is now ([hereId]) when there are enough there, the rest from
+  /// elsewhere, mixed together. Only photographed ones.
+  static List<ServiceItem> homeMix({
+    required bool dayTrips,
+    int? hereId,
+    int limit = 10,
+  }) {
+    final pool = _services
+        .where(
+          (s) =>
+              (dayTrips ? isDayTrip(s) : isExperience(s)) &&
+              (s.image ?? '').isNotEmpty,
+        )
+        .toList();
+    final salt = dayTrips ? 7 : 3;
+    if (hereId == null) return shuffled(pool, salt).take(limit).toList();
+    final here = shuffled(pool.where((s) => s.destinationId == hereId), salt);
+    final away = shuffled(pool.where((s) => s.destinationId != hereId), salt);
+    final wantHere = (limit * 0.6).round();
+    final takeHere = here.take(wantHere).toList();
+    final takeAway = away.take(limit - takeHere.length).toList();
+    // Not enough elsewhere: fill from here.
+    final more = here
+        .skip(takeHere.length)
+        .take(limit - takeHere.length - takeAway.length);
+    return shuffled([...takeHere, ...more, ...takeAway], salt + 1);
+  }
+
   /// Stay packages for Today: a random ten that stays the same all day (so
   /// the list doesn't reshuffle under the traveller), with the ones matching
   /// what they told us they love brought to the front.
@@ -873,7 +920,13 @@ class Catalogue {
     final d = day ?? DateTime.now();
     final pool =
         _services.where((s) => s.category == ServiceCategory.package).toList()
-          ..shuffle(Random(d.year * 10000 + d.month * 100 + d.day));
+          ..shuffle(
+            Random(
+              day == null
+                  ? sessionSeed + 11
+                  : d.year * 10000 + d.month * 100 + d.day,
+            ),
+          );
     final patterns = [
       for (final i in interests)
         if (interestWords[i] case final w?) RegExp(w, caseSensitive: false),

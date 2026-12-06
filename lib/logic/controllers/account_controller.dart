@@ -211,6 +211,10 @@ class AccountController extends GetxController {
     if (Get.isRegistered<SavedController>()) {
       unawaited(Get.find<SavedController>().attach(s.token));
     }
+    // So are the people they travel with, so a new phone has them back.
+    if (Get.isRegistered<TravellersController>()) {
+      unawaited(Get.find<TravellersController>().attach(s.token));
+    }
   }
 
   Future<void> signOut() async {
@@ -230,6 +234,9 @@ class AccountController extends GetxController {
     // Their saved places stay with the account, not on a phone they left.
     if (t != null && Get.isRegistered<SavedController>()) {
       await Get.find<SavedController>().detach();
+    }
+    if (t != null && Get.isRegistered<TravellersController>()) {
+      await Get.find<TravellersController>().detach();
     }
     unawaited(SocialSignIn.signOut());
     await _save();
