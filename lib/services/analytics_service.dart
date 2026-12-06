@@ -113,9 +113,12 @@ class AnalyticsService {
   /// The same id for the same bookings every time (so a purchase reported twice counts once), from
   /// which the booking codes cannot be read back.
   static String anonymousId(Iterable<String> codes) {
-    var h = 0xcbf29ce484222325;
+    // Built from 32-bit halves so the web build compiles; on a phone these
+    // are exactly 0xcbf29ce484222325 and 0x7fffffffffffffff.
+    const mask = (0x7fffffff << 32) | 0xffffffff;
+    var h = (0xcbf29ce4 << 32) | 0x84222325;
     for (final c in (codes.toList()..sort()).join(',').codeUnits) {
-      h = ((h ^ c) * 0x100000001b3) & 0x7fffffffffffffff;
+      h = ((h ^ c) * 0x100000001b3) & mask;
     }
     return 'lx${h.toRadixString(36)}';
   }

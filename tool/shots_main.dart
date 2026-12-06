@@ -43,7 +43,10 @@ import 'package:luxsav_companion/modules/tanova/day/day_options_screen.dart';
 import 'package:luxsav_companion/modules/tanova/day/plan_my_day_screen.dart';
 import 'package:luxsav_companion/modules/tanova/tanova_chat_screen.dart';
 import 'package:luxsav_companion/modules/tanova/tanova_results_screen.dart';
+import 'package:luxsav_companion/logic/controllers/wallet_controller.dart';
+import 'package:luxsav_companion/modules/wallet/scan_pass_screen.dart';
 import 'package:luxsav_companion/modules/wallet/wallet_screen.dart';
+import 'package:luxsav_companion/services/wallet_pass_service.dart';
 import 'package:luxsav_companion/modules/auth/auth_sheet.dart';
 import 'package:luxsav_companion/modules/booking/booking_confirmation_screen.dart';
 import 'package:luxsav_companion/modules/booking/booking_screen.dart';
@@ -125,6 +128,42 @@ void main() async {
     );
   }
   final page = q['page'] ?? 'today';
+  // See the phone the way Android or iPhone does (one wallet each).
+  if (q['platform'] case final p? when p == 'android' || p == 'ios') {
+    WalletController.platform = p == 'ios'
+        ? TargetPlatform.iOS
+        : TargetPlatform.android;
+  }
+  // The tickets as they look once LuxSav can sign wallet passes.
+  if (q['walletlive'] == '1') {
+    WalletPassService.current = PreviewWalletPassService(live: true);
+  }
+  // A ticket from elsewhere, added by scanning it.
+  if (q['scanned'] == '1') {
+    (await SharedPreferences.getInstance()).setStringList(
+      'luxsav_scanned_passes_v1',
+      [
+        for (final p in [
+          {
+            'id': 'demo-flight',
+            'title': 'Air Zimbabwe UM 322 · HRE → VFA',
+            'value':
+                'M1TRAVELLER/DEMO      EABC123 HREVFAUM 0322 263Y012A0001 100',
+            'format': 'pdf417',
+            'added': '2026-09-19T10:00:00Z',
+          },
+          {
+            'id': 'demo-park',
+            'title': 'Victoria Falls Rainforest entry',
+            'value': 'VFRF-2026-09-20-00417',
+            'format': 'qrCode',
+            'added': '2026-09-19T10:05:00Z',
+          },
+        ])
+          jsonEncode(p),
+      ],
+    );
+  }
   final city = q['city'] ?? 'Harare';
   final hour = int.tryParse(q['hour'] ?? '') ?? 15;
   final dark = q['dark'] == '1';
@@ -365,6 +404,8 @@ Widget _page(String page, Destination dest, DateTime placeNow) {
       );
     case 'wallet':
       return const WalletScreen();
+    case 'scan':
+      return const ScanPassScreen();
     case 'chat':
       return const TanovaChatScreen();
     default:

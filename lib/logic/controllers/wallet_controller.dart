@@ -12,10 +12,13 @@ class WalletController extends GetxController {
   /// The wallets this phone has: Google on Android, Apple on iOS. Anywhere
   /// else (the web, a desktop preview) both show, so the design can be seen.
   /// None until passes really reach a wallet ([WalletPassService.live]).
+  /// Tests and screenshots may pretend to be Android or an iPhone.
+  static TargetPlatform? platform;
+
   static List<WalletTarget> get targets => !WalletPassService.current.live
       ? const []
       : [
-          for (final t in switch (defaultTargetPlatform) {
+          for (final t in switch (platform ?? defaultTargetPlatform) {
             TargetPlatform.android => const [WalletTarget.google],
             TargetPlatform.iOS => const [WalletTarget.apple],
             _ => const [WalletTarget.google, WalletTarget.apple],

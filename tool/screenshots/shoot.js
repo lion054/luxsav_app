@@ -1,5 +1,5 @@
 // Captures the web build at phone size. Usage: node shoot.js <outDir> [step ...]
-// Steps: wait:ms · tap:x,y · type:text · swipe:x,fromY,toY · shot:name (coordinates in CSS px on a 390x844 phone).
+// Steps: wait:ms · wheel:dy · tap:x,y · type:text · swipe:x,fromY,toY · shot:name (coordinates in CSS px on a 390x844 phone).
 const pw = require('/home/lionel/Documents/Junkyard/gobeer/node_modules/playwright');
 const [,, outDir, ...steps] = process.argv;
 (async () => {
@@ -13,6 +13,7 @@ const [,, outDir, ...steps] = process.argv;
     const [k, v] = s.split(/:(.*)/s);
     if (k === 'wait') await p.waitForTimeout(+v);
     else if (k === 'tap') { const [x, y] = v.split(',').map(Number); await p.touchscreen.tap(x, y); }
+    else if (k === 'wheel') { await p.mouse.move(195, 400); await p.mouse.wheel(0, +v); }
     else if (k === 'type') { await p.keyboard.type(v, { delay: 30 }); }
     else if (k === 'swipe') { const [x, y1, y2] = v.split(',').map(Number); await p.mouse.move(x, y1); await p.mouse.down(); await p.mouse.move(x, y2, { steps: 12 }); await p.mouse.up(); }
     else if (k === 'shot') { await p.screenshot({ path: `${outDir}/${v}.png` }); console.log('shot', v); }
