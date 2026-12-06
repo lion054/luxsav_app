@@ -51,3 +51,6 @@ docs/look-and-feel/**/*.png
 android/app/google-services.json
 ios/Runner/GoogleService-Info.plist
 ios/Flutter/GoogleSignIn.xcconfig
+
+# App keys, passed with --dart-define-from-file; never committed
+dart_defines.json
