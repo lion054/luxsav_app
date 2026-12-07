@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:luxsav_companion/widgets/addon_tile.dart';
 import 'package:luxsav_companion/services/push_service.dart';
 import 'package:luxsav_companion/services/payment_page.dart';
 import 'package:luxsav_companion/widgets/morph_app_bar.dart';
@@ -86,6 +87,23 @@ class _BookingScreenState extends State<BookingScreen> {
   DateTimeRange? _dateRange;
   DateTime? _date;
   DayWindow? _window;
+
+  /// The experience's options the traveller has chosen (a boat, a meal, a
+  /// longer flight), by key: the free pick-one one to start with.
+  late Set<int> _extras = AddonChoice.defaults(widget.item?.addons ?? const []);
+
+  int get _adults => _party.adults == 0 ? _party.size : _party.adults;
+  int get _children => _party.adults == 0 ? 0 : _party.children;
+
+  /// An experience's guests at its own adult and child prices; one with no
+  /// child price counts a child as the planner does.
+  double get _activityGuests {
+    final item = widget.item!;
+    final child = item.childPrice;
+    return child == null
+        ? item.price * _partyFactor
+        : item.price * _adults + child * _children;
+  }
 
   ServiceCategory? get _type => widget.item?.category;
   bool get _isPackage => widget.item == null;
@@ -232,7 +250,8 @@ class _BookingScreenState extends State<BookingScreen> {
       case ServiceCategory.stay:
         return _unitPrice * (_nights > 0 ? _nights : 1) * _party.suggestedRooms;
       case ServiceCategory.activity:
-        return item.price * _partyFactor;
+        return _activityGuests +
+            AddonChoice.cost(item.addons, _extras, _partySize);
       case ServiceCategory.transport:
         final perDay = item.priceUnit == 'per day';
         return _unitPrice * (perDay ? _days : 1);
@@ -257,11 +276,36 @@ class _BookingScreenState extends State<BookingScreen> {
           ),
         ];
       case ServiceCategory.activity:
+        final child = item.childPrice;
+        final included = [
+          for (final a in item.addons)
+            if (_extras.contains(a.key) && a.price == 0) a.name,
+        ];
+        final what = included.isEmpty ? '' : ' · ${included.join(', ')}';
         return [
-          (
-            label: '${item.name} × $_partySize',
-            amount: item.price * _partyFactor,
-          ),
+          if (child == null)
+            (
+              label: '${item.name}$what × $_partySize',
+              amount: item.price * _partyFactor,
+            )
+          else ...[
+            (
+              label:
+                  '${item.name}$what · ${_adults == 1 ? 'adult' : 'adults'} × $_adults',
+              amount: item.price * _adults,
+            ),
+            if (_children > 0)
+              (
+                label: '${_children == 1 ? 'Child' : 'Children'} × $_children',
+                amount: child * _children,
+              ),
+          ],
+          for (final a in item.addons)
+            if (_extras.contains(a.key) && a.price > 0)
+              (
+                label: a.perPerson ? '${a.name} × $_partySize' : a.name,
+                amount: a.price * (a.perPerson ? _partySize : 1),
+              ),
         ];
       case ServiceCategory.transport:
         final perDay = item.priceUnit == 'per day';
@@ -295,8 +339,9 @@ class _BookingScreenState extends State<BookingScreen> {
         BookingRequest(
           service: item,
           start: start,
-          adults: _party.adults == 0 ? _party.size : _party.adults,
-          children: _party.adults == 0 ? 0 : _party.children,
+          adults: _adults,
+          children: _children,
+          extras: item.addons.isEmpty ? const {} : _extras,
           notes: _notes(),
         ),
       ];
@@ -318,6 +363,7 @@ class _BookingScreenState extends State<BookingScreen> {
                   ? plan.party.size
                   : plan.party.adults,
               children: plan.party.adults == 0 ? 0 : plan.party.children,
+              extras: i.extras,
               notes: _notes(day: d + 1),
             ),
     ];
@@ -957,6 +1003,30 @@ class _BookingScreenState extends State<BookingScreen> {
             problem: _partyProblem,
             onTap: _editParty,
           ),
+          // Its options, each with its picture and what it is; the price
+          // below follows every choice.
+          if (widget.item!.addons.isNotEmpty) ...[
+            const SizedBox(height: 22),
+            _label(context, 'Options'),
+            const SizedBox(height: 10),
+            for (final a in widget.item!.addons)
+              AddonTile(
+                addon: a,
+                fallback: widget.item!.image,
+                fallbackSizes: widget.item!.imageSizes,
+                selected: _extras.contains(a.key),
+                onTap: () {
+                  final next = AddonChoice.toggle(
+                    widget.item!.addons,
+                    _extras,
+                    a,
+                  );
+                  if (next == _extras) return;
+                  HapticFeedback.selectionClick();
+                  setState(() => _extras = next);
+                },
+              ),
+          ],
         ];
       case ServiceCategory.package:
         // Only asked for against the portal, which books it for a day.

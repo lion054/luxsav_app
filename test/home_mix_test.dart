@@ -24,7 +24,8 @@ void main() {
         .toList();
     final counts = <int, int>{};
     for (final s in pool) {
-      if (s.destinationId case final d?) counts[d] = (counts[d] ?? 0) + 1;
+      final d = s.destinationId;
+      counts[d] = (counts[d] ?? 0) + 1;
     }
     final here = counts.entries.where((e) => e.value >= 6).firstOrNull?.key;
     if (here == null || pool.length - counts[here]! < 4) {

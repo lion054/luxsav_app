@@ -19,6 +19,7 @@ import 'package:luxsav_companion/modules/discover/stage_timeline.dart';
 import 'package:luxsav_companion/modules/plan/add_to_plan_sheet.dart';
 import 'package:luxsav_companion/modules/today/restaurant_sheet.dart';
 import 'package:luxsav_companion/widgets/adaptive_image.dart';
+import 'package:luxsav_companion/widgets/addon_tile.dart';
 import 'package:luxsav_companion/widgets/common_button.dart';
 
 /// One screen for every kind of LuxSav service. Sections appear only when the
@@ -306,6 +307,47 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                           ),
                         ],
                       ),
+                    ),
+                ],
+                // Its child price and paid add-ons, as Tanova lists them;
+                // they are chosen on the trip's activity, and booked with it.
+                if (item.childPrice != null || item.addons.isNotEmpty) ...[
+                  const SizedBox(height: 26),
+                  const SectionHeader(
+                    title: 'Prices',
+                    padding: EdgeInsets.only(bottom: 8),
+                  ),
+                  _row(
+                    context,
+                    Icons.person_outline_rounded,
+                    item.addons.isEmpty ? 'Adult' : 'Adult · from',
+                    null,
+                    ServiceLabels.money(item.price),
+                  ),
+                  if (item.childPrice != null)
+                    _row(
+                      context,
+                      Icons.child_care_rounded,
+                      'Child',
+                      null,
+                      ServiceLabels.money(item.childPrice!),
+                    ),
+                  // Each option with its picture and what it is (the boat,
+                  // the meal, the longer flight).
+                  if (item.addons.isNotEmpty) ...[
+                    const SizedBox(height: 18),
+                    SectionHeader(
+                      title: item.addons.every((a) => a.chooseOne)
+                          ? 'Options · choose one'
+                          : 'Options',
+                      padding: const EdgeInsets.only(bottom: 8),
+                    ),
+                  ],
+                  for (final a in item.addons)
+                    AddonTile(
+                      addon: a,
+                      fallback: item.image,
+                      fallbackSizes: item.imageSizes,
                     ),
                 ],
                 if (item.cancellation != null) ...[

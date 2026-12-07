@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:luxsav_companion/widgets/addon_tile.dart';
 import 'package:luxsav_companion/widgets/lux_pickers.dart';
 import 'package:luxsav_companion/constants/brand_tokens.dart';
 import 'package:get/get.dart';
@@ -794,7 +796,12 @@ class PlanItemActions {
   ) async {
     final result = await showPlanSheet<_ActResult>(
       context,
-      (_) => _ItemSheet(plan: c.plan, item: item, editable: c.editable),
+      (_) => _ItemSheet(
+        plan: c.plan,
+        item: item,
+        editable: c.editable,
+        onExtras: (e) => c.setExtras(item.id, e),
+      ),
     );
     if (result == null || !context.mounted) return;
     final plan = c.plan;
@@ -892,14 +899,19 @@ class _ItemSheet extends StatelessWidget {
     required this.plan,
     required this.item,
     required this.editable,
+    this.onExtras,
   });
 
   final TripPlan plan;
   final PlanItem item;
   final bool editable;
 
+  /// Called as soon as the traveller picks or drops an option.
+  final ValueChanged<Set<int>>? onExtras;
+
   @override
   Widget build(BuildContext context) {
+    var chosen = item.extras;
     final s = item.service;
     final people = item.participants(plan.party).length;
 
@@ -958,6 +970,46 @@ class _ItemSheet extends StatelessWidget {
               style: TextStyles(context).description().copyWith(fontSize: 13),
             ),
             const SizedBox(height: 8),
+            // The experience's paid add-ons (lunch instead of breakfast, a
+            // longer flight…): ticked ones are priced into the trip and booked
+            // with it. A free one is what the price includes.
+            if (s.addons.isNotEmpty) ...[
+              const SizedBox(height: 4),
+              Text(
+                'Options',
+                style: TextStyles(context).bold().copyWith(fontSize: 14),
+              ),
+              const SizedBox(height: 8),
+              // Choosing applies at once and the sheet stays open, so the
+              // traveller can compare boats or meals without starting over.
+              StatefulBuilder(
+                builder: (context, setLocal) => Column(
+                  children: [
+                    for (final a in s.addons)
+                      AddonTile(
+                        addon: a,
+                        fallback: s.image,
+                        fallbackSizes: s.imageSizes,
+                        selected: chosen.contains(a.key),
+                        onTap: editable
+                            ? () {
+                                final next = AddonChoice.toggle(
+                                  s.addons,
+                                  chosen,
+                                  a,
+                                );
+                                if (next == chosen) return;
+                                HapticFeedback.selectionClick();
+                                setLocal(() => chosen = next);
+                                onExtras?.call(next);
+                              }
+                            : null,
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 10),
+            ],
             if (editable) ...[
               if (plan.party.size > 1 && s.isExperience)
                 action(Icons.groups_outlined, Loc.alized.whos_going, _Act.who),

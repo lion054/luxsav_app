@@ -42,6 +42,9 @@ class PlanItem {
   /// The chosen vehicle, for transport.
   final Vehicle? vehicle;
 
+  /// The add-ons taken with it, by [ServiceAddon.key].
+  final Set<int> extras;
+
   const PlanItem({
     required this.id,
     required this.service,
@@ -51,7 +54,14 @@ class PlanItem {
     this.note = '',
     this.locked = false,
     this.vehicle,
+    this.extras = const {},
   });
+
+  /// The add-ons taken, as the service offers them.
+  List<ServiceAddon> get addons => [
+    for (final a in service.addons)
+      if (extras.contains(a.key)) a,
+  ];
 
   /// A new item for [service], in its usual slot, for everyone.
   factory PlanItem.of(ServiceItem service, {DaySlot? slot, Set<String>? who}) =>
@@ -60,6 +70,11 @@ class PlanItem {
         service: service,
         slot: slot ?? service.slot,
         who: who,
+        // A free add-on is what the price includes (breakfast on the island).
+        extras: {
+          for (final a in service.addons)
+            if (a.price == 0) a.key,
+        },
       );
 
   int get start => startMinutes ?? service.startMinutes;
@@ -74,6 +89,7 @@ class PlanItem {
     note: note,
     locked: locked,
     vehicle: vehicle,
+    extras: extras,
   );
 
   /// The people from [party] who are doing this.
@@ -92,6 +108,7 @@ class PlanItem {
     String? note,
     bool? locked,
     Object? vehicle = _keep,
+    Set<int>? extras,
   }) => PlanItem(
     id: id,
     service: service,
@@ -103,6 +120,7 @@ class PlanItem {
     note: note ?? this.note,
     locked: locked ?? this.locked,
     vehicle: identical(vehicle, _keep) ? this.vehicle : vehicle as Vehicle?,
+    extras: extras ?? this.extras,
   );
 
   Map<String, dynamic> toJson() => {
@@ -114,6 +132,7 @@ class PlanItem {
     if (note.isNotEmpty) 'note': note,
     if (locked) 'locked': true,
     if (vehicle != null) 'vehicle': vehicle!.name,
+    if (extras.isNotEmpty) 'extras': extras.toList(),
   };
 
   /// Null when the service is no longer in the catalogue.
@@ -137,6 +156,11 @@ class PlanItem {
       vehicle: vehicle == null
           ? null
           : service.vehicles.where((v) => v.name == vehicle).firstOrNull,
+      // Only add-ons the service still offers.
+      extras: {
+        for (final k in (j['extras'] as List? ?? const []))
+          if (k is int && service.addons.any((a) => a.key == k)) k,
+      },
     );
   }
 

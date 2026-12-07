@@ -11,11 +11,13 @@ import 'package:luxsav_companion/data/catalogue.dart';
 import 'package:luxsav_companion/models/trip_plan.dart';
 import 'package:luxsav_companion/modules/booking/portal_checkout.dart';
 import 'package:luxsav_companion/services/customer_api.dart';
+import 'package:luxsav_companion/services/pricing_service.dart';
 import 'package:intl/intl.dart';
 
 /// How the traveller gets around, chosen for a whole plan: a car (self-drive
 /// or chauffeured) on some or all days, transfers to each activity, or a
-/// transport pass. [own] is only for a place with nothing on sale.
+/// transport pass, or [own] transport: the traveller drives or makes their own
+/// way, always free.
 enum GroundMode { transfers, own, car, pass }
 
 /// One experience in the plan, with when the traveller would like to start and
@@ -27,9 +29,17 @@ class PlanStop {
     required this.name,
     required this.startMinutes,
     required this.pickup,
+    this.extras = const {},
+    this.childPrice,
   });
 
   final int tourId;
+
+  /// The add-ons taken with it (Tanova's keys).
+  final Set<int> extras;
+
+  /// Its own child price, when it has one: then children are booked as such.
+  final double? childPrice;
   final DateTime date;
   final String name;
   int startMinutes;
@@ -66,6 +76,8 @@ class PlanGround extends ChangeNotifier {
               name: i.service.name,
               startMinutes: i.start,
               pickup: hotel,
+              extras: i.extras,
+              childPrice: i.service.childPrice,
             ),
           );
         }
@@ -86,6 +98,9 @@ class PlanGround extends ChangeNotifier {
   GroundMode mode = GroundMode.transfers;
   GroundCar? car;
   GroundVehicle? vehicle;
+
+  /// The transfer's route, when it has routes (each its own price).
+  GroundRoute? route;
   late Set<DateTime> carDays;
 
   DateTime _day(int d) => DateTime(
@@ -105,6 +120,7 @@ class PlanGround extends ChangeNotifier {
       options = const GroundOptions();
     }
     loading = false;
+    route = options.routes.firstOrNull;
     _preselect();
     notifyListeners();
   }
@@ -163,6 +179,16 @@ class PlanGround extends ChangeNotifier {
     notifyListeners();
   }
 
+  void chooseRoute(GroundRoute r) {
+    HapticFeedback.selectionClick();
+    route = r;
+    notifyListeners();
+  }
+
+  /// One transfer, return included: the chosen route's price, else the
+  /// transfer's (its routes' average).
+  double get transferPrice => route?.price ?? options.transferPrice;
+
   void toggleCarDay(DateTime d) {
     HapticFeedback.selectionClick();
     carDays.contains(d) ? carDays.remove(d) : carDays.add(d);
@@ -196,7 +222,7 @@ class PlanGround extends ChangeNotifier {
 
   /// What the transport adds, as Tanova will price it.
   double get estimate {
-    var total = transferCount * options.transferPrice;
+    var total = transferCount * transferPrice;
     final c = car;
     if (c != null && mode == GroundMode.car) {
       final v = vehicle;
@@ -240,6 +266,11 @@ class PlanGround extends ChangeNotifier {
   /// The booking, in the shape luxsav.com's app checkout takes.
   Map<String, Object?> body() {
     final guests = plan.party.size < 1 ? 1 : plan.party.size;
+    // Children: those who pay a child's share by the app's age rule.
+    final kids = plan.party.travellers.where((t) {
+      final f = PricingRules.ageFactor(t);
+      return f > 0 && f < 1;
+    }).length;
     final items = <Map<String, Object?>>[
       for (final s in plan.stays)
         if (RegExp(r'-(\d+)$').firstMatch(s.service.id) case final m?)
@@ -257,7 +288,14 @@ class PlanGround extends ChangeNotifier {
           'id': s.tourId,
           'name': s.name,
           'date': _ymd(s.date),
-          'guests': guests,
+          // With a child price, children are booked at it; otherwise
+          // everyone is a guest at the experience's own price.
+          if (s.childPrice != null && kids > 0) ...{
+            'guests': guests - kids < 1 ? 1 : guests - kids,
+            'children': kids,
+          } else
+            'guests': guests,
+          if (s.extras.isNotEmpty) 'extras': s.extras.toList(),
         },
     ];
     return {
@@ -273,6 +311,10 @@ class PlanGround extends ChangeNotifier {
       if ((mode == GroundMode.transfers || mode == GroundMode.car) &&
           options.transferId != null)
         'transfer_id': options.transferId,
+      if ((mode == GroundMode.transfers || mode == GroundMode.car) &&
+          options.transferId != null &&
+          route != null)
+        'transfer_option_id': route!.id,
       'stops': [
         for (final s in stops)
           {
@@ -368,10 +410,6 @@ class PlanGroundSection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const _Title('Getting around'),
-          if (g.options.isEmpty)
-            const _Note(
-              'LuxSav has no getting around on sale here yet, so you’ll make your own way to each activity.',
-            ),
           for (final c in g.options.selfDrive)
             _carChoice(g, c, Icons.key_rounded, 'Self-drive car hire'),
           for (final c in g.options.chauffeured)
@@ -387,7 +425,7 @@ class PlanGroundSection extends StatelessWidget {
               icon: Icons.airport_shuttle_outlined,
               title: 'Transfers, return included',
               note:
-                  'US\$${g.options.transferPrice.toStringAsFixed(0)} per activity · collected and brought back'
+                  '${g.options.routes.isEmpty ? '' : 'About '}US\$${g.options.transferPrice.toStringAsFixed(0)} per activity · collected and brought back'
                   '${g.options.transferName.isEmpty ? '' : ' · ${g.options.transferName}'}',
               onTap: () => g.choose(GroundMode.transfers),
             ),
@@ -399,11 +437,22 @@ class PlanGroundSection extends StatelessWidget {
               note: 'from US\$${_from(p).toStringAsFixed(0)} a day · ${p.name}',
               onTap: () => g.choose(GroundMode.pass, withCar: p),
             ),
+          // Always on offer, and always free.
+          _Choice(
+            selected: g.mode == GroundMode.own,
+            icon: Icons.directions_walk_rounded,
+            title: 'Own transport',
+            note:
+                'You drive yourselves or make your own way there · always free',
+            onTap: () => g.choose(GroundMode.own),
+          ),
           AnimatedSize(
             duration: const Duration(milliseconds: 280),
             curve: Curves.easeOutCubic,
             alignment: Alignment.topCenter,
-            child: g.mode == GroundMode.car && g.car != null
+            child: g.mode == GroundMode.transfers && g.options.routes.isNotEmpty
+                ? _RouteDetails(ground: g)
+                : g.mode == GroundMode.car && g.car != null
                 ? _CarDetails(ground: g)
                 : g.mode == GroundMode.pass && g.car != null
                 ? _PassDetails(ground: g)
@@ -684,11 +733,54 @@ class _CarDetails extends StatelessWidget {
                 ),
             ],
           ),
-          if (g.options.transferId != null)
+          if (g.options.transferId != null) ...[
             Text(
-              'Activities on the other days get a transfer with return (US\$${g.options.transferPrice.toStringAsFixed(0)} each).',
+              'Activities on the other days get a transfer with return (US\$${g.transferPrice.toStringAsFixed(0)} each).',
               style: TextStyles(context).description().copyWith(fontSize: 12),
             ),
+            if (g.options.routes.isNotEmpty && g.carDays.length < g.days.length)
+              _RouteDetails(ground: g),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// The transfer's routes, each its own price for a transfer with return.
+class _RouteDetails extends StatelessWidget {
+  const _RouteDetails({required this.ground});
+
+  final PlanGround ground;
+
+  @override
+  Widget build(BuildContext context) {
+    final g = ground;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(2, 6, 0, 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Route',
+            style: TextStyles(context).description().copyWith(fontSize: 12.5),
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final r in g.options.routes)
+                ChoiceChip(
+                  selected: g.route?.id == r.id,
+                  onSelected: (_) => g.chooseRoute(r),
+                  label: Text(
+                    '${r.name}${r.minutes == null ? '' : ' · ${r.minutes} min'}'
+                    ' · US\$${r.price.toStringAsFixed(0)}',
+                  ),
+                ),
+            ],
+          ),
         ],
       ),
     );

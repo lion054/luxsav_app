@@ -159,6 +159,68 @@ class Vehicle {
   const Vehicle(this.name, this.extra, this.capacity);
 }
 
+/// A paid add-on an experience offers (a longer flight, the upper deck,
+/// lunch instead of breakfast), as Tanova's add-service form saved it.
+/// [key] is what the booking takes to add it.
+class ServiceAddon {
+  final int key;
+  final String name;
+  final double price;
+
+  /// Charged for each guest; otherwise once for the booking.
+  final bool perPerson;
+
+  /// One of a set of alternatives (breakfast, lunch or high tea): a guest
+  /// takes only one of those marked so.
+  final bool chooseOne;
+
+  /// What it is, in a line or two (the boat, the meal, what the longer
+  /// flight shows); empty when the vendor wrote none.
+  final String desc;
+
+  /// Its picture, with the portal's sizes; null shows the experience's own.
+  final String? image;
+  final ImageSizes? imageSizes;
+  const ServiceAddon(
+    this.key,
+    this.name,
+    this.price, {
+    this.perPerson = false,
+    this.chooseOne = false,
+    this.desc = '',
+    this.image,
+    this.imageSizes,
+  });
+
+  Map<String, dynamic> toJson() => {
+    'key': key,
+    'name': name,
+    'price': price,
+    'per_person': perPerson,
+    if (chooseOne) 'choose_one': true,
+    if (desc.isNotEmpty) 'desc': desc,
+    if (image != null) 'image': image,
+    if (imageSizes != null) 'image_sizes': imageSizes!.toJson(),
+  };
+
+  static List<ServiceAddon> listFrom(Object? list) => [
+    for (final a in (list as List? ?? const []))
+      if (a is Map && a['key'] is num && a['name'] is String)
+        ServiceAddon(
+          (a['key'] as num).toInt(),
+          (a['name'] as String).trim(),
+          (a['price'] as num?)?.toDouble() ?? 0,
+          perPerson: a['per_person'] == true,
+          chooseOne: a['choose_one'] == true,
+          desc: (a['desc'] as String? ?? '').trim(),
+          image: a['image'] is String && (a['image'] as String).isNotEmpty
+              ? a['image'] as String
+              : null,
+          imageSizes: ImageSizes.fromJson(a['image_sizes']),
+        ),
+  ];
+}
+
 class RoomType {
   final String name;
   final double price;
@@ -182,6 +244,11 @@ class ServiceItem {
   final double? pricePerTrip;
   final int? durationHours;
   final String type;
+
+  /// The kind it is sold under in the destination's rate card (the
+  /// company's category: "Adrenaline & Adventure", "River Experiences"…);
+  /// null when the company gave it none.
+  final String? section;
   final String? image;
 
   /// Phone-sized copies of [image] (the portal's WebP thumb/medium/large).
@@ -206,6 +273,13 @@ class ServiceItem {
   final String address;
   final List<Vehicle> vehicles;
   final List<RoomType> rooms;
+
+  /// A child's price when the experience sets one (Tanova's Child guest
+  /// type); null means children are priced by the app's own age rule.
+  final double? childPrice;
+
+  /// The paid add-ons a guest can take with it.
+  final List<ServiceAddon> addons;
 
   // Planning details the luxsav.com snapshot doesn't carry. Dummy values from
   // `assets/fixtures/service_overlay.json` plus the rules in `service_overlay.dart`;
@@ -256,6 +330,7 @@ class ServiceItem {
     this.pricePerTrip,
     this.durationHours,
     this.type = '',
+    this.section,
     this.image,
     this.imageSizes,
     this.imageColour,
@@ -267,6 +342,8 @@ class ServiceItem {
     this.address = '',
     this.vehicles = const [],
     this.rooms = const [],
+    this.childPrice,
+    this.addons = const [],
     this.slot = DaySlot.morning,
     this.startMinutes = 480,
     this.minAge,
@@ -301,6 +378,7 @@ class ServiceItem {
     if (pricePerTrip != null) 'price_per_trip': pricePerTrip,
     if (durationHours != null) 'duration_hours': durationHours,
     'type': type,
+    'section': ?section,
     if (image != null) 'image': image,
     if (imageSizes != null) 'image_sizes': imageSizes!.toJson(),
     if (imageColour != null) 'image_colour': ImageSizes.hex(imageColour!),
@@ -309,6 +387,8 @@ class ServiceItem {
     'description': description,
     'includes': includes,
     'address': address,
+    if (childPrice != null) 'child_price': childPrice,
+    if (addons.isNotEmpty) 'addons': [for (final a in addons) a.toJson()],
     'slot': slot.name,
     'start_minutes': startMinutes,
     if (minAge != null) 'min_age': minAge,
@@ -329,6 +409,7 @@ class ServiceItem {
     pricePerTrip: (j['price_per_trip'] as num?)?.toDouble(),
     durationHours: j['duration_hours'] as int?,
     type: j['type'] as String? ?? '',
+    section: j['section'] as String?,
     image: j['image'] as String?,
     imageSizes: ImageSizes.fromJson(j['image_sizes']),
     imageColour: ImageSizes.parseHex(j['image_colour']),
@@ -341,6 +422,8 @@ class ServiceItem {
     description: j['description'] as String? ?? '',
     includes: j['includes'] as String? ?? '',
     address: j['address'] as String? ?? '',
+    childPrice: (j['child_price'] as num?)?.toDouble(),
+    addons: ServiceAddon.listFrom(j['addons']),
     slot: j['slot'] != null
         ? DaySlot.values.byName(j['slot'] as String)
         : DaySlot.morning,

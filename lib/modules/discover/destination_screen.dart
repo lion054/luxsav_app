@@ -191,6 +191,28 @@ class _DestinationScreenState extends State<DestinationScreen> {
                         showDestination: false,
                       ),
                     )
+                  : _category == ServiceCategory.activity &&
+                        RateCard.of(items).isNotEmpty
+                  // As the operator's rate card reads: Adrenaline, Air,
+                  // River… each cheapest first.
+                  ? SliverList.list(
+                      children: [
+                        for (final sec in RateCard.of(items)) ...[
+                          SectionHeader(
+                            title: sec.title,
+                            padding: const EdgeInsets.only(top: 14, bottom: 8),
+                          ),
+                          for (final it in sec.items)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 10),
+                              child: ServiceRowCard(
+                                item: it,
+                                showDestination: false,
+                              ),
+                            ),
+                        ],
+                      ],
+                    )
                   : SliverList.separated(
                       itemCount: items.length,
                       separatorBuilder: (_, _) => SizedBox(
@@ -299,5 +321,49 @@ class _Tab extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// A destination's activities grouped as a rate card groups them, in the
+/// card's order; empty when none has a section, so the plain list stays.
+class RateCard {
+  RateCard._();
+
+  static const _order = {
+    'Adrenaline & Adventure': 'Adrenaline',
+    'Air Experiences': 'Air',
+    'River Experiences': 'River',
+    'Safari & Wildlife': 'Safari & wildlife',
+    'Cultural & Community': 'Culture',
+    'Sightseeing & Tours': 'Tours',
+    'Day trips': 'Day trips',
+    'Combo trips': 'Combos',
+  };
+
+  static List<({String title, List<ServiceItem> items})> of(
+    List<ServiceItem> items,
+  ) {
+    if (!items.any((i) => i.section != null)) return const [];
+    final groups = <String, List<ServiceItem>>{};
+    for (final i in items) {
+      (groups[i.section ?? ''] ??= []).add(i);
+    }
+    final keys = groups.keys.toList()
+      ..sort((a, b) {
+        int rank(String k) => k.isEmpty
+            ? 1000
+            : _order.containsKey(k)
+            ? _order.keys.toList().indexOf(k)
+            : 500;
+        final r = rank(a).compareTo(rank(b));
+        return r != 0 ? r : a.compareTo(b);
+      });
+    return [
+      for (final k in keys)
+        (
+          title: _order[k] ?? (k.isEmpty ? 'More to do' : k),
+          items: [...groups[k]!]..sort((a, b) => a.price.compareTo(b.price)),
+        ),
+    ];
   }
 }

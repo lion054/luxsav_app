@@ -192,6 +192,9 @@ class PortalParser {
       pricePerTrip: (j['price_per_trip'] as num?)?.toDouble(),
       durationHours: hours,
       type: j['type'] as String? ?? '',
+      section: (j['section'] as String?)?.trim().isEmpty ?? true
+          ? null
+          : (j['section'] as String).trim(),
       image: j['image'] as String?,
       imageSizes: ImageSizes.fromJson(j['image_sizes']),
       imageColour: ImageSizes.parseHex(j['image_colour']),
@@ -216,6 +219,8 @@ class PortalParser {
         for (final r in (j['rooms'] as List? ?? const []))
           RoomType(r['name'] as String, (r['price'] as num).toDouble()),
       ],
+      childPrice: (j['child_price'] as num?)?.toDouble(),
+      addons: ServiceAddon.listFrom(j['addons']),
       slot: slot,
       startMinutes:
           (j['start_minutes'] as num?)?.toInt() ??

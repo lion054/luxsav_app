@@ -690,8 +690,17 @@ class CustomerApi {
 
   /// The address that puts booking [code]'s ticket in [target]'s wallet
   /// ("google" or "apple"): a save link, or a signed pass to open in Safari.
-  static Future<String> walletPass(String token, String target, String code) async {
-    final d = await _send('POST', '/api/wallet/$target/${Uri.encodeComponent(code)}', const {}, token: token);
+  static Future<String> walletPass(
+    String token,
+    String target,
+    String code,
+  ) async {
+    final d = await _send(
+      'POST',
+      '/api/wallet/$target/${Uri.encodeComponent(code)}',
+      const {},
+      token: token,
+    );
     final url = d is Map ? d['url'] : null;
     if (url is! String || url.isEmpty) throw StateError('no pass');
     return url;
@@ -766,6 +775,7 @@ class CustomerApi {
     DateTime? end,
     required int adults,
     int children = 0,
+    Set<int> extras = const {},
     String notes = '',
     String? returnUrl,
     required String idempotencyKey,
@@ -780,6 +790,11 @@ class CustomerApi {
             'end_date': ?(end == null ? null : _date(end)),
             'adults': adults,
             'children': children,
+            // The chosen options, as the tour's own booking form sends them.
+            if (extras.isNotEmpty)
+              'extra_price': {
+                for (final k in extras) '$k': {'enable': 1},
+              },
             if (notes.isNotEmpty) 'notes': notes,
             'return_url': ?returnUrl,
           },
@@ -1153,6 +1168,17 @@ class GroundVehicle {
   final bool perPerson;
 }
 
+/// One of a transfer's routes (airport to town, town to a lodge…): its own
+/// price for each transfer, return included.
+class GroundRoute {
+  const GroundRoute(this.id, this.name, this.price, {this.minutes});
+
+  final int id;
+  final String name;
+  final double price;
+  final int? minutes;
+}
+
 /// A car a traveller can have on some or all days (with a driver, or
 /// self-drive), or a transport pass for the trip's days; each with its options.
 class GroundCar {
@@ -1177,14 +1203,18 @@ class GroundOptions {
     this.transferId,
     this.transferPrice = 0,
     this.transferName = '',
+    this.routes = const [],
     this.cars = const [],
     this.passes = const [],
   });
 
   /// The destination's transfer, charged once per activity, return included.
+  /// With [routes], [transferPrice] is their average (what Tanova charges
+  /// until one is chosen) and each route is its own price.
   final int? transferId;
   final double transferPrice;
   final String transferName;
+  final List<GroundRoute> routes;
 
   /// Self-drive hire first, then chauffeured.
   final List<GroundCar> cars;
@@ -1207,6 +1237,16 @@ class GroundOptions {
       transferId: (t?['id'] as num?)?.toInt(),
       transferPrice: (t?['price'] as num?)?.toDouble() ?? 0,
       transferName: '${t?['name'] ?? ''}',
+      routes: [
+        for (final r in (t?['routes'] as List? ?? const []))
+          if (r is Map<String, dynamic> && r['id'] is num)
+            GroundRoute(
+              (r['id'] as num).toInt(),
+              '${r['name'] ?? 'Route'}',
+              (r['price'] as num?)?.toDouble() ?? 0,
+              minutes: (r['minutes'] as num?)?.toInt(),
+            ),
+      ],
       cars: _cars(j['cars']),
       passes: _cars(j['passes']),
     );

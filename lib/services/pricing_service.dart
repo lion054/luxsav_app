@@ -152,9 +152,25 @@ class LocalPricingService implements PricingService {
       );
     }
 
-    // Activities and packages are priced per person, by age.
+    // Activities and packages are priced per person, by age: a child pays the
+    // experience's own child price when it has one. Add-ons are charged for
+    // each guest, or once and shared.
+    final once = item.addons
+        .where((a) => !a.perPerson)
+        .fold(0.0, (s, a) => s + a.price);
+    final each = item.addons
+        .where((a) => a.perPerson)
+        .fold(0.0, (s, a) => s + a.price);
     final shares = {
-      for (final t in people) t.id: service.price * PricingRules.ageFactor(t),
+      for (final t in people)
+        t.id:
+            (service.childPrice != null &&
+                    PricingRules.ageFactor(t) > 0 &&
+                    PricingRules.ageFactor(t) < 1
+                ? service.childPrice!
+                : service.price * PricingRules.ageFactor(t)) +
+            each +
+            once / people.length,
     };
     return QuoteLine(
       kind: QuoteKind.activity,
