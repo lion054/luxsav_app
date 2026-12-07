@@ -2595,5 +2595,6 @@
   "@up_to_price": {"placeholders": {"price": {"type": "String"}}},
   "max_price_title": "Maximum price",
   "show_n_results": "{count, plural, =1{Show 1 result} other{Show {count} results}}",
-  "@show_n_results": {"placeholders": {"count": {"type": "int"}}}
+  "@show_n_results": {"placeholders": {"count": {"type": "int"}}},
+  "concierge_arranges_desc": "Tell our concierge what you'd like to do here and they will arrange it."
 }

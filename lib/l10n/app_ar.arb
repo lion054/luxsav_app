@@ -259,5 +259,6 @@
   "up_to_price": "حتى {price}",
   "max_price_title": "أقصى سعر",
   "show_n_results": "{count, plural, =1{عرض نتيجة واحدة} other{عرض {count} نتيجة}}",
-  "book_pay_now": "أكّد وادفع"
+  "book_pay_now": "أكّد وادفع",
+  "concierge_arranges_desc": "أخبر الكونسيرج بما تودّ فعله هنا وسيرتّب كل شيء."
 }

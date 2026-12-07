@@ -7055,6 +7055,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{Show 1 result} other{Show {count} results}}'**
   String show_n_results(int count);
+
+  /// No description provided for @concierge_arranges_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell our concierge what you\'d like to do here and they will arrange it.'**
+  String get concierge_arranges_desc;
 }
 
 class _AppLocalizationsDelegate

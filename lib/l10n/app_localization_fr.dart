@@ -4183,4 +4183,8 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get concierge_arranges_desc =>
+      'Dites à notre concierge ce que vous aimeriez faire ici, il s\'occupe du reste.';
 }

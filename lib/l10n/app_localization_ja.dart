@@ -4152,4 +4152,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String show_n_results(int count) {
     return '$count件を表示';
   }
+
+  @override
+  String get concierge_arranges_desc => 'ここでしたいことをコンシェルジュにお伝えください。手配いたします。';
 }

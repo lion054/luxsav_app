@@ -173,23 +173,27 @@ class _ServiceListScreenState extends State<ServiceListScreen> {
                   ),
                 ),
               ),
-            if (countries.length > 1 || priced)
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(pad, 6, pad, 10),
-                  child: Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      if (countries.length > 1)
-                        _FilterChip(
+            // Filters, then the sort, in one row that scrolls sideways.
+            SliverToBoxAdapter(
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                padding: EdgeInsets.fromLTRB(pad, 6, pad, 14),
+                child: Row(
+                  children: [
+                    if (countries.length > 1)
+                      Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: _FilterChip(
                           icon: Icons.public,
                           label: _country ?? Loc.alized.all_countries,
                           active: _country != null,
                           onTap: () => _pickCountry(countries),
                         ),
-                      if (priced)
-                        _FilterChip(
+                      ),
+                    if (priced)
+                      Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: _FilterChip(
                           icon: Icons.tune,
                           label: _maxPrice == null
                               ? Loc.alized.any_price
@@ -199,16 +203,19 @@ class _ServiceListScreenState extends State<ServiceListScreen> {
                           active: _maxPrice != null,
                           onTap: _pickPrice,
                         ),
-                    ],
-                  ),
-                ),
-              ),
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(pad, 4, pad, 14),
-                child: _SortBar(
-                  value: _sort,
-                  onChanged: (s) => setState(() => _sort = s),
+                      ),
+                    if (countries.length > 1 || priced)
+                      Container(
+                        width: 1,
+                        height: 24,
+                        margin: const EdgeInsets.symmetric(horizontal: 4),
+                        color: AppTheme.cardBorderColor,
+                      ),
+                    _SortBar(
+                      value: _sort,
+                      onChanged: (s) => setState(() => _sort = s),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -541,44 +548,45 @@ class _SortBar extends StatelessWidget {
       ListingSort.priceLow => Loc.alized.sort_price_low,
       ListingSort.priceHigh => Loc.alized.sort_price_high,
     };
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
+    return Row(
       children: [
         for (final s in ListingSort.values)
-          Semantics(
-            button: true,
-            selected: s == value,
-            child: GestureDetector(
-              onTap: () {
-                HapticFeedback.selectionClick();
-                onChanged(s);
-              },
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 180),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 9,
-                ),
-                decoration: BoxDecoration(
-                  color: s == value
-                      ? LuxColors.charcoal
-                      : AppTheme.backgroundColor,
-                  borderRadius: BorderRadius.circular(22),
-                  border: Border.all(
+          Padding(
+            padding: const EdgeInsets.only(left: 8),
+            child: Semantics(
+              button: true,
+              selected: s == value,
+              child: GestureDetector(
+                onTap: () {
+                  HapticFeedback.selectionClick();
+                  onChanged(s);
+                },
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 180),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 9,
+                  ),
+                  decoration: BoxDecoration(
                     color: s == value
                         ? LuxColors.charcoal
-                        : AppTheme.cardBorderColor,
+                        : AppTheme.backgroundColor,
+                    borderRadius: BorderRadius.circular(22),
+                    border: Border.all(
+                      color: s == value
+                          ? LuxColors.charcoal
+                          : AppTheme.cardBorderColor,
+                    ),
                   ),
-                ),
-                child: Text(
-                  label(s),
-                  style: TextStyles(context).regular().copyWith(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: s == value
-                        ? Colors.white
-                        : AppTheme.primaryTextColor,
+                  child: Text(
+                    label(s),
+                    style: TextStyles(context).regular().copyWith(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: s == value
+                          ? Colors.white
+                          : AppTheme.primaryTextColor,
+                    ),
                   ),
                 ),
               ),

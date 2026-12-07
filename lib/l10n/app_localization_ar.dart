@@ -4170,4 +4170,8 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get concierge_arranges_desc =>
+      'أخبر الكونسيرج بما تودّ فعله هنا وسيرتّب كل شيء.';
 }

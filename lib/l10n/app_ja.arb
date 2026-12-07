@@ -259,5 +259,6 @@
   "up_to_price": "{price}まで",
   "max_price_title": "上限価格",
   "show_n_results": "{count}件を表示",
-  "book_pay_now": "確定して支払う"
+  "book_pay_now": "確定して支払う",
+  "concierge_arranges_desc": "ここでしたいことをコンシェルジュにお伝えください。手配いたします。"
 }

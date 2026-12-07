@@ -259,5 +259,6 @@
   "up_to_price": "Jusqu'à {price}",
   "max_price_title": "Prix maximum",
   "show_n_results": "{count, plural, =1{Voir 1 résultat} other{Voir {count} résultats}}",
-  "book_pay_now": "Confirmer et payer"
+  "book_pay_now": "Confirmer et payer",
+  "concierge_arranges_desc": "Dites à notre concierge ce que vous aimeriez faire ici, il s'occupe du reste."
 }

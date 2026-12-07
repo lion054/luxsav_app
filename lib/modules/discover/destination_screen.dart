@@ -1,6 +1,7 @@
 import 'package:luxsav_companion/config/app_config.dart';
 import 'package:luxsav_companion/widgets/adaptive_image.dart';
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:get/get.dart';
 import 'package:luxsav_companion/constants/luxsav_brand.dart';
 import 'package:luxsav_companion/constants/text_styles.dart';
@@ -47,6 +48,10 @@ class _DestinationScreenState extends State<DestinationScreen> {
   Widget build(BuildContext context) {
     final d = widget.destination;
     final items = Catalogue.services(category: _category, destinationId: d.id);
+    // Shown before anything is on sale here: a person arranges it.
+    final nothingListed = ServiceCategory.values.every(
+      (c) => Catalogue.count(d.id, c) == 0,
+    );
     // The platform's teaser is sometimes just the place name; prefer the full text then.
     final about = d.teaser.length > d.name.length + 10 && !_aboutExpanded
         ? d.teaser
@@ -168,14 +173,26 @@ class _DestinationScreenState extends State<DestinationScreen> {
                   ServiceLabels.category(_category).toLowerCase(),
                   d.name,
                 ),
-                message: Loc.alized.none_here_yet_desc,
+                message: nothingListed
+                    ? Loc.alized.concierge_arranges_desc
+                    : Loc.alized.none_here_yet_desc,
                 action: TextButton(
                   style: TextButton.styleFrom(
                     foregroundColor: AppTheme.primaryColor,
                   ),
-                  onPressed: () =>
-                      Get.find<ShellController>().goTo(ShellTab.tanova),
-                  child: Text(Loc.alized.plan_with_tanova),
+                  onPressed: nothingListed
+                      ? () => launchUrl(
+                          Uri.parse(
+                            'https://wa.me/27646917115?text=${Uri.encodeComponent('Hello LuxSav, I would like to plan a visit to ${d.name}.')}',
+                          ),
+                          mode: LaunchMode.externalApplication,
+                        )
+                      : () => Get.find<ShellController>().goTo(ShellTab.tanova),
+                  child: Text(
+                    nothingListed
+                        ? Loc.alized.home_concierge_title
+                        : Loc.alized.plan_with_tanova,
+                  ),
                 ),
               ),
             )
