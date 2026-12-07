@@ -4122,4 +4122,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String car_day_rate(String price) {
     return '$price a day';
   }
+
+  @override
+  String get how_it_goes => 'How it goes';
+
+  @override
+  String get not_included => 'Not included';
+
+  @override
+  String get good_to_know => 'Good to know';
+
+  @override
+  String get minimum_age_q => 'Minimum age';
+
+  @override
+  String n_years(int count) {
+    return '$count years';
+  }
 }

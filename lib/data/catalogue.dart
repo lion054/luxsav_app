@@ -189,6 +189,20 @@ List<T> vehiclesFor<T>(List<T> all, int people, int? Function(T) seats) {
   return fit.isEmpty ? all : fit;
 }
 
+/// One step of how an experience goes ("Pick-up", "Into the gorge"…).
+class ServiceStep {
+  final String title;
+  final String detail;
+  const ServiceStep(this.title, this.detail);
+}
+
+/// Something to know before booking, as a question and its answer.
+class ServiceNote {
+  final String question;
+  final String answer;
+  const ServiceNote(this.question, this.answer);
+}
+
 /// A transfer route sold as a one-way fare per person (airport and
 /// cross-border transfers), with a child's fare when it has one.
 class TransferRoute {
@@ -371,6 +385,15 @@ class ServiceItem {
   final int? packageNights;
   final List<PackageDay> itinerary;
 
+  /// An experience's steps, what it leaves out, and what to know before
+  /// booking, as the portal holds them; empty when it has none.
+  final List<ServiceStep> steps;
+  final List<String> excludes;
+  final List<ServiceNote> goodToKnow;
+
+  /// The company that runs it, as the portal names it; null when not named.
+  final String? offeredBy;
+
   const ServiceItem({
     required this.id,
     required this.category,
@@ -410,6 +433,10 @@ class ServiceItem {
     this.board,
     this.packageNights,
     this.itinerary = const [],
+    this.steps = const [],
+    this.excludes = const [],
+    this.goodToKnow = const [],
+    this.offeredBy,
   });
 
   Destination get destination => Catalogue.destination(destinationId);

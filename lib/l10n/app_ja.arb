@@ -244,5 +244,11 @@
   "child_fare": "お子様 {price}",
   "request_on_whatsapp": "WhatsAppでリクエスト",
   "transfer_request_text": "LuxSavさん、こちらの送迎を予約したいです：{route}。",
-  "car_day_rate": "1日 {price}"
+  "car_day_rate": "1日 {price}",
+  "how_it_goes": "当日の流れ",
+  "not_included": "含まれないもの",
+  "good_to_know": "知っておきたいこと",
+  "minimum_age_q": "年齢制限",
+  "n_years": "{count}歳以上",
+  "rest_offered_by": "提供：{name}"
 }

@@ -244,5 +244,11 @@
   "child_fare": "Enfant {price}",
   "request_on_whatsapp": "Demander sur WhatsApp",
   "transfer_request_text": "Bonjour LuxSav, je souhaite réserver ce transfert : {route}.",
-  "car_day_rate": "{price} par jour"
+  "car_day_rate": "{price} par jour",
+  "how_it_goes": "Déroulement",
+  "not_included": "Non inclus",
+  "good_to_know": "Bon à savoir",
+  "minimum_age_q": "Âge minimum",
+  "n_years": "{count} ans",
+  "rest_offered_by": "Proposé par {name}"
 }

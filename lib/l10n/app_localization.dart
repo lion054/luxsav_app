@@ -6977,6 +6977,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{price} a day'**
   String car_day_rate(String price);
+
+  /// No description provided for @how_it_goes.
+  ///
+  /// In en, this message translates to:
+  /// **'How it goes'**
+  String get how_it_goes;
+
+  /// No description provided for @not_included.
+  ///
+  /// In en, this message translates to:
+  /// **'Not included'**
+  String get not_included;
+
+  /// No description provided for @good_to_know.
+  ///
+  /// In en, this message translates to:
+  /// **'Good to know'**
+  String get good_to_know;
+
+  /// No description provided for @minimum_age_q.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum age'**
+  String get minimum_age_q;
+
+  /// No description provided for @n_years.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} years'**
+  String n_years(int count);
 }
 
 class _AppLocalizationsDelegate

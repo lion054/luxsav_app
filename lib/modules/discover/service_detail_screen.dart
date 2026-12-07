@@ -89,6 +89,8 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
       if (item.isExperience && item.minPax > 1)
         (Icons.groups_outlined, Loc.alized.min_group(item.minPax)),
       (Icons.place_outlined, '${destination.name}, ${destination.country}'),
+      if (item.offeredBy case final by?)
+        (Icons.verified_outlined, Loc.alized.rest_offered_by(by)),
     ];
     // Only this listing's own photographs: never other listings' pictures
     // shown as if they were this one's.
@@ -239,6 +241,20 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                 ],
                 StageTimeline(item: item),
                 PackageItinerary(item: item),
+                if (item.steps.isNotEmpty) ...[
+                  const SizedBox(height: 26),
+                  SectionHeader(
+                    title: Loc.alized.how_it_goes,
+                    padding: const EdgeInsets.only(bottom: 10),
+                  ),
+                  for (final (i, step) in item.steps.indexed)
+                    _step(
+                      context,
+                      i + 1,
+                      step,
+                      last: i == item.steps.length - 1,
+                    ),
+                ],
                 if (item.vehicles.isNotEmpty) ...[
                   const SizedBox(height: 26),
                   SectionHeader(
@@ -337,6 +353,53 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                         ],
                       ),
                     ),
+                ],
+                if (item.excludes.isNotEmpty) ...[
+                  const SizedBox(height: 22),
+                  SectionHeader(
+                    title: Loc.alized.not_included,
+                    padding: const EdgeInsets.only(bottom: 8),
+                  ),
+                  for (final line in item.excludes)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 6),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(top: 3, right: 8),
+                            child: Icon(
+                              Icons.close,
+                              size: 15,
+                              color: AppTheme.secondaryTextColor,
+                            ),
+                          ),
+                          Expanded(
+                            child: Text(
+                              line,
+                              style: TextStyles(
+                                context,
+                              ).regular().copyWith(fontSize: 15, height: 1.45),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+                if (item.goodToKnow.isNotEmpty || item.minAge != null) ...[
+                  const SizedBox(height: 26),
+                  SectionHeader(
+                    title: Loc.alized.good_to_know,
+                    padding: const EdgeInsets.only(bottom: 8),
+                  ),
+                  if (item.minAge != null)
+                    _note(
+                      context,
+                      Loc.alized.minimum_age_q,
+                      Loc.alized.n_years(item.minAge!),
+                    ),
+                  for (final n in item.goodToKnow)
+                    _note(context, n.question, n.answer),
                 ],
                 // Its child price and paid add-ons, as Tanova lists them;
                 // they are chosen on the trip's activity, and booked with it.
@@ -583,6 +646,96 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
       ),
     );
   }
+
+  /// One step of how it goes: its number on a line, the step beside it.
+  Widget _step(
+    BuildContext context,
+    int n,
+    ServiceStep step, {
+    required bool last,
+  }) => IntrinsicHeight(
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Column(
+          children: [
+            Container(
+              width: 26,
+              height: 26,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: AppTheme.primaryColor,
+                shape: BoxShape.circle,
+              ),
+              child: Text(
+                '$n',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+            if (!last)
+              Expanded(
+                child: Container(width: 2, color: AppTheme.accentTextColor),
+              ),
+          ],
+        ),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Padding(
+            padding: EdgeInsets.only(bottom: last ? 0 : 16, top: 3),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  step.title,
+                  style: TextStyles(context).regular().copyWith(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                if (step.detail.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Text(
+                      step.detail,
+                      style: TextStyles(
+                        context,
+                      ).description().copyWith(fontSize: 14, height: 1.45),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+
+  /// A question and its answer, under "Good to know".
+  Widget _note(BuildContext context, String q, String a) => Padding(
+    padding: const EdgeInsets.only(bottom: 12),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          q,
+          style: TextStyles(
+            context,
+          ).regular().copyWith(fontSize: 15, fontWeight: FontWeight.w600),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          a,
+          style: TextStyles(
+            context,
+          ).description().copyWith(fontSize: 14, height: 1.45),
+        ),
+      ],
+    ),
+  );
 
   /// A hire car as a photo card: its photo (tap for the gallery), what it is
   /// and what it costs a day, the transport's day rate included.

@@ -244,5 +244,11 @@
   "child_fare": "الطفل {price}",
   "request_on_whatsapp": "اطلب عبر واتساب",
   "transfer_request_text": "مرحبًا LuxSav، أود حجز هذا النقل: {route}.",
-  "car_day_rate": "{price} في اليوم"
+  "car_day_rate": "{price} في اليوم",
+  "how_it_goes": "كيف تسير التجربة",
+  "not_included": "غير مشمول",
+  "good_to_know": "معلومات مفيدة",
+  "minimum_age_q": "الحد الأدنى للعمر",
+  "n_years": "{count} سنة",
+  "rest_offered_by": "يقدّمه {name}"
 }

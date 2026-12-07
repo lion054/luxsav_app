@@ -2573,5 +2573,17 @@
         "type": "String"
       }
     }
+  },
+  "how_it_goes": "How it goes",
+  "not_included": "Not included",
+  "good_to_know": "Good to know",
+  "minimum_age_q": "Minimum age",
+  "n_years": "{count} years",
+  "@n_years": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

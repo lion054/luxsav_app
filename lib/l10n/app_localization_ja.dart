@@ -3121,7 +3121,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String rest_offered_by(String name) {
-    return 'Offered by $name';
+    return '提供：$name';
   }
 
   @override
@@ -4106,5 +4106,22 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String car_day_rate(String price) {
     return '1日 $price';
+  }
+
+  @override
+  String get how_it_goes => '当日の流れ';
+
+  @override
+  String get not_included => '含まれないもの';
+
+  @override
+  String get good_to_know => '知っておきたいこと';
+
+  @override
+  String get minimum_age_q => '年齢制限';
+
+  @override
+  String n_years(int count) {
+    return '$count歳以上';
   }
 }

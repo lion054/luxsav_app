@@ -256,6 +256,27 @@ class PortalParser {
           : Thrill.values.byName(j['thrill'] as String),
       location: point ?? d.location,
       locationApprox: point == null,
+      steps: [
+        for (final s in (j['steps'] as List? ?? const []))
+          if (s is Map && '${s['title'] ?? ''}'.trim().isNotEmpty)
+            ServiceStep('${s['title']}'.trim(), '${s['detail'] ?? ''}'.trim()),
+      ],
+      excludes: [
+        for (final e in (j['excludes'] as List? ?? const []))
+          if ('$e'.trim().isNotEmpty) '$e'.trim(),
+      ],
+      offeredBy: switch ('${j['offered_by'] ?? ''}'.trim()) {
+        '' => null,
+        final name => name,
+      },
+      goodToKnow: [
+        for (final f in (j['good_to_know'] as List? ?? const []))
+          if (f is Map && '${f['question'] ?? ''}'.trim().isNotEmpty)
+            ServiceNote(
+              '${f['question']}'.trim(),
+              '${f['answer'] ?? ''}'.trim(),
+            ),
+      ],
       stages: [
         for (final s in (j['stages'] as List? ?? const []))
           ServiceStage(
