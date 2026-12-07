@@ -1020,14 +1020,22 @@ List<Widget> transportSections(
   // Each way of getting about, then the airport and border transfers.
   final groups = <(String, IconData, List<ServiceItem>)>[
     for (final mode in TransportMode.values)
-      (label(mode), icon(mode), [
+      (
+        label(mode),
+        icon(mode),
+        [
+          for (final s in items)
+            if (s.transportMode == mode) s,
+        ],
+      ),
+    (
+      Loc.alized.transport_group_routes,
+      Icons.flight_land_outlined,
+      [
         for (final s in items)
-          if (s.transportMode == mode) s,
-      ]),
-    (Loc.alized.transport_group_routes, Icons.flight_land_outlined, [
-      for (final s in items)
-        if (s.subtype == 'route_transfers') s,
-    ]),
+          if (s.subtype == 'route_transfers') s,
+      ],
+    ),
   ];
   for (final (title, groupIcon, group) in groups) {
     if (group.isEmpty) continue;

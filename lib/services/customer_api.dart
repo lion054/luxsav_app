@@ -776,6 +776,7 @@ class CustomerApi {
     required int adults,
     int children = 0,
     Set<int> extras = const {},
+    Map<int, int> extraQty = const {},
     String notes = '',
     String? returnUrl,
     required String idempotencyKey,
@@ -793,7 +794,8 @@ class CustomerApi {
             // The chosen options, as the tour's own booking form sends them.
             if (extras.isNotEmpty)
               'extra_price': {
-                for (final k in extras) '$k': {'enable': 1},
+                for (final k in extras)
+                  '$k': {'enable': 1, 'qty': ?extraQty[k]},
               },
             if (notes.isNotEmpty) 'notes': notes,
             'return_url': ?returnUrl,

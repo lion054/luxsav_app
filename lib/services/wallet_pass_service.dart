@@ -51,11 +51,7 @@ class WalletPassBuilder {
       {'id': 'who', 'header': 'Who', 'body': v.who},
       {'id': 'ref', 'header': 'Booking reference', 'body': v.shown},
     ],
-    'barcode': {
-      'type': 'QR_CODE',
-      'value': v.qrData,
-      'alternateText': v.shown,
-    },
+    'barcode': {'type': 'QR_CODE', 'value': v.qrData, 'alternateText': v.shown},
   };
 
   /// An Apple Wallet `pass.json` (event ticket style,

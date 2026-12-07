@@ -13,6 +13,7 @@ import 'package:luxsav_companion/models/trip_plan.dart';
 import 'package:luxsav_companion/modules/booking/portal_checkout.dart';
 import 'package:luxsav_companion/services/customer_api.dart';
 import 'package:luxsav_companion/services/pricing_service.dart';
+import 'package:luxsav_companion/widgets/addon_tile.dart';
 import 'package:intl/intl.dart';
 
 /// How the traveller gets around, chosen for a whole plan: a car (self-drive
@@ -31,6 +32,7 @@ class PlanStop {
     required this.startMinutes,
     required this.pickup,
     this.extras = const {},
+    this.extraQty = const {},
     this.childPrice,
   });
 
@@ -38,6 +40,9 @@ class PlanStop {
 
   /// The add-ons taken with it (Tanova's keys).
   final Set<int> extras;
+
+  /// How many take a per-person add-on, when not everyone does.
+  final Map<int, int> extraQty;
 
   /// Its own child price, when it has one: then children are booked as such.
   final double? childPrice;
@@ -78,6 +83,12 @@ class PlanGround extends ChangeNotifier {
               startMinutes: i.start,
               pickup: hotel,
               extras: i.extras,
+              extraQty: AddonChoice.qtyToSend(
+                i.service.addons,
+                i.extras,
+                i.participants(plan.party).length,
+                i.extraQty,
+              ),
               childPrice: i.service.childPrice,
             ),
           );
@@ -85,6 +96,54 @@ class PlanGround extends ChangeNotifier {
       }
     }
     carDays = {for (var d = 0; d < plan.days.length; d++) _day(d)};
+  }
+
+  /// The same choices on a changed plan (another date, party or options),
+  /// without asking the server again: what the traveller picked stays picked.
+  factory PlanGround.carry(PlanGround old, TripPlan plan) =>
+      PlanGround(plan).._carry(old);
+
+  void _carry(PlanGround old) {
+    options = old.options;
+    loading = old.loading;
+    mode = old.mode;
+    asked = old.asked;
+    car = old.car;
+    route = old.route;
+    pickupAll = old.pickupAll;
+    pinAll = old.pinAll;
+    for (final s in stops) {
+      final o = old.stops.where((x) => x.tourId == s.tourId).firstOrNull;
+      if (o == null) continue;
+      s
+        ..pickup = o.pickup
+        ..pin = o.pin
+        ..returnTo = o.returnTo
+        ..returnPin = o.returnPin
+        ..sameReturn = o.sameReturn
+        ..ownWay = o.ownWay
+        ..followsAll = o.followsAll;
+    }
+    // A vehicle chosen for fewer people no longer applies to a bigger party.
+    final c = car;
+    vehicle = c == null || c.vehicles.isEmpty
+        ? null
+        : seated(c).contains(old.vehicle)
+        ? old.vehicle
+        : fitting(c);
+  }
+
+  bool _disposed = false;
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+
+  @override
+  void notifyListeners() {
+    if (!_disposed) super.notifyListeners();
   }
 
   final TripPlan plan;
@@ -97,6 +156,15 @@ class PlanGround extends ChangeNotifier {
   bool loading = true;
 
   GroundMode mode = GroundMode.transfers;
+
+  /// The traveller picked how they get around themselves (not the default).
+  bool asked = false;
+
+  /// Something is on sale to get there: a transfer, a car or a pass.
+  bool get hasChoice =>
+      options.transferId != null ||
+      options.cars.isNotEmpty ||
+      options.passes.isNotEmpty;
   GroundCar? car;
   GroundVehicle? vehicle;
 
@@ -120,6 +188,7 @@ class PlanGround extends ChangeNotifier {
     } on CustomerApiException {
       options = const GroundOptions();
     }
+    if (_disposed) return;
     loading = false;
     route = options.routes.firstOrNull;
     _preselect();
@@ -176,6 +245,7 @@ class PlanGround extends ChangeNotifier {
 
   void choose(GroundMode m, {GroundCar? withCar}) {
     HapticFeedback.selectionClick();
+    asked = true;
     mode = m;
     car = m == GroundMode.car || m == GroundMode.pass ? withCar : null;
     vehicle = car == null || car!.vehicles.isEmpty ? null : fitting(car!);
@@ -314,6 +384,10 @@ class PlanGround extends ChangeNotifier {
           } else
             'guests': guests,
           if (s.extras.isNotEmpty) 'extras': s.extras.toList(),
+          if (s.extraQty.isNotEmpty)
+            'extras_qty': {
+              for (final e in s.extraQty.entries) '${e.key}': e.value,
+            },
         },
     ];
     return {
@@ -409,9 +483,16 @@ class PlanGround extends ChangeNotifier {
 
 /// The section of the booking screen: getting around, then pick-ups and times.
 class PlanGroundSection extends StatelessWidget {
-  const PlanGroundSection({super.key, required this.ground});
+  const PlanGroundSection({
+    super.key,
+    required this.ground,
+    this.title = 'Getting around',
+  });
 
   final PlanGround ground;
+
+  /// "How are you getting there?" for one experience.
+  final String title;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -427,7 +508,7 @@ class PlanGroundSection extends StatelessWidget {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const _Title('Getting around'),
+          _Title(title),
           for (final c in g.options.selfDrive)
             _carChoice(g, c, Icons.key_rounded, 'Self-drive car hire'),
           for (final c in g.options.chauffeured)

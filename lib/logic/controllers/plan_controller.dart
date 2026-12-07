@@ -193,8 +193,15 @@ class PlanController extends GetxController {
       _apply(PlanOps.updateItem(plan, id, (i) => i.copyWith(vehicle: vehicle)));
 
   /// The add-ons taken with an activity (by Tanova's keys).
-  void setExtras(String id, Set<int> extras) =>
-      _apply(PlanOps.updateItem(plan, id, (i) => i.copyWith(extras: extras)));
+  /// The options taken on an item and, for a per-person one, how many take
+  /// it when not everyone does.
+  void setExtras(String id, Set<int> extras, {Map<int, int>? qty}) => _apply(
+    PlanOps.updateItem(
+      plan,
+      id,
+      (i) => i.copyWith(extras: extras, extraQty: qty ?? i.extraQty),
+    ),
+  );
 
   /// Swaps the service, keeping its day, slot and who is going.
   void swapItem(String id, ServiceItem service, {bool keepTime = false}) =>

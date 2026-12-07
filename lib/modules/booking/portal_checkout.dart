@@ -13,6 +13,7 @@ class BookingRequest {
     required this.adults,
     this.children = 0,
     this.extras = const {},
+    this.extraQty = const {},
     this.notes = '',
   });
 
@@ -23,6 +24,9 @@ class BookingRequest {
 
   /// The chosen options, by their key on the tour.
   final Set<int> extras;
+
+  /// How many take a per-person option, when not everyone does.
+  final Map<int, int> extraQty;
   final String notes;
 }
 
@@ -80,6 +84,7 @@ class PortalCheckout {
             adults: r.adults,
             children: r.children,
             extras: r.extras,
+            extraQty: r.extraQty,
             notes: r.notes,
             returnUrl: 'luxsav://booking',
             idempotencyKey: '$attemptKey-$i',

@@ -1,6 +1,7 @@
 import 'package:luxsav_companion/data/catalogue.dart';
 import 'package:luxsav_companion/models/traveller.dart';
 import 'package:luxsav_companion/models/trip_plan.dart';
+import 'package:luxsav_companion/widgets/addon_tile.dart';
 
 /// Dummy child-rate rules for the template. Real rates are age-banded per
 /// supplier and come from the platform; this is the one place to change.
@@ -158,9 +159,17 @@ class LocalPricingService implements PricingService {
     final once = item.addons
         .where((a) => !a.perPerson)
         .fold(0.0, (s, a) => s + a.price);
-    final each = item.addons
-        .where((a) => a.perPerson)
-        .fold(0.0, (s, a) => s + a.price);
+    // A per-person add-on taken by only some of the party is shared by all.
+    final each =
+        item.addons
+            .where((a) => a.perPerson)
+            .fold(
+              0.0,
+              (s, a) =>
+                  s +
+                  a.price * AddonChoice.takers(a, people.length, item.extraQty),
+            ) /
+        (people.isEmpty ? 1 : people.length);
     final shares = {
       for (final t in people)
         t.id:

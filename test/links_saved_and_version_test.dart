@@ -27,13 +27,13 @@ void main() {
         isA<TripLink>(),
       );
 
-      final web = DeepLinks.parse(
-        Uri.parse('https://www.luxsav.com/s/5/activity-92'),
-      )! as ServiceLink;
+      final web =
+          DeepLinks.parse(Uri.parse('https://www.luxsav.com/s/5/activity-92'))!
+              as ServiceLink;
       expect((web.destinationId, web.id), (5, 'activity-92'));
-      final app = DeepLinks.parse(
-        Uri.parse('luxsav://service/5/activity-92'),
-      )! as ServiceLink;
+      final app =
+          DeepLinks.parse(Uri.parse('luxsav://service/5/activity-92'))!
+              as ServiceLink;
       expect(app.id, 'activity-92');
     });
 
@@ -139,7 +139,9 @@ void main() {
 
       await saved.toggle(item); // un-heart, signed in
       await Future<void>.delayed(const Duration(milliseconds: 900));
-      expect(puts.last, {'ids': ['stay-16']});
+      expect(puts.last, {
+        'ids': ['stay-16'],
+      });
       expect(server, ['stay-16']);
 
       await saved.detach();

@@ -45,6 +45,10 @@ class PlanItem {
   /// The add-ons taken with it, by [ServiceAddon.key].
   final Set<int> extras;
 
+  /// How many of the party take a per-person add-on, by key, when not all
+  /// of them do. An add-on not named here is for everyone going.
+  final Map<int, int> extraQty;
+
   const PlanItem({
     required this.id,
     required this.service,
@@ -55,6 +59,7 @@ class PlanItem {
     this.locked = false,
     this.vehicle,
     this.extras = const {},
+    this.extraQty = const {},
   });
 
   /// The add-ons taken, as the service offers them.
@@ -90,6 +95,7 @@ class PlanItem {
     locked: locked,
     vehicle: vehicle,
     extras: extras,
+    extraQty: extraQty,
   );
 
   /// The people from [party] who are doing this.
@@ -109,6 +115,7 @@ class PlanItem {
     bool? locked,
     Object? vehicle = _keep,
     Set<int>? extras,
+    Map<int, int>? extraQty,
   }) => PlanItem(
     id: id,
     service: service,
@@ -121,6 +128,7 @@ class PlanItem {
     locked: locked ?? this.locked,
     vehicle: identical(vehicle, _keep) ? this.vehicle : vehicle as Vehicle?,
     extras: extras ?? this.extras,
+    extraQty: extraQty ?? this.extraQty,
   );
 
   Map<String, dynamic> toJson() => {
@@ -133,6 +141,8 @@ class PlanItem {
     if (locked) 'locked': true,
     if (vehicle != null) 'vehicle': vehicle!.key,
     if (extras.isNotEmpty) 'extras': extras.toList(),
+    if (extraQty.isNotEmpty)
+      'extras_qty': {for (final e in extraQty.entries) '${e.key}': e.value},
   };
 
   /// Null when the service is no longer in the catalogue.
@@ -161,6 +171,11 @@ class PlanItem {
       extras: {
         for (final k in (j['extras'] as List? ?? const []))
           if (k is int && service.addons.any((a) => a.key == k)) k,
+      },
+      extraQty: {
+        for (final e in ((j['extras_qty'] as Map?) ?? const {}).entries)
+          if (int.tryParse('${e.key}') case final k?)
+            if (e.value is int && (e.value as int) > 0) k: e.value as int,
       },
     );
   }

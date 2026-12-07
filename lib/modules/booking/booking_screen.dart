@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:luxsav_companion/widgets/addon_sheet.dart';
 import 'package:luxsav_companion/widgets/addon_tile.dart';
 import 'package:luxsav_companion/services/push_service.dart';
 import 'package:luxsav_companion/services/payment_page.dart';
@@ -58,6 +59,8 @@ class BookingScreen extends StatefulWidget {
     this.total = 0,
     this.item,
     this.plan,
+    this.extras,
+    this.extraQty = const {},
   });
 
   final String title;
@@ -68,6 +71,11 @@ class BookingScreen extends StatefulWidget {
 
   /// Set when booking a whole trip plan: confirming saves it as booked.
   final TripPlan? plan;
+
+  /// Options already chosen on the listing (and for how many), so they are
+  /// not asked again.
+  final Set<int>? extras;
+  final Map<int, int> extraQty;
 
   @override
   State<BookingScreen> createState() => _BookingScreenState();
@@ -90,7 +98,19 @@ class _BookingScreenState extends State<BookingScreen> {
 
   /// The experience's options the traveller has chosen (a boat, a meal, a
   /// longer flight), by key: the free pick-one one to start with.
-  late Set<int> _extras = AddonChoice.defaults(widget.item?.addons ?? const []);
+  late Set<int> _extras =
+      widget.extras ?? AddonChoice.defaults(widget.item?.addons ?? const []);
+
+  /// How many take a per-person option, when not everyone does.
+  late final Map<int, int> _extraQty = {...widget.extraQty};
+
+  /// [_extraQty] as booked: only real choices, only counts under the party.
+  Map<int, int> get _qtyToSend => AddonChoice.qtyToSend(
+    widget.item?.addons ?? const [],
+    _extras,
+    _partySize,
+    _extraQty,
+  );
 
   int get _adults => _party.adults == 0 ? _party.size : _party.adults;
   int get _children => _party.adults == 0 ? 0 : _party.children;
@@ -159,6 +179,8 @@ class _BookingScreenState extends State<BookingScreen> {
         })
         ..load();
     }
+    _carrySearch();
+    _syncItemGround();
     if (Get.isRegistered<AccountController>()) {
       final a = Get.find<AccountController>();
       if (a.signedIn) {
@@ -168,9 +190,39 @@ class _BookingScreenState extends State<BookingScreen> {
     }
   }
 
+  /// The date, nights and time of day already given in a search for this
+  /// place, so booking from its results never asks for them again; they show
+  /// filled in and can still be changed.
+  void _carrySearch() {
+    final item = widget.item;
+    if (item == null || widget.plan != null) return;
+    if (!Get.isRegistered<TanovaController>()) return;
+    final c = Get.find<TanovaController>();
+    if (c.destination?.id != item.destinationId) return;
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    if (item.category == ServiceCategory.stay) {
+      final r = c.dateRange;
+      if (r != null && !r.start.isBefore(today)) _dateRange = r;
+      return;
+    }
+    final day = c.day ?? c.dateRange?.start;
+    if (day != null && !day.isBefore(today)) {
+      _date = DateTime(day.year, day.month, day.day);
+    }
+    final w = c.dayWindow;
+    if (w != null && w.id != 'full_day') {
+      _window = TanovaController.dayWindows
+          .where((x) => x.id == w.id)
+          .firstOrNull;
+    }
+  }
+
   @override
   void dispose() {
-    _ground?.dispose();
+    _ground
+      ?..removeListener(_onGround)
+      ..dispose();
     _name.dispose();
     _contact.dispose();
     _driver.dispose();
@@ -231,7 +283,12 @@ class _BookingScreenState extends State<BookingScreen> {
 
   Future<void> _editParty() async {
     final edited = await PartySheet.show(context, _party);
-    if (edited != null && mounted) setState(() => _party = edited);
+    if (edited != null && mounted) {
+      setState(() {
+        _party = edited;
+        _syncItemGround();
+      });
+    }
   }
 
   double get _unitPrice {
@@ -251,7 +308,7 @@ class _BookingScreenState extends State<BookingScreen> {
         return _unitPrice * (_nights > 0 ? _nights : 1) * _party.suggestedRooms;
       case ServiceCategory.activity:
         return _activityGuests +
-            AddonChoice.cost(item.addons, _extras, _partySize);
+            AddonChoice.cost(item.addons, _extras, _partySize, qty: _extraQty);
       case ServiceCategory.transport:
         final perDay = item.priceUnit == 'per day';
         return _unitPrice * (perDay ? _days : 1);
@@ -303,8 +360,14 @@ class _BookingScreenState extends State<BookingScreen> {
           for (final a in item.addons)
             if (_extras.contains(a.key) && a.price > 0)
               (
-                label: a.perPerson ? '${a.name} × $_partySize' : a.name,
-                amount: a.price * (a.perPerson ? _partySize : 1),
+                label: a.perPerson
+                    ? '${a.name} × ${AddonChoice.takers(a, _partySize, _extraQty)}'
+                    : a.name,
+                amount:
+                    a.price *
+                    (a.perPerson
+                        ? AddonChoice.takers(a, _partySize, _extraQty)
+                        : 1),
               ),
         ];
       case ServiceCategory.transport:
@@ -342,6 +405,7 @@ class _BookingScreenState extends State<BookingScreen> {
           adults: _adults,
           children: _children,
           extras: item.addons.isEmpty ? const {} : _extras,
+          extraQty: _qtyToSend,
           notes: _notes(),
         ),
       ];
@@ -412,6 +476,7 @@ class _BookingScreenState extends State<BookingScreen> {
         title: widget.title,
         reference: reference,
         total: _displayTotal,
+        meetAt: _meetAt,
       ),
     );
   }
@@ -543,14 +608,184 @@ class _BookingScreenState extends State<BookingScreen> {
     }
   }
 
+  /// The option in full, to read before taking it and say for how many.
+  Future<void> _openAddon(ServiceAddon a) async {
+    final item = widget.item!;
+    final on = _extras.contains(a.key);
+    final pick = await AddonSheet.show(
+      context,
+      addon: a,
+      fallback: item.image,
+      fallbackSizes: item.imageSizes,
+      selected: on,
+      people: AddonChoice.takers(a, _partySize, _extraQty),
+      partySize: _partySize,
+    );
+    if (pick == null || !mounted) return;
+    final next = pick.take == on
+        ? _extras
+        : AddonChoice.toggle(item.addons, _extras, a);
+    setState(() {
+      _extras = next;
+      if (pick.take && pick.people < _partySize) {
+        _extraQty[a.key] = pick.people;
+      } else {
+        _extraQty.remove(a.key);
+      }
+      _syncItemGround();
+    });
+  }
+
+  /// One experience they get to on their own: the confirmation shows where.
+  ServiceItem? get _meetAt {
+    final item = widget.item;
+    if (widget.plan != null || item == null || !item.isExperience) return null;
+    final g = _ground;
+    return g == null || g.mode == GroundMode.own ? item : null;
+  }
+
+  void _onGround() {
+    if (mounted) setState(() {});
+  }
+
+  /// One experience booked on its own asks how the traveller gets there, as
+  /// luxsav.com does before paying: it is booked as a one-day plan, so its
+  /// transfer, car or pass is priced and billed with it. Rebuilt when the
+  /// date, party, options or time change, keeping what was chosen.
+  void _syncItemGround() {
+    final item = widget.item;
+    if (item == null ||
+        widget.plan != null ||
+        !TsokaTripService.isLive ||
+        item.category != ServiceCategory.activity ||
+        PortalCheckout.tourId(item) == null) {
+      return;
+    }
+    final now = DateTime.now();
+    final date = _date ?? DateTime(now.year, now.month, now.day + 1);
+    final window = _window;
+    int? minutes(String hm) {
+      final p = hm.split(':');
+      return p.length == 2 && int.tryParse(p[0]) != null
+          ? int.parse(p[0]) * 60 + (int.tryParse(p[1]) ?? 0)
+          : null;
+    }
+
+    final plan = TripPlan(
+      id: 'single-${item.id}',
+      title: item.name,
+      destination: item.destination,
+      startDate: date,
+      party: _party,
+      days: [
+        PlanDay(
+          items: [
+            PlanItem(
+              id: 'single',
+              service: item,
+              slot: item.slot,
+              startMinutes: window == null ? null : minutes(window.start),
+              extras: item.addons.isEmpty ? const {} : _extras,
+              extraQty: _qtyToSend,
+            ),
+          ],
+        ),
+      ],
+    );
+    final old = _ground;
+    final next = old == null ? PlanGround(plan) : PlanGround.carry(old, plan);
+    next.addListener(_onGround);
+    if (old == null || old.loading) next.load();
+    old
+      ?..removeListener(_onGround)
+      ..dispose();
+    _ground = next;
+  }
+
+  /// The getting-there choice in a sheet, for a traveller who went straight
+  /// to Confirm & pay: true once they have chosen and want to go on.
+  Future<bool> _askGettingThere(PlanGround ground) async {
+    final ok = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+      ),
+      builder: (ctx) => DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: 0.8,
+        maxChildSize: 0.95,
+        builder: (ctx, scroll) => Column(
+          children: [
+            Expanded(
+              child: ListView(
+                controller: scroll,
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+                children: [
+                  PlanGroundSection(
+                    ground: ground,
+                    title: 'How are you getting there?',
+                  ),
+                ],
+              ),
+            ),
+            SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+                child: ListenableBuilder(
+                  listenable: ground,
+                  builder: (ctx, _) => SizedBox(
+                    width: double.infinity,
+                    child: FilledButton(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: AppTheme.primaryColor,
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                      ),
+                      onPressed: () {
+                        ground.asked = true;
+                        Navigator.pop(ctx, true);
+                      },
+                      child: Text(
+                        ground.estimate > 0
+                            ? 'Continue · ${ServiceLabels.money(ground.estimate)} transport'
+                            : 'Continue',
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (mounted) setState(() {});
+    return ok == true;
+  }
+
   Future<void> _confirmOnPortal() async {
     final ground = _ground;
-    // A plan with a stay or an experience is booked whole on Tanova.
-    final plan = widget.plan;
+    // A plan with a stay or an experience, or one experience with its getting
+    // there, is booked whole on Tanova.
     if (ground != null &&
-        plan != null &&
-        (ground.stops.isNotEmpty || plan.stays.isNotEmpty)) {
-      return _bookPlan(ground);
+        (ground.stops.isNotEmpty || ground.plan.stays.isNotEmpty)) {
+      if (widget.plan != null) return _bookPlan(ground);
+      // One experience is priced for tomorrow until a date is picked.
+      if (_date == null) {
+        HapticFeedback.heavyImpact();
+        return _snack(Loc.alized.book_pick_date);
+      }
+      // Asked before paying, never assumed: how they get there.
+      if (!ground.loading && ground.hasChoice && !ground.asked) {
+        final go = await _askGettingThere(ground);
+        if (!go || !mounted) return;
+      }
+      // Getting there on their own is the experience alone, checked for
+      // space as before; anything else is billed with it on Tanova.
+      if (ground.mode != GroundMode.own) return _bookPlan(ground);
     }
     final item = widget.item;
     if (item != null && item.category == ServiceCategory.stay) {
@@ -703,6 +938,7 @@ class _BookingScreenState extends State<BookingScreen> {
         reference: reference,
         total: paid.fold<double>(0, (sum, b) => sum + b.total),
         currency: paid.first.currency,
+        meetAt: _meetAt,
       ),
     );
   }
@@ -761,7 +997,12 @@ class _BookingScreenState extends State<BookingScreen> {
       last: now.add(const Duration(days: 540)),
       initial: _date ?? now.add(const Duration(days: 7)),
     );
-    if (picked != null) setState(() => _date = picked);
+    if (picked != null) {
+      setState(() {
+        _date = picked;
+        _syncItemGround();
+      });
+    }
   }
 
   @override
@@ -782,12 +1023,19 @@ class _BookingScreenState extends State<BookingScreen> {
             const SizedBox(height: 22),
             ..._typeFields(context),
           ],
-          const SizedBox(height: 22),
-          _breakdown(context),
+          // How they get there comes before the price, so the total already
+          // has the transfer or car in it when they reach Confirm & pay.
           if (_ground != null) ...[
             const SizedBox(height: 28),
-            PlanGroundSection(ground: _ground!),
+            PlanGroundSection(
+              ground: _ground!,
+              title: widget.plan == null
+                  ? 'How are you getting there?'
+                  : 'Getting around',
+            ),
           ],
+          const SizedBox(height: 22),
+          _breakdown(context),
           if (widget.plan != null && widget.plan!.party.size > 1) ...[
             const SizedBox(height: 22),
             _shares(context, widget.plan!),
@@ -989,8 +1237,10 @@ class _BookingScreenState extends State<BookingScreen> {
                     context,
                     label: '${_windowLabel(w)}  ${w.start}–${w.end}',
                     selected: _window?.id == w.id,
-                    onTap: () =>
-                        setState(() => _window = _window == w ? null : w),
+                    onTap: () => setState(() {
+                      _window = _window == w ? null : w;
+                      _syncItemGround();
+                    }),
                   ),
               ],
             ),
@@ -1015,16 +1265,11 @@ class _BookingScreenState extends State<BookingScreen> {
                 fallback: widget.item!.image,
                 fallbackSizes: widget.item!.imageSizes,
                 selected: _extras.contains(a.key),
-                onTap: () {
-                  final next = AddonChoice.toggle(
-                    widget.item!.addons,
-                    _extras,
-                    a,
-                  );
-                  if (next == _extras) return;
-                  HapticFeedback.selectionClick();
-                  setState(() => _extras = next);
-                },
+                people: a.perPerson && _extras.contains(a.key)
+                    ? AddonChoice.takers(a, _partySize, _extraQty)
+                    : null,
+                partySize: _partySize,
+                onTap: () => _openAddon(a),
               ),
           ],
         ];
@@ -1193,6 +1438,38 @@ class _BookingScreenState extends State<BookingScreen> {
                       ),
                       Text(
                         ServiceLabels.money(l.amount),
+                        style: TextStyles(context).regular().copyWith(
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              // Getting there, so the total adds up on screen.
+              if (_ground case final g? when !g.loading)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          switch (g.mode) {
+                            GroundMode.transfers =>
+                              'Transfers, return included',
+                            GroundMode.car => g.car?.name ?? 'Car',
+                            GroundMode.pass => g.car?.name ?? 'Transport pass',
+                            GroundMode.own => 'Own transport',
+                          },
+                          style: TextStyles(
+                            context,
+                          ).regular().copyWith(fontSize: 14.5),
+                        ),
+                      ),
+                      Text(
+                        g.estimate <= 0
+                            ? Loc.alized.no_charge
+                            : ServiceLabels.money(g.estimate),
                         style: TextStyles(context).regular().copyWith(
                           fontSize: 14.5,
                           fontWeight: FontWeight.w600,

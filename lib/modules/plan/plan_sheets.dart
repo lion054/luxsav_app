@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:luxsav_companion/widgets/addon_sheet.dart';
 import 'package:luxsav_companion/widgets/addon_tile.dart';
 import 'package:luxsav_companion/widgets/lux_pickers.dart';
 import 'package:luxsav_companion/constants/brand_tokens.dart';
@@ -800,7 +800,7 @@ class PlanItemActions {
         plan: c.plan,
         item: item,
         editable: c.editable,
-        onExtras: (e) => c.setExtras(item.id, e),
+        onExtras: (e, qty) => c.setExtras(item.id, e, qty: qty),
       ),
     );
     if (result == null || !context.mounted) return;
@@ -906,12 +906,14 @@ class _ItemSheet extends StatelessWidget {
   final PlanItem item;
   final bool editable;
 
-  /// Called as soon as the traveller picks or drops an option.
-  final ValueChanged<Set<int>>? onExtras;
+  /// Called as soon as the traveller picks or drops an option, or changes
+  /// how many take it.
+  final void Function(Set<int> extras, Map<int, int> qty)? onExtras;
 
   @override
   Widget build(BuildContext context) {
     var chosen = item.extras;
+    var qty = {...item.extraQty};
     final s = item.service;
     final people = item.participants(plan.party).length;
 
@@ -991,17 +993,38 @@ class _ItemSheet extends StatelessWidget {
                         fallback: s.image,
                         fallbackSizes: s.imageSizes,
                         selected: chosen.contains(a.key),
+                        people: a.perPerson && chosen.contains(a.key)
+                            ? AddonChoice.takers(a, people, qty)
+                            : null,
+                        partySize: people,
+                        // Opens in full to read, then taken for how many.
                         onTap: editable
-                            ? () {
-                                final next = AddonChoice.toggle(
-                                  s.addons,
-                                  chosen,
-                                  a,
+                            ? () async {
+                                final on = chosen.contains(a.key);
+                                final pick = await AddonSheet.show(
+                                  context,
+                                  addon: a,
+                                  fallback: s.image,
+                                  fallbackSizes: s.imageSizes,
+                                  selected: on,
+                                  people: AddonChoice.takers(a, people, qty),
+                                  partySize: people,
                                 );
-                                if (next == chosen) return;
-                                HapticFeedback.selectionClick();
-                                setLocal(() => chosen = next);
-                                onExtras?.call(next);
+                                if (pick == null || !context.mounted) return;
+                                final next = pick.take == on
+                                    ? chosen
+                                    : AddonChoice.toggle(s.addons, chosen, a);
+                                final nextQty = {...qty};
+                                if (pick.take && pick.people < people) {
+                                  nextQty[a.key] = pick.people;
+                                } else {
+                                  nextQty.remove(a.key);
+                                }
+                                setLocal(() {
+                                  chosen = next;
+                                  qty = nextQty;
+                                });
+                                onExtras?.call(next, nextQty);
                               }
                             : null,
                       ),

@@ -3,6 +3,7 @@ import 'package:luxsav_companion/models/traveller.dart';
 import 'package:luxsav_companion/models/trip_plan.dart';
 import 'package:luxsav_companion/services/plan_ops.dart';
 import 'package:luxsav_companion/services/pricing_service.dart';
+import 'package:luxsav_companion/services/plan_untangle.dart';
 
 /// How a Tanova option is flagged on the results screen.
 enum PackageBadge { topPick, bestValue }
@@ -193,7 +194,9 @@ class TanovaPlanner {
                 ? PackageBadge.bestValue
                 : null,
             style: style,
-            plan: PlanOps.trimToBudget(plan, cheaperStay: true),
+            plan: PlanUntangle.apply(
+              PlanOps.trimToBudget(plan, cheaperStay: true),
+            ),
           );
         }(),
     ];

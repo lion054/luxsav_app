@@ -8,6 +8,7 @@ import 'package:luxsav_companion/models/itinerary.dart';
 import 'package:luxsav_companion/models/traveller.dart';
 import 'package:luxsav_companion/models/trip_plan.dart';
 import 'package:luxsav_companion/services/day_planner.dart';
+import 'package:luxsav_companion/services/plan_untangle.dart';
 
 /// Talks to luxsav.com's `POST /api/tanova/generate` — the JSON twin of the
 /// web planner's `POST /results` (see `SearchController::tanovaApi` on the
@@ -140,7 +141,13 @@ class TsokaTripService {
         // entry the app doesn't know is built from what the portal said.
         final known = Catalogue.service(a['service_id'] as String? ?? '');
         if (known != null) {
-          items.add(PlanItem.of(known));
+          // At the time the planner gave it, when it gave one.
+          final at = _minutes(a['time'] as String?);
+          final item = PlanItem.of(
+            known,
+            slot: at == null ? null : DayPlanner.slotAt(known, at),
+          );
+          items.add(at == null ? item : item.copyWith(startMinutes: at));
           continue;
         }
         final service = ServiceItem(
@@ -205,16 +212,19 @@ class TsokaTripService {
     await Catalogue.registerLiveServices(liveItems);
 
     final dayCount = days.isEmpty ? 1 : days.length;
-    final plan = TripPlan(
-      id: 'tsoka:$token:$number',
-      title:
-          '${dayCount == 1 ? '1 Day' : '$dayCount Days'} ${destination.name} Explorer',
-      destination: destination,
-      startDate: startDate,
-      party: party,
-      days: days,
-      stays: stays,
-      budget: budget,
+    // Two things at the same time are put one after the other, not flagged.
+    final plan = PlanUntangle.apply(
+      TripPlan(
+        id: 'tsoka:$token:$number',
+        title:
+            '${dayCount == 1 ? '1 Day' : '$dayCount Days'} ${destination.name} Explorer',
+        destination: destination,
+        startDate: startDate,
+        party: party,
+        days: days,
+        stays: stays,
+        budget: budget,
+      ),
     );
 
     return TanovaOption(

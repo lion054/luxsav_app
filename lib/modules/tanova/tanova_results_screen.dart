@@ -214,10 +214,7 @@ class _PackageCard extends StatelessWidget {
                 SizedBox(
                   height: 200,
                   width: double.infinity,
-                  child: PlanCover.of(
-                    plan,
-                    mark: Alignment.bottomRight,
-                  ),
+                  child: PlanCover.of(plan, mark: Alignment.bottomRight),
                 ),
                 if (package.badge != null)
                   Positioned(

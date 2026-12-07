@@ -19,9 +19,11 @@ import 'package:luxsav_companion/modules/discover/package_itinerary.dart';
 import 'package:luxsav_companion/modules/discover/stage_timeline.dart';
 import 'package:luxsav_companion/modules/plan/add_to_plan_sheet.dart';
 import 'package:luxsav_companion/modules/tanova/concierge_chat.dart';
+import 'package:luxsav_companion/modules/tanova/tanova_controller.dart';
 import 'package:luxsav_companion/modules/today/restaurant_sheet.dart';
 import 'package:luxsav_companion/widgets/adaptive_image.dart';
 import 'package:luxsav_companion/widgets/lux_ui.dart';
+import 'package:luxsav_companion/widgets/addon_sheet.dart';
 import 'package:luxsav_companion/widgets/addon_tile.dart';
 import 'package:luxsav_companion/widgets/common_button.dart';
 
@@ -453,11 +455,13 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                       padding: const EdgeInsets.only(bottom: 8),
                     ),
                   ],
+                  // Tapped, each opens in full to read, then books with it.
                   for (final a in item.addons)
                     AddonTile(
                       addon: a,
                       fallback: item.image,
                       fallbackSizes: item.imageSizes,
+                      onTap: () => _openAddon(item, a),
                     ),
                 ],
                 if (item.cancellation != null) ...[
@@ -680,6 +684,35 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  /// An option in full: its picture, what it is, and for how many; "Book
+  /// with this" goes on to booking with it already chosen.
+  Future<void> _openAddon(ServiceItem item, ServiceAddon a) async {
+    final party = Get.isRegistered<TanovaController>()
+        ? Get.find<TanovaController>().party.size
+        : 2;
+    final pick = await AddonSheet.show(
+      context,
+      addon: a,
+      fallback: item.image,
+      fallbackSizes: item.imageSizes,
+      partySize: party,
+      actionLabel: 'Book with this',
+    );
+    if (pick == null || !pick.take || !mounted) return;
+    final defaults = AddonChoice.defaults(item.addons);
+    Get.to(
+      () => BookingScreen(
+        title: item.name,
+        subtitle: '${item.destination.name}, ${item.destination.country}',
+        item: item,
+        extras: defaults.contains(a.key)
+            ? defaults
+            : AddonChoice.toggle(item.addons, defaults, a),
+        extraQty: pick.people < party ? {a.key: pick.people} : const {},
       ),
     );
   }

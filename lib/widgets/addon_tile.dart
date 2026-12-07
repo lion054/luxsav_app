@@ -19,6 +19,8 @@ class AddonTile extends StatelessWidget {
     this.fallback,
     this.fallbackSizes,
     this.selected = false,
+    this.people,
+    this.partySize,
     this.onTap,
   });
 
@@ -26,6 +28,10 @@ class AddonTile extends StatelessWidget {
   final String? fallback;
   final ImageSizes? fallbackSizes;
   final bool selected;
+
+  /// How many of the [partySize] take it, shown when not everyone does.
+  final int? people;
+  final int? partySize;
   final VoidCallback? onTap;
 
   static String priceLabel(ServiceAddon a) => a.price == 0
@@ -94,6 +100,9 @@ class AddonTile extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text(
                         addon.desc,
+                        // The sheet behind a tap has it all.
+                        maxLines: onTap == null ? null : 2,
+                        overflow: onTap == null ? null : TextOverflow.ellipsis,
                         style: TextStyles(context).description().copyWith(
                           fontSize: 12.5,
                           height: 1.35,
@@ -103,7 +112,11 @@ class AddonTile extends StatelessWidget {
                     ],
                     const SizedBox(height: 4),
                     Text(
-                      priceLabel(addon),
+                      people != null &&
+                              partySize != null &&
+                              people! < partySize!
+                          ? '${priceLabel(addon)} · for $people of $partySize'
+                          : priceLabel(addon),
                       style: TextStyles(context).regular().copyWith(
                         fontSize: 13.5,
                         fontWeight: FontWeight.w600,
@@ -167,12 +180,42 @@ class AddonChoice {
     return {...chosen.difference(others), a.key};
   }
 
-  /// What the chosen options add for [guests] people.
-  static double cost(List<ServiceAddon> addons, Set<int> chosen, int guests) {
+  /// What the chosen options add for [guests] people; a per-person option
+  /// named in [qty] is for that many of them only.
+  static double cost(
+    List<ServiceAddon> addons,
+    Set<int> chosen,
+    int guests, {
+    Map<int, int> qty = const {},
+  }) {
     var sum = 0.0;
     for (final a in addons) {
-      if (chosen.contains(a.key)) sum += a.price * (a.perPerson ? guests : 1);
+      if (chosen.contains(a.key)) {
+        sum += a.price * (a.perPerson ? takers(a, guests, qty) : 1);
+      }
     }
     return sum;
   }
+
+  /// How many of [guests] take the per-person option [a].
+  static int takers(ServiceAddon a, int guests, Map<int, int> qty) {
+    final all = guests < 1 ? 1 : guests;
+    final n = qty[a.key];
+    return n == null || n < 1 || n > all ? all : n;
+  }
+
+  /// [qty] without counts that are everyone (the default) or for options no
+  /// longer chosen, as sent to the portal.
+  static Map<int, int> qtyToSend(
+    List<ServiceAddon> addons,
+    Set<int> chosen,
+    int guests,
+    Map<int, int> qty,
+  ) => {
+    for (final a in addons)
+      if (a.perPerson &&
+          chosen.contains(a.key) &&
+          takers(a, guests, qty) < (guests < 1 ? 1 : guests))
+        a.key: takers(a, guests, qty),
+  };
 }
