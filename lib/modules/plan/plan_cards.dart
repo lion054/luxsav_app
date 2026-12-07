@@ -1093,15 +1093,21 @@ class _TransportCard extends StatelessWidget {
               spacing: 8,
               runSpacing: 8,
               children: [
+                // Only what seats the party (and the one chosen, if not).
                 for (final v in t.service.vehicles)
-                  PlanChoiceChip(
-                    label: v.capacity == null
-                        ? v.name
-                        : '${v.name} · ${Loc.alized.n_seats(v.capacity!)}',
-                    selected: t.vehicle == v,
-                    onTap: () =>
-                        c.updateTransport(index, (x) => x.copyWith(vehicle: v)),
-                  ),
+                  if (v == t.vehicle ||
+                      v.fits(people) ||
+                      !t.service.vehicles.any((x) => x.fits(people)))
+                    PlanChoiceChip(
+                      label: v.capacity == null
+                          ? v.name
+                          : '${v.name} · ${Loc.alized.n_seats(v.capacity!)}',
+                      selected: t.vehicle == v,
+                      onTap: () => c.updateTransport(
+                        index,
+                        (x) => x.copyWith(vehicle: v),
+                      ),
+                    ),
               ],
             ),
           ],

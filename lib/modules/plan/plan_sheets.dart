@@ -1055,16 +1055,20 @@ class _ItemSheet extends StatelessWidget {
                 spacing: 8,
                 runSpacing: 8,
                 children: [
+                  // Only what seats the party (and the one chosen, if not).
                   for (final v in s.vehicles)
-                    PlanChoiceChip(
-                      label:
-                          '${v.name}${v.capacity != null ? ' · ${Loc.alized.n_seats(v.capacity!)}' : ''}',
-                      selected: item.vehicle == v,
-                      onTap: () => Navigator.pop(
-                        context,
-                        _ActResult(_Act.vehicle, vehicle: v),
+                    if (v == item.vehicle ||
+                        v.fits(people) ||
+                        !s.vehicles.any((x) => x.fits(people)))
+                      PlanChoiceChip(
+                        label:
+                            '${v.name}${v.capacity != null ? ' · ${Loc.alized.n_seats(v.capacity!)}' : ''}',
+                        selected: item.vehicle == v,
+                        onTap: () => Navigator.pop(
+                          context,
+                          _ActResult(_Act.vehicle, vehicle: v),
+                        ),
                       ),
-                    ),
                 ],
               ),
               if (item.vehicle?.capacity != null &&

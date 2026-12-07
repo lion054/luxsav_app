@@ -131,7 +131,7 @@ class PlanItem {
     if (startMinutes != null) 'start': startMinutes,
     if (note.isNotEmpty) 'note': note,
     if (locked) 'locked': true,
-    if (vehicle != null) 'vehicle': vehicle!.name,
+    if (vehicle != null) 'vehicle': vehicle!.key,
     if (extras.isNotEmpty) 'extras': extras.toList(),
   };
 
@@ -155,7 +155,8 @@ class PlanItem {
       locked: j['locked'] ?? false,
       vehicle: vehicle == null
           ? null
-          : service.vehicles.where((v) => v.name == vehicle).firstOrNull,
+          : service.vehicles.where((v) => v.key == vehicle).firstOrNull ??
+                service.vehicles.where((v) => v.name == vehicle).firstOrNull,
       // Only add-ons the service still offers.
       extras: {
         for (final k in (j['extras'] as List? ?? const []))
@@ -310,7 +311,7 @@ class PlanTransport {
 
   Map<String, dynamic> toJson() => {
     'service': service.id,
-    if (vehicle != null) 'vehicle': vehicle!.name,
+    if (vehicle != null) 'vehicle': vehicle!.key,
     'days': days,
     'trips': trips,
   };
@@ -323,7 +324,8 @@ class PlanTransport {
       service: service,
       vehicle: vehicle == null
           ? null
-          : service.vehicles.where((v) => v.name == vehicle).firstOrNull,
+          : service.vehicles.where((v) => v.key == vehicle).firstOrNull ??
+                service.vehicles.where((v) => v.name == vehicle).firstOrNull,
       days: j['days'] ?? 1,
       trips: j['trips'] ?? 2,
     );

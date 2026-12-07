@@ -1160,12 +1160,21 @@ class TripCheckout {
 
 /// One vehicle of a car hire, with what it adds to the day rate.
 class GroundVehicle {
-  const GroundVehicle(this.value, this.name, this.supplement, this.perPerson);
+  const GroundVehicle(
+    this.value,
+    this.name,
+    this.supplement,
+    this.perPerson, {
+    this.capacity,
+  });
 
   final String value;
   final String name;
   final double supplement;
   final bool perPerson;
+
+  /// Seats (passengers, with a driver); null when not known.
+  final int? capacity;
 }
 
 /// One of a transfer's routes (airport to town, town to a lodge…): its own
@@ -1268,6 +1277,7 @@ class GroundOptions {
                   '${o['name']}',
                   (o['supplement'] as num?)?.toDouble() ?? 0,
                   o['per_person'] == true,
+                  capacity: (o['capacity'] as num?)?.toInt(),
                 ),
           ],
         ),

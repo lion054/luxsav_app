@@ -170,6 +170,23 @@ class Vehicle {
     this.details = '',
     this.photos = const [],
   });
+
+  /// What a plan saves to find it again: two types can share a name (a 5-
+  /// and a 7-seat SUV), so the seats are part of it.
+  String get key => capacity == null ? name : '$name|$capacity';
+
+  /// Whether it seats [people].
+  bool fits(int people) => capacity == null || capacity! >= people;
+}
+
+/// The vehicles that seat [people] (all of them when none does), so a party
+/// is never offered a car too small for it.
+List<T> vehiclesFor<T>(List<T> all, int people, int? Function(T) seats) {
+  final fit = [
+    for (final v in all)
+      if ((seats(v) ?? people) >= people) v,
+  ];
+  return fit.isEmpty ? all : fit;
 }
 
 /// A transfer route sold as a one-way fare per person (airport and

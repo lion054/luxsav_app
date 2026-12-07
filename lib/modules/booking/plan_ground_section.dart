@@ -8,6 +8,7 @@ import 'package:luxsav_companion/constants/brand_tokens.dart';
 import 'package:luxsav_companion/constants/luxsav_brand.dart';
 import 'package:luxsav_companion/constants/text_styles.dart';
 import 'package:luxsav_companion/data/catalogue.dart';
+import 'package:luxsav_companion/language/app_localizations.dart';
 import 'package:luxsav_companion/models/trip_plan.dart';
 import 'package:luxsav_companion/modules/booking/portal_checkout.dart';
 import 'package:luxsav_companion/services/customer_api.dart';
@@ -139,11 +140,19 @@ class PlanGround extends ChangeNotifier {
     void pick(GroundMode m, GroundCar? c) {
       mode = m;
       car = c;
-      final name = chosen?.vehicle?.name;
+      final was = chosen?.vehicle;
       vehicle = c == null || c.vehicles.isEmpty
           ? null
-          : c.vehicles.where((v) => v.name == name).firstOrNull ??
-                c.vehicles.first;
+          : c.vehicles
+                    .where(
+                      (v) =>
+                          v.name == was?.name &&
+                          (was?.capacity == null ||
+                              v.capacity == null ||
+                              v.capacity == was!.capacity),
+                    )
+                    .firstOrNull ??
+                fitting(c);
     }
 
     if (chosen != null) {
@@ -169,9 +178,18 @@ class PlanGround extends ChangeNotifier {
     HapticFeedback.selectionClick();
     mode = m;
     car = m == GroundMode.car || m == GroundMode.pass ? withCar : null;
-    vehicle = car == null || car!.vehicles.isEmpty ? null : car!.vehicles.first;
+    vehicle = car == null || car!.vehicles.isEmpty ? null : fitting(car!);
     notifyListeners();
   }
+
+  /// The car's vehicles that seat the whole party (all when none does).
+  List<GroundVehicle> seated(GroundCar c) =>
+      vehiclesFor(c.vehicles, plan.party.size, (v) => v.capacity);
+
+  /// The cheapest of them: what a party is given until it picks another.
+  GroundVehicle fitting(GroundCar c) => (seated(
+    c,
+  ).toList()..sort((a, b) => a.supplement.compareTo(b.supplement))).first;
 
   void chooseVehicle(GroundVehicle v) {
     HapticFeedback.selectionClick();
@@ -705,9 +723,11 @@ class _CarDetails extends StatelessWidget {
             const SizedBox(height: 8),
             Wrap(
               children: [
-                for (final v in car.vehicles)
+                for (final v in g.seated(car))
                   chip(
-                    v.name,
+                    v.capacity == null
+                        ? v.name
+                        : '${v.name} · ${Loc.alized.n_seats(v.capacity!)}',
                     g.vehicle?.value == v.value,
                     () => g.chooseVehicle(v),
                     sub:
