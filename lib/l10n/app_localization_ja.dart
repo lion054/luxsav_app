@@ -4080,4 +4080,31 @@ class AppLocalizationsJa extends AppLocalizations {
   String tl_partner_by(String service, String company) {
     return '$companyの$service';
   }
+
+  @override
+  String get transport_group_routes => '空港・国境への送迎';
+
+  @override
+  String get route_fares => 'ルートと料金';
+
+  @override
+  String get per_person_one_way => 'お一人様・片道';
+
+  @override
+  String child_fare(String price) {
+    return 'お子様 $price';
+  }
+
+  @override
+  String get request_on_whatsapp => 'WhatsAppでリクエスト';
+
+  @override
+  String transfer_request_text(String route) {
+    return 'LuxSavさん、こちらの送迎を予約したいです：$route。';
+  }
+
+  @override
+  String car_day_rate(String price) {
+    return '1日 $price';
+  }
 }

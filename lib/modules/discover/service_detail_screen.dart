@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:luxsav_companion/widgets/pill_button.dart';
 import 'package:luxsav_companion/config/app_config.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:get/get.dart';
 import 'package:luxsav_companion/constants/luxsav_brand.dart';
 import 'package:luxsav_companion/constants/text_styles.dart';
@@ -17,6 +18,7 @@ import 'package:luxsav_companion/modules/discover/image_viewer_screen.dart';
 import 'package:luxsav_companion/modules/discover/package_itinerary.dart';
 import 'package:luxsav_companion/modules/discover/stage_timeline.dart';
 import 'package:luxsav_companion/modules/plan/add_to_plan_sheet.dart';
+import 'package:luxsav_companion/modules/tanova/concierge_chat.dart';
 import 'package:luxsav_companion/modules/today/restaurant_sheet.dart';
 import 'package:luxsav_companion/widgets/adaptive_image.dart';
 import 'package:luxsav_companion/widgets/addon_tile.dart';
@@ -244,16 +246,43 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                     padding: const EdgeInsets.only(bottom: 10),
                   ),
                   for (final v in item.vehicles)
+                    if (v.photos.isNotEmpty)
+                      _vehicleCard(context, item, v)
+                    else
+                      _row(
+                        context,
+                        Icons.airport_shuttle_outlined,
+                        v.name,
+                        v.details.isNotEmpty
+                            ? v.details
+                            : v.capacity == null
+                            ? null
+                            : Loc.alized.n_seats(v.capacity!),
+                        v.extra > 0
+                            ? '+ ${ServiceLabels.money(v.extra)}'
+                            : Loc.alized.included_label,
+                      ),
+                ],
+                if (item.routes.isNotEmpty) ...[
+                  const SizedBox(height: 26),
+                  SectionHeader(
+                    title: Loc.alized.route_fares,
+                    padding: const EdgeInsets.only(bottom: 10),
+                  ),
+                  for (final r in item.routes)
                     _row(
                       context,
-                      Icons.airport_shuttle_outlined,
-                      v.name,
-                      v.capacity == null
-                          ? null
-                          : Loc.alized.n_seats(v.capacity!),
-                      v.extra > 0
-                          ? '+ ${ServiceLabels.money(v.extra)}'
-                          : Loc.alized.included_label,
+                      Icons.route_outlined,
+                      r.name,
+                      [
+                        Loc.alized.per_person_one_way,
+                        if (r.childPrice != null)
+                          Loc.alized.child_fare(
+                            ServiceLabels.money(r.childPrice!),
+                          ),
+                        if (r.note.isNotEmpty) r.note,
+                      ].join(' · '),
+                      ServiceLabels.money(r.price),
                     ),
                 ],
                 if (item.rooms.isNotEmpty) ...[
@@ -513,10 +542,27 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
               // Getting around is booked with a trip (a car on its days, a
               // transfer to each activity), never on its own, as on luxsav.com.
               child: CommonButton(
-                buttonText: item.category == ServiceCategory.transport
+                buttonText: item.subtype == 'route_transfers'
+                    ? Loc.alized.request_on_whatsapp
+                    : item.category == ServiceCategory.transport
                     ? Loc.alized.add_to_trip
                     : Loc.alized.book_now,
                 onTap: () {
+                  // Airport and border transfers are arranged by a person at
+                  // LuxSav for now, not booked in the app.
+                  if (item.subtype == 'route_transfers') {
+                    launchUrl(
+                      ConciergeChat.whatsApp.replace(
+                        queryParameters: {
+                          'text': Loc.alized.transfer_request_text(
+                            '${item.name}, ${item.destination.name}',
+                          ),
+                        },
+                      ),
+                      mode: LaunchMode.externalApplication,
+                    );
+                    return;
+                  }
                   if (item.category == ServiceCategory.transport) {
                     AddToPlanSheet.show(context, item);
                     return;
@@ -534,6 +580,105 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  /// A hire car as a photo card: its photo (tap for the gallery), what it is
+  /// and what it costs a day, the transport's day rate included.
+  Widget _vehicleCard(BuildContext context, ServiceItem item, Vehicle v) {
+    final perDay = item.price + v.extra;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: AppTheme.backgroundColor,
+        borderRadius: BorderRadius.circular(LuxRadius.card),
+        border: AppTheme.hairlineBorder,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          GestureDetector(
+            onTap: () => Get.to(() => ImageViewerScreen(images: v.photos)),
+            child: Stack(
+              children: [
+                AdaptiveImage(v.photos.first, height: 180),
+                if (v.photos.length > 1)
+                  Positioned(
+                    right: 10,
+                    bottom: 10,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.black54,
+                        borderRadius: BorderRadius.circular(LuxRadius.small),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.photo_library_outlined,
+                            size: 14,
+                            color: Colors.white,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            '${v.photos.length}',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        v.name,
+                        style: TextStyles(context).regular().copyWith(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      if (v.details.isNotEmpty || v.capacity != null)
+                        Text(
+                          v.details.isNotEmpty
+                              ? v.details
+                              : Loc.alized.n_seats(v.capacity!),
+                          style: TextStyles(
+                            context,
+                          ).description().copyWith(fontSize: 12.5),
+                        ),
+                    ],
+                  ),
+                ),
+                Text(
+                  Loc.alized.car_day_rate(ServiceLabels.money(perDay)),
+                  style: TextStyles(context).regular().copyWith(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: AppTheme.primaryColor,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

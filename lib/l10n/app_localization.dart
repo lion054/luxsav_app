@@ -6935,6 +6935,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{service} with {company}'**
   String tl_partner_by(String service, String company);
+
+  /// No description provided for @transport_group_routes.
+  ///
+  /// In en, this message translates to:
+  /// **'Airport & border transfers'**
+  String get transport_group_routes;
+
+  /// No description provided for @route_fares.
+  ///
+  /// In en, this message translates to:
+  /// **'Routes and fares'**
+  String get route_fares;
+
+  /// No description provided for @per_person_one_way.
+  ///
+  /// In en, this message translates to:
+  /// **'per person, one way'**
+  String get per_person_one_way;
+
+  /// No description provided for @child_fare.
+  ///
+  /// In en, this message translates to:
+  /// **'Child {price}'**
+  String child_fare(String price);
+
+  /// No description provided for @request_on_whatsapp.
+  ///
+  /// In en, this message translates to:
+  /// **'Request on WhatsApp'**
+  String get request_on_whatsapp;
+
+  /// No description provided for @transfer_request_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello LuxSav, I would like to book this transfer: {route}.'**
+  String transfer_request_text(String route);
+
+  /// No description provided for @car_day_rate.
+  ///
+  /// In en, this message translates to:
+  /// **'{price} a day'**
+  String car_day_rate(String price);
 }
 
 class _AppLocalizationsDelegate

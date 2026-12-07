@@ -54,6 +54,7 @@ class ServiceLabels {
     'stay' => Loc.alized.stay_label,
     'own_transport' => Loc.alized.own_transport,
     'some_transfers' => Loc.alized.transfers,
+    'route_transfers' => Loc.alized.transport_group_routes,
     'transport_pass' => Loc.alized.transport_pass,
     'car_hire' => Loc.alized.car_hire,
     'chauffeured_car' => Loc.alized.chauffeur,
@@ -1016,22 +1017,30 @@ List<Widget> transportSections(
     TransportMode.pass => Icons.confirmation_number_outlined,
   };
   final out = <Widget>[];
-  for (final mode in TransportMode.values) {
-    final group = [
+  // Each way of getting about, then the airport and border transfers.
+  final groups = <(String, IconData, List<ServiceItem>)>[
+    for (final mode in TransportMode.values)
+      (label(mode), icon(mode), [
+        for (final s in items)
+          if (s.transportMode == mode) s,
+      ]),
+    (Loc.alized.transport_group_routes, Icons.flight_land_outlined, [
       for (final s in items)
-        if (s.transportMode == mode) s,
-    ];
+        if (s.subtype == 'route_transfers') s,
+    ]),
+  ];
+  for (final (title, groupIcon, group) in groups) {
     if (group.isEmpty) continue;
     out.add(
       Padding(
         padding: EdgeInsets.only(top: out.isEmpty ? 0 : 22, bottom: 10),
         child: Row(
           children: [
-            Icon(icon(mode), size: 20, color: AppTheme.accentTextColor),
+            Icon(groupIcon, size: 20, color: AppTheme.accentTextColor),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
-                label(mode),
+                title,
                 style: TextStyles(context).heading(fontSize: 22),
               ),
             ),

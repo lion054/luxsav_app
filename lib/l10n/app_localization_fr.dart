@@ -4105,4 +4105,31 @@ class AppLocalizationsFr extends AppLocalizations {
   String tl_partner_by(String service, String company) {
     return '$service avec $company';
   }
+
+  @override
+  String get transport_group_routes => 'Transferts aéroport et frontière';
+
+  @override
+  String get route_fares => 'Trajets et tarifs';
+
+  @override
+  String get per_person_one_way => 'par personne, aller simple';
+
+  @override
+  String child_fare(String price) {
+    return 'Enfant $price';
+  }
+
+  @override
+  String get request_on_whatsapp => 'Demander sur WhatsApp';
+
+  @override
+  String transfer_request_text(String route) {
+    return 'Bonjour LuxSav, je souhaite réserver ce transfert : $route.';
+  }
+
+  @override
+  String car_day_rate(String price) {
+    return '$price par jour';
+  }
 }

@@ -308,7 +308,8 @@ class TanovaIntents {
     final pool = Catalogue.services(destinationId: d.id).where(
       (s) =>
           s.category == ServiceCategory.activity ||
-          s.category == ServiceCategory.transport,
+          (s.category == ServiceCategory.transport &&
+              s.subtype != 'route_transfers'),
     );
     ServiceItem? best;
     var bestScore = 0;

@@ -4095,4 +4095,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String tl_partner_by(String service, String company) {
     return '$service with $company';
   }
+
+  @override
+  String get transport_group_routes => 'Airport & border transfers';
+
+  @override
+  String get route_fares => 'Routes and fares';
+
+  @override
+  String get per_person_one_way => 'per person, one way';
+
+  @override
+  String child_fare(String price) {
+    return 'Child $price';
+  }
+
+  @override
+  String get request_on_whatsapp => 'Request on WhatsApp';
+
+  @override
+  String transfer_request_text(String route) {
+    return 'Hello LuxSav, I would like to book this transfer: $route.';
+  }
+
+  @override
+  String car_day_rate(String price) {
+    return '$price a day';
+  }
 }

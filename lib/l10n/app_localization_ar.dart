@@ -4092,4 +4092,31 @@ class AppLocalizationsAr extends AppLocalizations {
   String tl_partner_by(String service, String company) {
     return '$service مع $company';
   }
+
+  @override
+  String get transport_group_routes => 'النقل إلى المطار والحدود';
+
+  @override
+  String get route_fares => 'المسارات والأسعار';
+
+  @override
+  String get per_person_one_way => 'للشخص، اتجاه واحد';
+
+  @override
+  String child_fare(String price) {
+    return 'الطفل $price';
+  }
+
+  @override
+  String get request_on_whatsapp => 'اطلب عبر واتساب';
+
+  @override
+  String transfer_request_text(String route) {
+    return 'مرحبًا LuxSav، أود حجز هذا النقل: $route.';
+  }
+
+  @override
+  String car_day_rate(String price) {
+    return '$price في اليوم';
+  }
 }

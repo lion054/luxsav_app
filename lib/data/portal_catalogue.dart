@@ -143,7 +143,8 @@ class PortalParser {
     'car_hire' => 0,
     'chauffeured_car' => 1,
     'some_transfers' => 2,
-    'transport_pass' => 3,
+    'route_transfers' => 3,
+    'transport_pass' => 4,
     _ => -1,
   };
 
@@ -213,7 +214,26 @@ class PortalParser {
             v['name'] as String,
             (v['extra'] as num?)?.toDouble() ?? 0,
             (v['capacity'] as num?)?.toInt(),
+            details: v['details'] as String? ?? '',
+            photos: {
+              if (v['image'] is String && (v['image'] as String).isNotEmpty)
+                v['image'] as String,
+              for (final u in (v['gallery'] as List? ?? const []))
+                if (u is String && u.isNotEmpty) u,
+            }.toList(),
           ),
+      ],
+      routes: [
+        if (j['subtype'] == 'route_transfers')
+          for (final r in (j['routes'] as List? ?? const []))
+            if (r is Map<String, dynamic> && r['id'] is num)
+              TransferRoute(
+                (r['id'] as num).toInt(),
+                '${r['name'] ?? ''}',
+                (r['price'] as num?)?.toDouble() ?? 0,
+                childPrice: (r['child_price'] as num?)?.toDouble(),
+                note: '${r['note'] ?? ''}',
+              ),
       ],
       rooms: [
         for (final r in (j['rooms'] as List? ?? const []))

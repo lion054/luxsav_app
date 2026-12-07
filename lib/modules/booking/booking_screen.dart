@@ -1077,9 +1077,10 @@ class _BookingScreenState extends State<BookingScreen> {
                     context,
                     label:
                         '${v.name}${v.capacity != null ? ' · ${Loc.alized.n_seats(v.capacity!)}' : ''}',
-                    trailing: v.extra > 0
-                        ? '+${ServiceLabels.money(v.extra)}'
-                        : null,
+                    // The car's whole day rate, as on the listing.
+                    trailing: Loc.alized.car_day_rate(
+                      ServiceLabels.money(item.price + v.extra),
+                    ),
                     selected: _vehicle == v,
                     onTap: () =>
                         setState(() => _vehicle = _vehicle == v ? null : v),

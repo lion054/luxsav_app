@@ -237,5 +237,12 @@
   "tl_review": "Notez-le et remerciez l'équipe",
   "tl_reviewed": "Noté. Merci !",
   "tl_partners": "Aussi dans votre voyage",
-  "tl_partner_by": "{service} avec {company}"
+  "tl_partner_by": "{service} avec {company}",
+  "transport_group_routes": "Transferts aéroport et frontière",
+  "route_fares": "Trajets et tarifs",
+  "per_person_one_way": "par personne, aller simple",
+  "child_fare": "Enfant {price}",
+  "request_on_whatsapp": "Demander sur WhatsApp",
+  "transfer_request_text": "Bonjour LuxSav, je souhaite réserver ce transfert : {route}.",
+  "car_day_rate": "{price} par jour"
 }

@@ -237,5 +237,12 @@
   "tl_review": "قيّمها واشكر الفريق",
   "tl_reviewed": "تم التقييم. شكراً!",
   "tl_partners": "أيضاً في رحلتك",
-  "tl_partner_by": "{service} مع {company}"
+  "tl_partner_by": "{service} مع {company}",
+  "transport_group_routes": "النقل إلى المطار والحدود",
+  "route_fares": "المسارات والأسعار",
+  "per_person_one_way": "للشخص، اتجاه واحد",
+  "child_fare": "الطفل {price}",
+  "request_on_whatsapp": "اطلب عبر واتساب",
+  "transfer_request_text": "مرحبًا LuxSav، أود حجز هذا النقل: {route}.",
+  "car_day_rate": "{price} في اليوم"
 }

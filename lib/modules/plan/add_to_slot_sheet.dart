@@ -86,7 +86,8 @@ class _AddToSlotSheetState extends State<AddToSlotSheet> {
         .where(
           (s) =>
               s.category == ServiceCategory.activity ||
-              s.category == ServiceCategory.transport,
+              (s.category == ServiceCategory.transport &&
+                  s.subtype != 'route_transfers'),
         )
         .toList();
     Iterable<ServiceItem> list = switch (_tab) {

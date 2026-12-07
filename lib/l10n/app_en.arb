@@ -2545,5 +2545,33 @@
         "type": "String"
       }
     }
+  },
+  "transport_group_routes": "Airport & border transfers",
+  "route_fares": "Routes and fares",
+  "per_person_one_way": "per person, one way",
+  "child_fare": "Child {price}",
+  "@child_fare": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "request_on_whatsapp": "Request on WhatsApp",
+  "transfer_request_text": "Hello LuxSav, I would like to book this transfer: {route}.",
+  "@transfer_request_text": {
+    "placeholders": {
+      "route": {
+        "type": "String"
+      }
+    }
+  },
+  "car_day_rate": "{price} a day",
+  "@car_day_rate": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
   }
 }

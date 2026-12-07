@@ -156,7 +156,39 @@ class Vehicle {
 
   /// Seats; null for passes, which aren't a vehicle.
   final int? capacity;
-  const Vehicle(this.name, this.extra, this.capacity);
+
+  /// "Automatic · Diesel · 7 seats", as the hire company lists it.
+  final String details;
+
+  /// The car's photo and its gallery (the photo first); empty when the
+  /// platform has none.
+  final List<String> photos;
+  const Vehicle(
+    this.name,
+    this.extra,
+    this.capacity, {
+    this.details = '',
+    this.photos = const [],
+  });
+}
+
+/// A transfer route sold as a one-way fare per person (airport and
+/// cross-border transfers), with a child's fare when it has one.
+class TransferRoute {
+  final int id;
+  final String name;
+  final double price;
+  final double? childPrice;
+
+  /// Anything to know before booking ("Minimum 2 guests.").
+  final String note;
+  const TransferRoute(
+    this.id,
+    this.name,
+    this.price, {
+    this.childPrice,
+    this.note = '',
+  });
 }
 
 /// A paid add-on an experience offers (a longer flight, the upper deck,
@@ -272,6 +304,9 @@ class ServiceItem {
   final String includes;
   final String address;
   final List<Vehicle> vehicles;
+
+  /// One-way fares per person, for airport and border transfers.
+  final List<TransferRoute> routes;
   final List<RoomType> rooms;
 
   /// A child's price when the experience sets one (Tanova's Child guest
@@ -341,6 +376,7 @@ class ServiceItem {
     this.includes = '',
     this.address = '',
     this.vehicles = const [],
+    this.routes = const [],
     this.rooms = const [],
     this.childPrice,
     this.addons = const [],
@@ -441,6 +477,8 @@ class ServiceItem {
   TransportMode? get transportMode => category != ServiceCategory.transport
       ? null
       : switch (subtype) {
+          // Airport and border fares are listed, not planned with.
+          'route_transfers' => null,
           'some_transfers' => TransportMode.transfer,
           'chauffeured_car' => TransportMode.withDriver,
           'car_hire' || 'own_transport' => TransportMode.selfDrive,

@@ -237,5 +237,12 @@
   "tl_review": "評価してチームにお礼を",
   "tl_reviewed": "評価ありがとうございます！",
   "tl_partners": "旅程のその他の予定",
-  "tl_partner_by": "{company}の{service}"
+  "tl_partner_by": "{company}の{service}",
+  "transport_group_routes": "空港・国境への送迎",
+  "route_fares": "ルートと料金",
+  "per_person_one_way": "お一人様・片道",
+  "child_fare": "お子様 {price}",
+  "request_on_whatsapp": "WhatsAppでリクエスト",
+  "transfer_request_text": "LuxSavさん、こちらの送迎を予約したいです：{route}。",
+  "car_day_rate": "1日 {price}"
 }
