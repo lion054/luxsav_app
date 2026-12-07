@@ -33,7 +33,7 @@ PlanItem _item(TripPlan p, String serviceId) =>
     p.allItems.firstWhere((i) => i.service.id == serviceId);
 
 /// A button by its label, whatever the brand's casing: Tanova's are sentence
-/// case ("Book now"), LuxSav's are uppercase ("BOOK NOW"). The button is the
+/// case ("Reserve"), LuxSav's are uppercase ("RESERVE"). The button is the
 /// last match: a chip with the same words sits above it.
 Finder _btn(String label) => find.byWidgetPredicate(
   (w) => w is Text && (w.data ?? '').toLowerCase() == label.toLowerCase(),
@@ -193,7 +193,7 @@ void main() {
       tester,
     ) async {
       await boot(tester, () => PlanEditorScreen(plan: _friends));
-      expect(_btn('Book now'), findsOneWidget);
+      expect(_btn('Reserve'), findsOneWidget);
 
       // Add a child to the party.
       await _tap(tester, find.text('5 adults'));
@@ -420,7 +420,7 @@ void main() {
         ),
       );
 
-      await _tapButton(tester, 'Book now');
+      await _tapButton(tester, 'Reserve');
       // The breakdown is itemised by day, and each traveller sees their share.
       expect(find.textContaining('Day 2 · $_zipline'), findsOneWidget);
       expect(find.text('Who pays what'), findsOneWidget);

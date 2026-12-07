@@ -155,6 +155,11 @@ class PortalParser {
   /// A trip this long or longer takes the whole day, whatever its time slot.
   static const fullDayFromHours = 7;
 
+  static String? _text(Object? v) => switch ('${v ?? ''}'.trim()) {
+    '' => null,
+    final t => t,
+  };
+
   static ServiceItem service(Map<String, dynamic> j, Destination d) {
     final category = switch (j['category']) {
       'stay' => ServiceCategory.stay,
@@ -265,6 +270,15 @@ class PortalParser {
         for (final e in (j['excludes'] as List? ?? const []))
           if ('$e'.trim().isNotEmpty) '$e'.trim(),
       ],
+      houseRules: [
+        for (final r in (j['policies'] as List? ?? const []))
+          if (r is Map &&
+              '${r['title'] ?? ''}'.trim().isNotEmpty &&
+              '${r['content'] ?? ''}'.trim().isNotEmpty)
+            ServiceNote('${r['title']}'.trim(), '${r['content']}'.trim()),
+      ],
+      checkIn: _text(j['check_in']),
+      checkOut: _text(j['check_out']),
       offeredBy: switch ('${j['offered_by'] ?? ''}'.trim()) {
         '' => null,
         final name => name,

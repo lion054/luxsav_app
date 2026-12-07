@@ -39,17 +39,31 @@ class _ServiceListScreenState extends State<ServiceListScreen> {
   int? _destinationId;
   ListingSort _sort = ListingSort.recommended;
 
+  /// Narrowed to one country, and to a top price; null for any.
+  String? _country;
+  double? _maxPrice;
+
   @override
   void initState() {
     super.initState();
     _destinationId = widget.destinationId;
   }
 
-  List<ServiceItem> get _items {
-    final items = Catalogue.services(
+  /// The listings in the chosen place, before the price cap.
+  List<ServiceItem> get _placed => [
+    for (final s in Catalogue.services(
       category: widget.category,
       destinationId: _destinationId,
-    );
+    ))
+      if (_country == null || s.destination.country == _country) s,
+  ];
+
+  List<ServiceItem> get _items {
+    final cap = _maxPrice;
+    final items = [
+      for (final s in _placed)
+        if (cap == null || s.price <= cap) s,
+    ];
     switch (_sort) {
       case ListingSort.recommended:
         // Photographed and rated first: the best-looking page is also the most useful one.
@@ -66,9 +80,15 @@ class _ServiceListScreenState extends State<ServiceListScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final destinations = Catalogue.destinations
+    final offered = Catalogue.destinations
         .where((d) => Catalogue.count(d.id, widget.category) > 0)
         .toList();
+    final countries = {for (final d in offered) d.country}.toList()..sort();
+    final destinations = [
+      for (final d in offered)
+        if (_country == null || d.country == _country) d,
+    ];
+    final priced = widget.category != ServiceCategory.transport;
     final items = _items;
     final wide = MediaQuery.sizeOf(context).width >= 640;
     final pad = wide ? 32.0 : 20.0;
@@ -153,6 +173,36 @@ class _ServiceListScreenState extends State<ServiceListScreen> {
                   ),
                 ),
               ),
+            if (countries.length > 1 || priced)
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(pad, 6, pad, 10),
+                  child: Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      if (countries.length > 1)
+                        _FilterChip(
+                          icon: Icons.public,
+                          label: _country ?? Loc.alized.all_countries,
+                          active: _country != null,
+                          onTap: () => _pickCountry(countries),
+                        ),
+                      if (priced)
+                        _FilterChip(
+                          icon: Icons.tune,
+                          label: _maxPrice == null
+                              ? Loc.alized.any_price
+                              : Loc.alized.up_to_price(
+                                  ServiceLabels.money(_maxPrice!),
+                                ),
+                          active: _maxPrice != null,
+                          onTap: _pickPrice,
+                        ),
+                    ],
+                  ),
+                ),
+              ),
             SliverToBoxAdapter(
               child: Padding(
                 padding: EdgeInsets.fromLTRB(pad, 4, pad, 14),
@@ -183,6 +233,117 @@ class _ServiceListScreenState extends State<ServiceListScreen> {
         ),
       ),
     );
+  }
+
+  Future<void> _pickCountry(List<String> countries) async {
+    final picked = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: AppTheme.backgroundColor,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          padding: const EdgeInsets.only(bottom: 12),
+          children: [
+            for (final c in ['', ...countries])
+              ListTile(
+                title: Text(
+                  c.isEmpty ? Loc.alized.all_countries : c,
+                  style: TextStyles(context).regular().copyWith(fontSize: 16),
+                ),
+                trailing: (c.isEmpty ? _country == null : _country == c)
+                    ? Icon(Icons.check, color: LuxColors.green)
+                    : null,
+                onTap: () => Navigator.pop(context, c),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (picked == null || !mounted) return;
+    setState(() {
+      _country = picked.isEmpty ? null : picked;
+      // A place in another country no longer applies.
+      if (_destinationId != null &&
+          _country != null &&
+          Catalogue.destination(_destinationId!).country != _country) {
+        _destinationId = null;
+      }
+    });
+  }
+
+  Future<void> _pickPrice() async {
+    final placed = _placed;
+    if (placed.isEmpty) return;
+    final prices = placed.map((s) => s.price).toList()..sort();
+    final low = prices.first.floorToDouble();
+    final high = prices.last.ceilToDouble();
+    if (high <= low) return;
+    var cap = (_maxPrice ?? high).clamp(low, high);
+    final picked = await showModalBottomSheet<double>(
+      context: context,
+      backgroundColor: AppTheme.backgroundColor,
+      showDragHandle: true,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setSheet) {
+          final count = placed.where((s) => s.price <= cap).length;
+          return SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    Loc.alized.max_price_title,
+                    style: TextStyles(context).heading(fontSize: 24),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    cap >= high
+                        ? Loc.alized.any_price
+                        : Loc.alized.up_to_price(ServiceLabels.money(cap)),
+                    style: TextStyles(context).price(fontSize: 20),
+                  ),
+                  Slider(
+                    value: cap,
+                    min: low,
+                    max: high,
+                    divisions: 40,
+                    activeColor: LuxColors.green,
+                    onChanged: (v) => setSheet(() => cap = v.roundToDouble()),
+                  ),
+                  Row(
+                    children: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(context, high),
+                        child: Text(
+                          Loc.alized.any_price,
+                          style: TextStyle(color: AppTheme.primaryTextColor),
+                        ),
+                      ),
+                      const Spacer(),
+                      FilledButton(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: LuxColors.green,
+                          foregroundColor: Colors.white,
+                        ),
+                        onPressed: count == 0
+                            ? null
+                            : () => Navigator.pop(context, cap),
+                        child: Text(Loc.alized.show_n_results(count)),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+    if (picked == null || !mounted) return;
+    setState(() => _maxPrice = picked >= high ? null : picked);
   }
 
   Widget _grid(
@@ -426,4 +587,67 @@ class _SortBar extends StatelessWidget {
       ],
     );
   }
+}
+
+/// A filter as a rounded chip with its icon; filled in green once set.
+class _FilterChip extends StatelessWidget {
+  const _FilterChip({
+    required this.icon,
+    required this.label,
+    required this.active,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool active;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    selected: active,
+    child: GestureDetector(
+      onTap: () {
+        HapticFeedback.selectionClick();
+        onTap();
+      },
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+        decoration: BoxDecoration(
+          color: active ? LuxColors.green : AppTheme.backgroundColor,
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(
+            color: active ? LuxColors.green : AppTheme.cardBorderColor,
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              icon,
+              size: 16,
+              color: active ? Colors.white : AppTheme.primaryTextColor,
+            ),
+            const SizedBox(width: 6),
+            Text(
+              label,
+              style: TextStyles(context).regular().copyWith(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: active ? Colors.white : AppTheme.primaryTextColor,
+              ),
+            ),
+            const SizedBox(width: 2),
+            Icon(
+              Icons.expand_more,
+              size: 16,
+              color: active ? Colors.white : AppTheme.secondaryTextColor,
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 }

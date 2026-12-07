@@ -156,7 +156,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get reviews => 'المراجعات';
 
   @override
-  String get book_now => 'احجز الآن';
+  String get book_now => 'احجز';
 
   @override
   String get payment_confirm_title => 'أكمل عملية الدفع';
@@ -3575,7 +3575,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'We couldn’t load your bookings. Check your connection and try again.';
 
   @override
-  String get book_pay_now => 'Pay now';
+  String get book_pay_now => 'أكّد وادفع';
 
   @override
   String get waitlist_title => 'That day is full';
@@ -4135,5 +4135,39 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String n_years(int count) {
     return '$count سنة';
+  }
+
+  @override
+  String get you_might_also_like => 'قد يعجبك أيضًا';
+
+  @override
+  String get more_places_to_stay => 'أماكن إقامة أخرى';
+
+  @override
+  String get house_rules => 'قواعد المكان';
+
+  @override
+  String get all_countries => 'كل البلدان';
+
+  @override
+  String get any_price => 'أي سعر';
+
+  @override
+  String up_to_price(String price) {
+    return 'حتى $price';
+  }
+
+  @override
+  String get max_price_title => 'أقصى سعر';
+
+  @override
+  String show_n_results(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'عرض $count نتيجة',
+      one: 'عرض نتيجة واحدة',
+    );
+    return '$_temp0';
   }
 }

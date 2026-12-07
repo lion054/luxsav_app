@@ -605,8 +605,8 @@ void main() {
         );
         await chooseDay(tester);
         await fillTraveller(tester);
-        await tester.ensureVisible(find.text('PAY NOW'));
-        await tapButton(tester, 'PAY NOW');
+        await tester.ensureVisible(find.text('CONFIRM & PAY'));
+        await tapButton(tester, 'CONFIRM & PAY');
 
         expect(
           find.text(
@@ -645,8 +645,8 @@ void main() {
           ),
         );
         await chooseDay(tester);
-        await tester.ensureVisible(find.text('PAY NOW'));
-        await tapButton(tester, 'PAY NOW');
+        await tester.ensureVisible(find.text('CONFIRM & PAY'));
+        await tapButton(tester, 'CONFIRM & PAY');
 
         // The booking is on the portal, for this service, with a key for retries.
         final made = portal.requests.firstWhere(
@@ -709,8 +709,8 @@ void main() {
         await tester.pump();
         await tapButton(tester, 'CONFIRM DATES');
         await fillTraveller(tester);
-        await tester.ensureVisible(find.text('PAY NOW'));
-        await tapButton(tester, 'PAY NOW');
+        await tester.ensureVisible(find.text('CONFIRM & PAY'));
+        await tapButton(tester, 'CONFIRM & PAY');
 
         final made = portal.requests.singleWhere(
           (r) => r.url.path == '/api/customer/trip/checkout',
@@ -755,8 +755,8 @@ void main() {
           ),
         );
         await chooseDay(tester);
-        await tester.ensureVisible(find.text('PAY NOW'));
-        await tapButton(tester, 'PAY NOW');
+        await tester.ensureVisible(find.text('CONFIRM & PAY'));
+        await tapButton(tester, 'CONFIRM & PAY');
 
         // They closed the page without paying.
         PaymentPage.handle(
@@ -831,8 +831,8 @@ void main() {
         ),
       );
       await chooseDay(tester);
-      await tester.ensureVisible(find.text('PAY NOW'));
-      await tapButton(tester, 'PAY NOW');
+      await tester.ensureVisible(find.text('CONFIRM & PAY'));
+      await tapButton(tester, 'CONFIRM & PAY');
 
       expect(find.text('That day is full'), findsOneWidget);
       expect(
@@ -875,8 +875,8 @@ void main() {
           ),
         );
         await chooseDay(tester);
-        await tester.ensureVisible(find.text('PAY NOW'));
-        await tapButton(tester, 'PAY NOW');
+        await tester.ensureVisible(find.text('CONFIRM & PAY'));
+        await tapButton(tester, 'CONFIRM & PAY');
         await tester.tap(find.text('Pay later'));
         await tester.pumpAndSettle();
 
@@ -910,8 +910,8 @@ void main() {
         ),
       );
       await chooseDay(tester);
-      await tester.ensureVisible(find.text('PAY NOW'));
-      await tapButton(tester, 'PAY NOW');
+      await tester.ensureVisible(find.text('CONFIRM & PAY'));
+      await tapButton(tester, 'CONFIRM & PAY');
 
       expect(
         find.text('Online payment is not set up for this business yet.'),
@@ -1293,8 +1293,8 @@ void main() {
         await tester.enterText(fields.first, 'Amanda Moyo');
         await tester.enterText(fields.at(1), 'amanda@example.com');
         await tester.pump();
-        await tester.ensureVisible(find.text('PAY NOW'));
-        await tapButton(tester, 'PAY NOW');
+        await tester.ensureVisible(find.text('CONFIRM & PAY'));
+        await tapButton(tester, 'CONFIRM & PAY');
 
         expect(find.text('Nothing to pay ahead'), findsOneWidget);
         expect(find.text('EMAIL LUXSAV'), findsNothing);

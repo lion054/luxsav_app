@@ -394,6 +394,13 @@ class ServiceItem {
   /// The company that runs it, as the portal names it; null when not named.
   final String? offeredBy;
 
+  /// A stay's house rules as the property states them (children, minimum
+  /// stay, deposit), and its check-in and check-out times; empty or null when
+  /// it gives none.
+  final List<ServiceNote> houseRules;
+  final String? checkIn;
+  final String? checkOut;
+
   const ServiceItem({
     required this.id,
     required this.category,
@@ -437,6 +444,9 @@ class ServiceItem {
     this.excludes = const [],
     this.goodToKnow = const [],
     this.offeredBy,
+    this.houseRules = const [],
+    this.checkIn,
+    this.checkOut,
   });
 
   Destination get destination => Catalogue.destination(destinationId);
@@ -971,6 +981,34 @@ class Catalogue {
             (destinationId == null || s.destinationId == destinationId),
       )
       .toList();
+
+  /// Listings like [item] to offer under it: the same kind of thing in the
+  /// same place first, then elsewhere in the same country; the same type and
+  /// a near price rank higher, photographed ones before the rest. Never the
+  /// item itself, restaurant stops or transport.
+  static List<ServiceItem> similarTo(ServiceItem item, {int limit = 8}) {
+    if (item.category == ServiceCategory.transport) return const [];
+    final country = destination(item.destinationId).country;
+    double score(ServiceItem s) {
+      final gap = item.price > 0
+          ? (s.price - item.price).abs() / item.price
+          : 0.0;
+      return (s.destinationId == item.destinationId ? 4 : 0) +
+          (s.type.isNotEmpty && s.type == item.type ? 2 : 0) +
+          ((s.image ?? '').isNotEmpty ? 1 : 0) -
+          gap.clamp(0.0, 1.5);
+    }
+
+    final out = [
+      for (final s in _services)
+        if (s.id != item.id &&
+            s.category == item.category &&
+            restaurantOf(s) == null &&
+            destination(s.destinationId).country == country)
+          s,
+    ]..sort((a, b) => score(b).compareTo(score(a)));
+    return out.take(limit).toList();
+  }
 
   static int count(int destinationId, [ServiceCategory? category]) =>
       services(category: category, destinationId: destinationId).length;

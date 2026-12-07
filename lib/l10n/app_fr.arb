@@ -250,5 +250,14 @@
   "good_to_know": "Bon à savoir",
   "minimum_age_q": "Âge minimum",
   "n_years": "{count} ans",
-  "rest_offered_by": "Proposé par {name}"
+  "rest_offered_by": "Proposé par {name}",
+  "you_might_also_like": "Vous aimerez aussi",
+  "more_places_to_stay": "Autres hébergements",
+  "house_rules": "Règlement intérieur",
+  "all_countries": "Tous les pays",
+  "any_price": "Tous les prix",
+  "up_to_price": "Jusqu'à {price}",
+  "max_price_title": "Prix maximum",
+  "show_n_results": "{count, plural, =1{Voir 1 résultat} other{Voir {count} résultats}}",
+  "book_pay_now": "Confirmer et payer"
 }

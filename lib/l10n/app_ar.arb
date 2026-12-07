@@ -46,7 +46,7 @@
   "km_to_city": "كم للمدينة",
   "per_night": "/لليلة الواحدة",
   "reviews": "المراجعات",
-  "book_now": "احجز الآن",
+  "book_now": "احجز",
   "payment_confirm_title": "أكمل عملية الدفع",
   "payment_confirm_body": "لقد فتحنا PayPal في متصفحك. بمجرد إتمام الدفع، عد إلى هنا للتأكيد.",
   "payment_checking": "جارٍ التحقق…",
@@ -250,5 +250,14 @@
   "good_to_know": "معلومات مفيدة",
   "minimum_age_q": "الحد الأدنى للعمر",
   "n_years": "{count} سنة",
-  "rest_offered_by": "يقدّمه {name}"
+  "rest_offered_by": "يقدّمه {name}",
+  "you_might_also_like": "قد يعجبك أيضًا",
+  "more_places_to_stay": "أماكن إقامة أخرى",
+  "house_rules": "قواعد المكان",
+  "all_countries": "كل البلدان",
+  "any_price": "أي سعر",
+  "up_to_price": "حتى {price}",
+  "max_price_title": "أقصى سعر",
+  "show_n_results": "{count, plural, =1{عرض نتيجة واحدة} other{عرض {count} نتيجة}}",
+  "book_pay_now": "أكّد وادفع"
 }

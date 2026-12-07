@@ -155,7 +155,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get reviews => 'レビュー';
 
   @override
-  String get book_now => '今予約する';
+  String get book_now => '予約する';
 
   @override
   String get payment_confirm_title => 'お支払いを完了してください';
@@ -3564,7 +3564,7 @@ class AppLocalizationsJa extends AppLocalizations {
       'We couldn’t load your bookings. Check your connection and try again.';
 
   @override
-  String get book_pay_now => 'Pay now';
+  String get book_pay_now => '確定して支払う';
 
   @override
   String get waitlist_title => 'That day is full';
@@ -4123,5 +4123,33 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String n_years(int count) {
     return '$count歳以上';
+  }
+
+  @override
+  String get you_might_also_like => 'こちらもおすすめ';
+
+  @override
+  String get more_places_to_stay => 'その他の宿泊先';
+
+  @override
+  String get house_rules => 'ハウスルール';
+
+  @override
+  String get all_countries => 'すべての国';
+
+  @override
+  String get any_price => '価格指定なし';
+
+  @override
+  String up_to_price(String price) {
+    return '$priceまで';
+  }
+
+  @override
+  String get max_price_title => '上限価格';
+
+  @override
+  String show_n_results(int count) {
+    return '$count件を表示';
   }
 }

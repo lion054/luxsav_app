@@ -393,7 +393,7 @@ abstract class AppLocalizations {
   /// No description provided for @book_now.
   ///
   /// In en, this message translates to:
-  /// **'Book now'**
+  /// **'Reserve'**
   String get book_now;
 
   /// No description provided for @payment_confirm_title.
@@ -6051,7 +6051,7 @@ abstract class AppLocalizations {
   /// No description provided for @book_pay_now.
   ///
   /// In en, this message translates to:
-  /// **'Pay now'**
+  /// **'Confirm & pay'**
   String get book_pay_now;
 
   /// No description provided for @waitlist_title.
@@ -7007,6 +7007,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} years'**
   String n_years(int count);
+
+  /// No description provided for @you_might_also_like.
+  ///
+  /// In en, this message translates to:
+  /// **'You might also like'**
+  String get you_might_also_like;
+
+  /// No description provided for @more_places_to_stay.
+  ///
+  /// In en, this message translates to:
+  /// **'More places to stay'**
+  String get more_places_to_stay;
+
+  /// No description provided for @house_rules.
+  ///
+  /// In en, this message translates to:
+  /// **'House rules'**
+  String get house_rules;
+
+  /// No description provided for @all_countries.
+  ///
+  /// In en, this message translates to:
+  /// **'All countries'**
+  String get all_countries;
+
+  /// No description provided for @any_price.
+  ///
+  /// In en, this message translates to:
+  /// **'Any price'**
+  String get any_price;
+
+  /// No description provided for @up_to_price.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {price}'**
+  String up_to_price(String price);
+
+  /// No description provided for @max_price_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum price'**
+  String get max_price_title;
+
+  /// No description provided for @show_n_results.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Show 1 result} other{Show {count} results}}'**
+  String show_n_results(int count);
 }
 
 class _AppLocalizationsDelegate

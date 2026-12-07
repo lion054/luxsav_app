@@ -47,7 +47,7 @@
   "km_to_city": "km to town centre",
   "per_night": "/per night",
   "reviews": "reviews",
-  "book_now": "Book now",
+  "book_now": "Reserve",
   "payment_confirm_title": "Complete your payment",
   "payment_confirm_body": "We opened the payment page in your browser. Once you've paid, come back here and confirm.",
   "payment_checking": "Checking…",
@@ -2181,7 +2181,7 @@
   "booking_cancel": "Cancel booking",
   "booking_cancel_confirm": "Cancel this booking? Nothing has been charged.",
   "booking_load_failed": "We couldn’t load your bookings. Check your connection and try again.",
-  "book_pay_now": "Pay now",
+  "book_pay_now": "Confirm & pay",
   "waitlist_title": "That day is full",
   "waitlist_offer": "Want us to tell you if a place opens up?",
   "waitlist_yes": "Tell me",
@@ -2585,5 +2585,15 @@
         "type": "int"
       }
     }
-  }
+  },
+  "you_might_also_like": "You might also like",
+  "more_places_to_stay": "More places to stay",
+  "house_rules": "House rules",
+  "all_countries": "All countries",
+  "any_price": "Any price",
+  "up_to_price": "Up to {price}",
+  "@up_to_price": {"placeholders": {"price": {"type": "String"}}},
+  "max_price_title": "Maximum price",
+  "show_n_results": "{count, plural, =1{Show 1 result} other{Show {count} results}}",
+  "@show_n_results": {"placeholders": {"count": {"type": "int"}}}
 }

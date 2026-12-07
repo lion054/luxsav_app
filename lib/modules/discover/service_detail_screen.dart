@@ -21,6 +21,7 @@ import 'package:luxsav_companion/modules/plan/add_to_plan_sheet.dart';
 import 'package:luxsav_companion/modules/tanova/concierge_chat.dart';
 import 'package:luxsav_companion/modules/today/restaurant_sheet.dart';
 import 'package:luxsav_companion/widgets/adaptive_image.dart';
+import 'package:luxsav_companion/widgets/lux_ui.dart';
 import 'package:luxsav_companion/widgets/addon_tile.dart';
 import 'package:luxsav_companion/widgets/common_button.dart';
 
@@ -99,6 +100,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
         if (u != item.image) u,
     ];
     final allImages = <String>[if (item.image != null) item.image!, ...gallery];
+    final similar = Catalogue.similarTo(item);
 
     return Scaffold(
       backgroundColor: AppTheme.scaffoldBackgroundColor,
@@ -401,6 +403,22 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                   for (final n in item.goodToKnow)
                     _note(context, n.question, n.answer),
                 ],
+                // A stay's house rules and its times, as the property states them.
+                if (item.houseRules.isNotEmpty ||
+                    item.checkIn != null ||
+                    item.checkOut != null) ...[
+                  const SizedBox(height: 26),
+                  SectionHeader(
+                    title: Loc.alized.house_rules,
+                    padding: const EdgeInsets.only(bottom: 8),
+                  ),
+                  if (item.checkIn != null)
+                    _note(context, Loc.alized.check_in, item.checkIn!),
+                  if (item.checkOut != null)
+                    _note(context, Loc.alized.check_out, item.checkOut!),
+                  for (final r in item.houseRules)
+                    _note(context, r.question, r.answer),
+                ],
                 // Its child price and paid add-ons, as Tanova lists them;
                 // they are chosen on the trip's activity, and booked with it.
                 if (item.childPrice != null || item.addons.isNotEmpty) ...[
@@ -559,6 +577,25 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                     ),
                   ),
                 ),
+                if (similar.isNotEmpty) ...[
+                  const SizedBox(height: 30),
+                  SectionHeader(
+                    title: item.category == ServiceCategory.stay
+                        ? Loc.alized.more_places_to_stay
+                        : Loc.alized.you_might_also_like,
+                    padding: const EdgeInsets.only(bottom: 12),
+                  ),
+                  LuxCarousel(
+                    bleed: 24,
+                    height: LuxCarousel.scaled(context, 260),
+                    itemCount: similar.length,
+                    itemBuilder: (_, i) => ServiceTileCard(
+                      item: similar[i],
+                      width: 200,
+                      height: 260,
+                    ),
+                  ),
+                ],
               ],
             ),
           ),

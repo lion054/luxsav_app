@@ -162,6 +162,20 @@ class ListingCard extends StatelessWidget {
                       ],
                     ),
                   ),
+                // Who runs it, as luxsav.com's cards say.
+                if (item.offeredBy case final by?)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(4, 3, 4, 0),
+                    child: Text(
+                      Loc.alized.rest_offered_by(by),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyles(context).description().copyWith(
+                        fontSize: 12.5,
+                        color: LuxColors.green,
+                      ),
+                    ),
+                  ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
                   child: Text.rich(

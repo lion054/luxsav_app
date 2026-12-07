@@ -46,7 +46,7 @@
   "km_to_city": "街までキロ",
   "per_night": "/一泊",
   "reviews": "レビュー",
-  "book_now": "今予約する",
+  "book_now": "予約する",
   "payment_confirm_title": "お支払いを完了してください",
   "payment_confirm_body": "PayPalをブラウザで開きました。お支払いが完了したら、こちらに戻って確認してください。",
   "payment_checking": "確認中…",
@@ -250,5 +250,14 @@
   "good_to_know": "知っておきたいこと",
   "minimum_age_q": "年齢制限",
   "n_years": "{count}歳以上",
-  "rest_offered_by": "提供：{name}"
+  "rest_offered_by": "提供：{name}",
+  "you_might_also_like": "こちらもおすすめ",
+  "more_places_to_stay": "その他の宿泊先",
+  "house_rules": "ハウスルール",
+  "all_countries": "すべての国",
+  "any_price": "価格指定なし",
+  "up_to_price": "{price}まで",
+  "max_price_title": "上限価格",
+  "show_n_results": "{count}件を表示",
+  "book_pay_now": "確定して支払う"
 }

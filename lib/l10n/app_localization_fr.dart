@@ -3582,7 +3582,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'We couldn’t load your bookings. Check your connection and try again.';
 
   @override
-  String get book_pay_now => 'Pay now';
+  String get book_pay_now => 'Confirmer et payer';
 
   @override
   String get waitlist_title => 'That day is full';
@@ -4148,5 +4148,39 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String n_years(int count) {
     return '$count ans';
+  }
+
+  @override
+  String get you_might_also_like => 'Vous aimerez aussi';
+
+  @override
+  String get more_places_to_stay => 'Autres hébergements';
+
+  @override
+  String get house_rules => 'Règlement intérieur';
+
+  @override
+  String get all_countries => 'Tous les pays';
+
+  @override
+  String get any_price => 'Tous les prix';
+
+  @override
+  String up_to_price(String price) {
+    return 'Jusqu\'à $price';
+  }
+
+  @override
+  String get max_price_title => 'Prix maximum';
+
+  @override
+  String show_n_results(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Voir $count résultats',
+      one: 'Voir 1 résultat',
+    );
+    return '$_temp0';
   }
 }

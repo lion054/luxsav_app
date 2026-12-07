@@ -49,7 +49,7 @@ Future<void> _tap(WidgetTester tester, Finder f) async {
 }
 
 /// A button by its label, whatever the brand's casing: Tanova's are sentence
-/// case ("Book now"), LuxSav's are uppercase ("BOOK NOW"). The button is the
+/// case ("Reserve"), LuxSav's are uppercase ("RESERVE"). The button is the
 /// last match: a chip with the same words sits above it.
 Finder _btn(String label) => find.byWidgetPredicate(
   (w) => w is Text && (w.data ?? '').toLowerCase() == label.toLowerCase(),
