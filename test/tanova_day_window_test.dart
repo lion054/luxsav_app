@@ -86,8 +86,13 @@ void main() {
       expect(c.theme, isNull);
     });
 
+    test('Any time comes first and is the default', () {
+      expect(TanovaController().dayWindow?.id, 'any');
+    });
+
     test('the evening is offered here, but not among the website windows', () {
       expect(TanovaController.searchWindows.map((w) => w.id), [
+        'any',
         'morning',
         'afternoon',
         'full_day',

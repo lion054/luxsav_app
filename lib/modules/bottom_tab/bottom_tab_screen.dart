@@ -1,7 +1,11 @@
+import 'dart:async';
+import 'package:luxsav_companion/data/catalogue.dart';
+import 'package:luxsav_companion/data/catalogue_bootstrap.dart';
 import 'package:flutter/material.dart';
 import 'package:luxsav_companion/widgets/tanova_brand.dart';
 import 'package:luxsav_companion/constants/brand_tokens.dart';
 import 'package:get/get.dart';
+import 'package:luxsav_companion/widgets/home_return.dart';
 import 'package:luxsav_companion/services/deep_links.dart';
 import 'package:luxsav_companion/constants/text_styles.dart';
 import 'package:luxsav_companion/constants/themes.dart';
@@ -29,7 +33,21 @@ class BottomTabScreen extends StatefulWidget {
 }
 
 class _BottomTabScreenState extends State<BottomTabScreen>
-    with TickerProviderStateMixin {
+    with TickerProviderStateMixin, WidgetsBindingObserver {
+  /// When the catalogue was last asked for: back in the app after a while,
+  /// it is asked again, so what is on sale is always what the portal has.
+  DateTime _refreshed = DateTime.now();
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) return;
+    if (DateTime.now().difference(_refreshed) < const Duration(minutes: 5)) {
+      return;
+    }
+    _refreshed = DateTime.now();
+    unawaited(CatalogueBootstrap.refresh());
+  }
+
   late final AnimationController _animationController;
   late ShellTab _shown;
 
@@ -42,12 +60,21 @@ class _BottomTabScreenState extends State<BottomTabScreen>
     );
     _shown = Get.find<ShellController>().tab;
     _animationController.forward();
+    WidgetsBinding.instance.addObserver(this);
     // A shared trip or listing that opened the app shows now.
     WidgetsBinding.instance.addPostFrameCallback((_) => DeepLinks.ready());
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Pages opened over the tabs get a Home button that comes back here.
+    HomeReturn.shellIs(ModalRoute.of(context));
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _animationController.dispose();
     super.dispose();
   }
@@ -86,7 +113,12 @@ class _BottomTabScreenState extends State<BottomTabScreen>
             height: 64 + MediaQuery.of(context).padding.bottom,
             child: _bar(context, shell),
           ),
-          body: KeyedSubtree(key: ValueKey(_shown), child: _viewFor(_shown)),
+          // Every tab is drawn again when a fresh catalogue arrives.
+          body: ValueListenableBuilder<int>(
+            valueListenable: Catalogue.revision,
+            builder: (_, _, _) =>
+                KeyedSubtree(key: ValueKey(_shown), child: _viewFor(_shown)),
+          ),
         );
       },
     );

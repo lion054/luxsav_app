@@ -12,6 +12,7 @@ import 'package:luxsav_companion/logic/controllers/theme_provider.dart';
 import 'package:luxsav_companion/modules/startup/catalogue_gate.dart';
 import 'package:luxsav_companion/modules/onboarding/launch_gate.dart';
 import 'package:luxsav_companion/routes/routes.dart';
+import 'package:luxsav_companion/widgets/home_return.dart';
 
 import 'l10n/app_localization.dart';
 
@@ -39,7 +40,10 @@ class _LuxSavAppState extends State<LuxSavApp> {
                 Locale('ar'), // Arebic
               ],
               navigatorKey: navigatorKey,
-              navigatorObservers: AnalyticsService.observers,
+              navigatorObservers: [
+                ...AnalyticsService.observers,
+                HomeReturn.observer,
+              ],
               locale: locController.locale,
               title: 'LuxSav',
               debugShowCheckedModeBanner: false,
@@ -68,7 +72,9 @@ class _LuxSavAppState extends State<LuxSavApp> {
                             : 0.8,
                       ),
                     ),
-                    child: AppStatus(child: child ?? const SizedBox()),
+                    child: AppStatus(
+                      child: HomeReturnLayer(child: child ?? const SizedBox()),
+                    ),
                   ),
                 );
               },

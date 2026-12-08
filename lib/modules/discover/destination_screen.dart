@@ -11,6 +11,9 @@ import 'package:luxsav_companion/language/app_localizations.dart';
 import 'package:luxsav_companion/logic/controllers/shell_controller.dart';
 import 'package:luxsav_companion/modules/discover/destination_chat_screen.dart';
 import 'package:luxsav_companion/modules/discover/discover_widgets.dart';
+import 'package:luxsav_companion/models/restaurant.dart';
+import 'package:luxsav_companion/modules/today/restaurant_sheet.dart';
+import 'package:luxsav_companion/widgets/dining_card.dart';
 
 /// Everything LuxSav offers in one destination: activities, stays, packages
 /// and transport.
@@ -157,6 +160,8 @@ class _DestinationScreenState extends State<DestinationScreen> {
               ),
             ),
           ),
+          if (Catalogue.restaurantsFor(d.id) case final eat when eat.isNotEmpty)
+            SliverToBoxAdapter(child: _WhereToEat(restaurants: eat)),
           SliverPersistentHeader(
             pinned: true,
             delegate: _CategoryTabs(
@@ -211,7 +216,7 @@ class _DestinationScreenState extends State<DestinationScreen> {
                   : _category == ServiceCategory.activity &&
                         RateCard.of(items).isNotEmpty
                   // As the operator's rate card reads: Adrenaline, Air,
-                  // River… each cheapest first.
+                  // River… in no fixed order.
                   ? SliverList.list(
                       children: [
                         for (final sec in RateCard.of(items)) ...[
@@ -250,6 +255,72 @@ class _DestinationScreenState extends State<DestinationScreen> {
   }
 }
 
+/// The place's restaurants and cafés, sliding sideways, in a new order each
+/// visit: LuxSav's own and those OpenStreetMap knows, with photos where there
+/// are any. Each opens its page (menu, hours, the way there).
+class _WhereToEat extends StatelessWidget {
+  const _WhereToEat({required this.restaurants});
+
+  final List<Restaurant> restaurants;
+
+  @override
+  Widget build(BuildContext context) {
+    final now = DateTime.now();
+    final list = restaurants.take(16).toList();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 4, 24, 2),
+            child: Text(
+              Loc.alized.rest_where_to_eat,
+              style: TextStyles(context).heading(fontSize: 22),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 0, 24, 12),
+            child: Text(
+              Loc.alized.rest_where_to_eat_sub,
+              style: TextStyles(context).description().copyWith(fontSize: 13.5),
+            ),
+          ),
+          SizedBox(
+            height:
+                214 * MediaQuery.textScalerOf(context).scale(1).clamp(1, 1.4),
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              itemCount: list.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 12),
+              itemBuilder: (context, i) {
+                final r = list[i];
+                final open = RestaurantText.openLine(
+                  r,
+                  now,
+                  use24: MediaQuery.alwaysUse24HourFormatOf(context),
+                );
+                return DiningCard(
+                  kicker: r.isOpenData ? null : Loc.alized.rest_pick,
+                  name: r.name,
+                  icon: DiningIcons.forCuisine(r.cuisine),
+                  image: r.cardImage(width: 500),
+                  logo: r.logo,
+                  detail: r.subtitle.isEmpty ? null : r.subtitle,
+                  status: open,
+                  open: RestaurantText.isOpen(r, now),
+                  onTap: () => showRestaurantSheet(context, r, placeNow: now),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _CategoryTabs extends SliverPersistentHeaderDelegate {
   _CategoryTabs({
     required this.destination,
@@ -279,7 +350,9 @@ class _CategoryTabs extends SliverPersistentHeaderDelegate {
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
         children: [
-          for (final c in ServiceCategory.values)
+          for (final c in Catalogue.shownCategories(
+            destinationId: destination.id,
+          ))
             Padding(
               padding: const EdgeInsets.only(right: 8),
               child: _Tab(
@@ -379,7 +452,8 @@ class RateCard {
       for (final k in keys)
         (
           title: _order[k] ?? (k.isEmpty ? 'More to do' : k),
-          items: [...groups[k]!]..sort((a, b) => a.price.compareTo(b.price)),
+          // In the catalogue's own order, new each time the app opens.
+          items: [...groups[k]!],
         ),
     ];
   }

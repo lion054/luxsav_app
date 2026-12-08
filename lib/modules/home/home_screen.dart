@@ -18,7 +18,13 @@ import 'package:luxsav_companion/models/trip_plan.dart';
 import 'package:luxsav_companion/modules/auth/auth_sheet.dart';
 import 'package:luxsav_companion/modules/discover/destination_screen.dart';
 import 'package:luxsav_companion/modules/discover/discover_widgets.dart';
+import 'package:luxsav_companion/modules/club/luxury_club_sheet.dart';
 import 'package:luxsav_companion/modules/discover/search_screen.dart';
+import 'package:luxsav_companion/modules/luxstay/luxstay_feature.dart';
+import 'package:luxsav_companion/modules/discover/service_list_screen.dart';
+import 'package:luxsav_companion/modules/today/restaurant_sheet.dart';
+import 'package:luxsav_companion/services/luxury_club.dart';
+import 'package:luxsav_companion/widgets/dining_card.dart';
 import 'package:luxsav_companion/modules/profile/notifications_screen.dart';
 import 'package:luxsav_companion/modules/tanova/day/plan_my_day_screen.dart';
 import 'package:luxsav_companion/modules/today/clubs_card.dart';
@@ -174,6 +180,9 @@ class _HomeScreenState extends State<HomeScreen> {
         : null;
     final experiences = Catalogue.homeMix(dayTrips: false, hereId: here);
     final dayTrips = Catalogue.homeMix(dayTrips: true, hereId: here);
+    final journeys = _shelf(ServiceCategory.package, here, 1);
+    final stays = _shelf(ServiceCategory.stay, here, 2);
+    final events = _shelf(ServiceCategory.event, here, 4);
     Widget rise(int i, Widget child) => FadeSlideIn(
       delay: Duration(milliseconds: 80 * i),
       child: child,
@@ -213,6 +222,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _SectionTitle(
+                    eyebrow: Loc.alized.home_eb_daytrips,
                     title: Loc.alized.home_daytrips_title,
                     subtitle: Loc.alized.home_daytrips_sub,
                     action: Loc.alized.view_all,
@@ -237,6 +247,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           if (destinations.isNotEmpty) ...[
             _SectionTitle(
+              eyebrow: Loc.alized.home_eb_destinations,
               title: Loc.alized.home_destinations_title,
               subtitle: Loc.alized.home_destinations_sub,
             ),
@@ -248,8 +259,28 @@ class _HomeScreenState extends State<HomeScreen> {
                   _DestinationCard(destination: destinations[i]),
             ),
           ],
+          const LuxStaysFeature(),
+          if (journeys.isNotEmpty)
+            _Shelf(
+              eyebrow: Loc.alized.home_eb_journeys,
+              title: Loc.alized.home_journeys_title,
+              subtitle: Loc.alized.home_journeys_sub,
+              items: journeys,
+              category: ServiceCategory.package,
+              tall: true,
+            ),
+          if (stays.isNotEmpty)
+            _Shelf(
+              eyebrow: Loc.alized.home_eb_stays,
+              title: Loc.alized.home_stays_title,
+              subtitle: Loc.alized.home_stays_sub,
+              items: stays,
+              category: ServiceCategory.stay,
+            ),
+          _GettingAround(hereId: here),
           if (experiences.isNotEmpty) ...[
             _SectionTitle(
+              eyebrow: Loc.alized.home_eb_experiences,
               title: Loc.alized.home_experiences_title,
               subtitle: Loc.alized.home_experiences_sub,
               action: Loc.alized.view_all,
@@ -266,6 +297,16 @@ class _HomeScreenState extends State<HomeScreen> {
               itemBuilder: (_, i) => ServiceTileCard(item: experiences[i]),
             ),
           ],
+          if (events.isNotEmpty)
+            _Shelf(
+              eyebrow: Loc.alized.home_eb_events,
+              title: Loc.alized.home_events_title,
+              subtitle: Loc.alized.home_events_sub,
+              items: events,
+              category: ServiceCategory.event,
+            ),
+          _WhereToEat(hereId: here),
+          const _ClubBanner(),
           const SizedBox(height: 26),
           const OccasionBanner(),
           const _ConciergeCard(),
@@ -275,6 +316,23 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
+}
+
+/// Up to ten photographed listings of [category], about 60% from where the
+/// traveller is now; random for the session, like the rows above them.
+List<ServiceItem> _shelf(ServiceCategory category, int? hereId, int salt) {
+  final pool = Catalogue.services(
+    category: category,
+  ).where((s) => (s.image ?? '').isNotEmpty).toList();
+  final here = Catalogue.shuffled(
+    pool.where((s) => s.destinationId == hereId),
+    salt,
+  );
+  final away = Catalogue.shuffled(
+    pool.where((s) => s.destinationId != hereId),
+    salt,
+  );
+  return [...here.take(6), ...away, ...here.skip(6)].take(10).toList();
 }
 
 /// The controller behind "where you are", created on first use.
@@ -385,7 +443,9 @@ class _Hero extends StatelessWidget {
                         children: [
                           Row(
                             children: [
-                              const LuxLogo.full(height: 30, onDark: true),
+                              // The green logo, as asked: gold was lost
+                              // against bright photographs.
+                              const LuxLogo.full(height: 30, onDark: false),
                               const Spacer(),
                               _GlassButton(
                                 icon: Icons.notifications_none,
@@ -469,7 +529,7 @@ class _PhotoCaption extends StatelessWidget {
         button: true,
         label: where == null ? item.name : '${item.name}, $where',
         child: GestureDetector(
-          onTap: () => Get.to(() => ServiceDetailScreen(item: item)),
+          onTap: () => ServiceDetailScreen.open(item),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 230),
             child: Container(
@@ -937,19 +997,23 @@ class _NearYouSectionState extends State<_NearYouSection> {
 class _SectionTitle extends StatelessWidget {
   const _SectionTitle({
     required this.title,
+    this.eyebrow,
     this.subtitle,
     this.action,
     this.onAction,
   });
 
   final String title;
+
+  /// Small gold capitals above the title, as on luxsav.com.
+  final String? eyebrow;
   final String? subtitle;
   final String? action;
   final VoidCallback? onAction;
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 32, bottom: 14),
+    padding: const EdgeInsets.only(top: 36, bottom: 14),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
@@ -957,6 +1021,10 @@ class _SectionTitle extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              if (eyebrow != null) ...[
+                Eyebrow(eyebrow!, color: AppTheme.accentTextColor),
+                const SizedBox(height: 4),
+              ],
               Text(title, style: TextStyles(context).heading(fontSize: 26)),
               if (subtitle != null)
                 Text(
@@ -1136,4 +1204,315 @@ class _ConciergeCard extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// A titled row of listings with View all, for journeys, stays and events.
+class _Shelf extends StatelessWidget {
+  const _Shelf({
+    this.eyebrow,
+    required this.title,
+    required this.subtitle,
+    required this.items,
+    required this.category,
+    this.tall = false,
+  });
+
+  final String? eyebrow;
+  final String title;
+  final String subtitle;
+  final List<ServiceItem> items;
+  final ServiceCategory category;
+  final bool tall;
+
+  @override
+  Widget build(BuildContext context) {
+    final w = tall ? 280.0 : 210.0;
+    final h = tall ? 340.0 : 270.0;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _SectionTitle(
+          eyebrow: eyebrow,
+          title: title,
+          subtitle: subtitle,
+          action: Loc.alized.view_all,
+          onAction: () => Get.to(() => ServiceListScreen(category: category)),
+        ),
+        LuxCarousel(
+          bleed: 24,
+          height: LuxCarousel.scaled(context, h),
+          itemCount: items.length,
+          itemBuilder: (_, i) =>
+              ServiceTileCard(item: items[i], width: w, height: h),
+        ),
+      ],
+    );
+  }
+}
+
+/// Transfers, a car with a driver, a car to drive: one tile each that has
+/// something on sale, opening Transport where the traveller is (or anywhere).
+class _GettingAround extends StatelessWidget {
+  const _GettingAround({required this.hereId});
+
+  final int? hereId;
+
+  @override
+  Widget build(BuildContext context) {
+    final all = Catalogue.services(category: ServiceCategory.transport);
+    final nearby = all.where((s) => s.destinationId == hereId).toList();
+    final pool = nearby.isNotEmpty ? nearby : all;
+    final destinationId = nearby.isNotEmpty ? hereId : null;
+    final modes = [
+      (
+        TransportMode.transfer,
+        Icons.airport_shuttle_outlined,
+        Loc.alized.transport_mode_transfer,
+        Loc.alized.transport_mode_transfer_sub,
+      ),
+      (
+        TransportMode.withDriver,
+        Icons.badge_outlined,
+        Loc.alized.transport_mode_driver,
+        Loc.alized.transport_mode_driver_sub,
+      ),
+      (
+        TransportMode.selfDrive,
+        Icons.directions_car_outlined,
+        Loc.alized.transport_mode_self,
+        Loc.alized.transport_mode_self_sub,
+      ),
+    ].where((m) => pool.any((s) => s.transportMode == m.$1)).toList();
+    if (modes.isEmpty) return const SizedBox.shrink();
+    final light = AppTheme.isLightMode;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _SectionTitle(
+          eyebrow: Loc.alized.home_eb_around,
+          title: Loc.alized.home_around_title,
+          subtitle: Loc.alized.home_around_sub,
+        ),
+        for (final (mode, icon, label, sub) in modes)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: TapEffect(
+              onClick: () => Get.to(
+                () => ServiceListScreen(
+                  category: ServiceCategory.transport,
+                  destinationId: destinationId,
+                ),
+              ),
+              child: Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: light ? LuxColors.tint : LuxColors.darkSurface,
+                  borderRadius: BorderRadius.circular(LuxRadius.card),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 44,
+                      height: 44,
+                      decoration: const BoxDecoration(
+                        color: LuxColors.green,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(icon, color: Colors.white, size: 22),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            label,
+                            style: TextStyles(context).regular().copyWith(
+                              fontWeight: FontWeight.w600,
+                              fontSize: 15.5,
+                            ),
+                          ),
+                          Text(
+                            sub,
+                            style: TextStyles(
+                              context,
+                            ).description().copyWith(fontSize: 13),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Text(
+                      '${pool.where((s) => s.transportMode == mode).length}',
+                      style: TextStyles(context).description().copyWith(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    Icon(
+                      Icons.chevron_right,
+                      color: light ? LuxColors.muted : LuxColors.mutedOnDark,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// Restaurants in another destination than the traveller's own:
+/// the same cards as a destination page, with photos, hours and menus.
+class _WhereToEat extends StatelessWidget {
+  const _WhereToEat({required this.hereId});
+
+  final int? hereId;
+
+  @override
+  Widget build(BuildContext context) {
+    // Where they are already has "Eat nearby" above: show somewhere else.
+    final withFood = [
+      for (final d in Catalogue.destinations)
+        if (d.id != hereId && Catalogue.restaurantsFor(d.id).isNotEmpty) d,
+    ];
+    if (withFood.isEmpty) return const SizedBox.shrink();
+    final place = Catalogue.shuffled(withFood, 5).first;
+    final now = DateTime.now();
+    final all = Catalogue.restaurantsFor(place.id);
+    // Our own picks first, then a shuffled handful of the open-data ones.
+    final list = [
+      ...all.where((r) => !r.isOpenData),
+      ...Catalogue.shuffled(all.where((r) => r.isOpenData), 9),
+    ].take(12).toList();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _SectionTitle(
+          eyebrow: Loc.alized.home_eb_eat,
+          title: Loc.alized.home_eat_title(place.name),
+          subtitle: Loc.alized.rest_where_to_eat_sub,
+          action: Loc.alized.view_all,
+          onAction: () => Get.to(() => DestinationScreen(destination: place)),
+        ),
+        LuxCarousel(
+          bleed: 24,
+          height: 214 * MediaQuery.textScalerOf(context).scale(1).clamp(1, 1.4),
+          itemCount: list.length,
+          itemBuilder: (context, i) {
+            final r = list[i];
+            return DiningCard(
+              kicker: r.isOpenData ? null : Loc.alized.rest_pick,
+              name: r.name,
+              icon: DiningIcons.forCuisine(r.cuisine),
+              image: r.cardImage(width: 500),
+              logo: r.logo,
+              detail: r.subtitle.isEmpty ? null : r.subtitle,
+              status: RestaurantText.openLine(
+                r,
+                now,
+                use24: MediaQuery.alwaysUse24HourFormatOf(context),
+              ),
+              open: RestaurantText.isOpen(r, now),
+              onTap: () => showRestaurantSheet(context, r, placeNow: now),
+            );
+          },
+        ),
+      ],
+    );
+  }
+}
+
+/// #LuxuryClub, for travellers who haven't joined: one green card.
+class _ClubBanner extends StatelessWidget {
+  const _ClubBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    if (LuxuryClubController.maybe == null) return const SizedBox.shrink();
+    return GetBuilder<LuxuryClubController>(
+      builder: (c) {
+        if (c.isMember) return const SizedBox.shrink();
+        return Padding(
+          padding: const EdgeInsets.only(top: 32),
+          child: TapEffect(
+            onClick: () => LuxuryClubSheet.show(context),
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(LuxRadius.card + 4),
+                gradient: const LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [LuxColors.green, Color(0xFF173B2C)],
+                ),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.workspace_premium_outlined,
+                        color: LuxColors.gold,
+                        size: 20,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        Loc.alized.club_name.toUpperCase(),
+                        style: const TextStyle(
+                          color: LuxColors.gold,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 2,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    Loc.alized.club_headline,
+                    style: TextStyles(context)
+                        .heading(fontSize: 26)
+                        .copyWith(color: Colors.white, height: 1.1),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    Loc.alized.club_pitch,
+                    style: const TextStyle(
+                      color: Colors.white70,
+                      fontSize: 14,
+                      height: 1.4,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          Loc.alized.home_club_cta,
+                          style: const TextStyle(
+                            color: LuxColors.gold,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 14,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      const Icon(
+                        Icons.arrow_forward,
+                        color: LuxColors.gold,
+                        size: 18,
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
 }

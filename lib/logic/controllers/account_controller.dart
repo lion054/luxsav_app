@@ -4,6 +4,8 @@ import 'dart:convert';
 import 'dart:async';
 import 'package:luxsav_companion/services/push_service.dart';
 import 'package:get/get.dart';
+import 'package:luxsav_companion/services/luxury_club.dart';
+import 'package:luxsav_companion/models/traveller.dart';
 import 'package:luxsav_companion/logic/controllers/live_wallet_controller.dart';
 import 'package:luxsav_companion/logic/controllers/notifications_controller.dart';
 import 'package:luxsav_companion/logic/controllers/plans_controller.dart';
@@ -78,6 +80,15 @@ class AccountController extends GetxController {
   TravelProfile profile = const TravelProfile();
 
   String get name => '$first $last'.trim();
+
+  /// [party] with the signed-in traveller as its first traveller, by name:
+  /// whoever has the account is always on the booking. Unchanged when no one
+  /// is signed in (booking asks them to sign in first).
+  static Party withAccountLead(Party party) {
+    if (!Get.isRegistered<AccountController>()) return party;
+    final a = Get.find<AccountController>();
+    return a.signedIn ? party.withLead(a.name) : party;
+  }
 
   String get initials {
     final parts = name.split(RegExp(r'\s+')).where((p) => p.isNotEmpty);
@@ -215,6 +226,9 @@ class AccountController extends GetxController {
     if (Get.isRegistered<TravellersController>()) {
       unawaited(Get.find<TravellersController>().attach(s.token));
     }
+    // A #LuxuryClub bought on this phone joins the account, and one joined
+    // on another phone counts here.
+    unawaited(LuxuryClubController.maybe?.attach(s.token));
   }
 
   Future<void> signOut() async {
@@ -238,6 +252,7 @@ class AccountController extends GetxController {
     if (t != null && Get.isRegistered<TravellersController>()) {
       await Get.find<TravellersController>().detach();
     }
+    LuxuryClubController.maybe?.detach();
     unawaited(SocialSignIn.signOut());
     await _save();
     // Tell the portal too, so the token stops working; the phone is already

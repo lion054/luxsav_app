@@ -327,7 +327,7 @@ class _ListingCard extends StatelessWidget {
     borderRadius: BorderRadius.circular(LuxRadius.card),
     child: InkWell(
       borderRadius: BorderRadius.circular(LuxRadius.card),
-      onTap: () => Get.to(() => ServiceDetailScreen(item: item)),
+      onTap: () => ServiceDetailScreen.open(item),
       child: Container(
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(

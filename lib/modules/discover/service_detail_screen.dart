@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:luxsav_companion/widgets/pill_button.dart';
 import 'package:luxsav_companion/config/app_config.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:get/get.dart';
+import 'package:luxsav_companion/widgets/deposit_note.dart';
 import 'package:luxsav_companion/constants/luxsav_brand.dart';
 import 'package:luxsav_companion/constants/text_styles.dart';
 import 'package:luxsav_companion/constants/themes.dart';
@@ -18,12 +18,13 @@ import 'package:luxsav_companion/modules/discover/image_viewer_screen.dart';
 import 'package:luxsav_companion/modules/discover/package_itinerary.dart';
 import 'package:luxsav_companion/modules/discover/stage_timeline.dart';
 import 'package:luxsav_companion/modules/plan/add_to_plan_sheet.dart';
-import 'package:luxsav_companion/modules/tanova/concierge_chat.dart';
 import 'package:luxsav_companion/modules/tanova/tanova_controller.dart';
 import 'package:luxsav_companion/modules/today/restaurant_sheet.dart';
 import 'package:luxsav_companion/widgets/adaptive_image.dart';
 import 'package:luxsav_companion/widgets/lux_ui.dart';
 import 'package:luxsav_companion/widgets/addon_sheet.dart';
+import 'package:luxsav_companion/widgets/choice_sheets.dart';
+import 'package:intl/intl.dart';
 import 'package:luxsav_companion/widgets/addon_tile.dart';
 import 'package:luxsav_companion/widgets/common_button.dart';
 
@@ -33,6 +34,15 @@ class ServiceDetailScreen extends StatefulWidget {
   const ServiceDetailScreen({super.key, required this.item});
 
   final ServiceItem item;
+
+  /// Opens a listing. Always a new page, even from another listing's page
+  /// ("You might also like"): GetX would otherwise refuse a second page of
+  /// the same kind and the tap would do nothing.
+  static Future<T?>? open<T>(ServiceItem item) => Get.to<T>(
+    () => ServiceDetailScreen(item: item),
+    preventDuplicates: false,
+    routeName: '/listing/${item.id}',
+  );
 
   @override
   State<ServiceDetailScreen> createState() => _ServiceDetailScreenState();
@@ -243,6 +253,52 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                       ),
                     ),
                 ],
+                if (item.category == ServiceCategory.event &&
+                    (item.eventDates.isNotEmpty ||
+                        item.tickets.isNotEmpty)) ...[
+                  const SizedBox(height: 26),
+                  SectionHeader(
+                    title: 'When',
+                    padding: const EdgeInsets.only(bottom: 10),
+                  ),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final d in item.eventDates.take(8))
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 8,
+                          ),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(
+                              LuxRadius.control,
+                            ),
+                            border: AppTheme.hairlineBorder,
+                          ),
+                          child: Text(
+                            '${DateFormat('EEE d MMM').format(d)}'
+                            '${item.eventStart == null ? '' : ' · ${item.eventStart}'}',
+                            style: TextStyles(
+                              context,
+                            ).regular().copyWith(fontSize: 13.5),
+                          ),
+                        ),
+                    ],
+                  ),
+                  for (final t in item.tickets)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: _row(
+                        context,
+                        Icons.confirmation_number_outlined,
+                        t.name,
+                        null,
+                        ServiceLabels.money(t.price),
+                      ),
+                    ),
+                ],
                 StageTimeline(item: item),
                 PackageItinerary(item: item),
                 if (item.steps.isNotEmpty) ...[
@@ -265,22 +321,27 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                     title: Loc.alized.vehicles,
                     padding: const EdgeInsets.only(bottom: 10),
                   ),
+                  // Each opens in full (its photos, seats, day rate); "Hire
+                  // this" goes straight to booking it, no trip needed.
                   for (final v in item.vehicles)
                     if (v.photos.isNotEmpty)
-                      _vehicleCard(context, item, v)
+                      GestureDetector(
+                        onTap: () => _openVehicle(item, v),
+                        child: _vehicleCard(context, item, v),
+                      )
                     else
-                      _row(
-                        context,
-                        Icons.airport_shuttle_outlined,
-                        v.name,
-                        v.details.isNotEmpty
-                            ? v.details
-                            : v.capacity == null
-                            ? null
-                            : Loc.alized.n_seats(v.capacity!),
-                        v.extra > 0
-                            ? '+ ${ServiceLabels.money(v.extra)}'
-                            : Loc.alized.included_label,
+                      ChoiceCard(
+                        title: v.name,
+                        subtitle: [
+                          if (v.capacity != null)
+                            Loc.alized.n_seats(v.capacity!),
+                          if (v.details.isNotEmpty) v.details,
+                        ].join(' · '),
+                        price: Loc.alized.car_day_rate(
+                          ServiceLabels.money(item.price + v.extra),
+                        ),
+                        image: item.image,
+                        onTap: () => _openVehicle(item, v),
                       ),
                 ],
                 if (item.routes.isNotEmpty) ...[
@@ -289,20 +350,32 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                     title: Loc.alized.route_fares,
                     padding: const EdgeInsets.only(bottom: 10),
                   ),
+                  // Each route is an option: tapping one books it.
                   for (final r in item.routes)
-                    _row(
-                      context,
-                      Icons.route_outlined,
-                      r.name,
-                      [
-                        Loc.alized.per_person_one_way,
-                        if (r.childPrice != null)
-                          Loc.alized.child_fare(
-                            ServiceLabels.money(r.childPrice!),
-                          ),
-                        if (r.note.isNotEmpty) r.note,
-                      ].join(' · '),
-                      ServiceLabels.money(r.price),
+                    InkWell(
+                      onTap: () => Get.to(
+                        () => BookingScreen(
+                          title: item.name,
+                          subtitle:
+                              '${item.destination.name}, ${item.destination.country}',
+                          item: item,
+                          route: r,
+                        ),
+                      ),
+                      child: _row(
+                        context,
+                        Icons.route_outlined,
+                        r.name,
+                        [
+                          Loc.alized.per_person_one_way,
+                          if (r.childPrice != null)
+                            Loc.alized.child_fare(
+                              ServiceLabels.money(r.childPrice!),
+                            ),
+                          if (r.note.isNotEmpty) r.note,
+                        ].join(' · '),
+                        ServiceLabels.money(r.price),
+                      ),
                     ),
                 ],
                 if (item.rooms.isNotEmpty) ...[
@@ -311,13 +384,22 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                     title: Loc.alized.room_types,
                     padding: const EdgeInsets.only(bottom: 10),
                   ),
+                  // Each room in full (its photos, beds, who it sleeps);
+                  // "Book this room" goes on with it chosen.
                   for (final r in item.rooms)
-                    _row(
-                      context,
-                      Icons.king_bed_outlined,
-                      r.name,
-                      null,
-                      '${ServiceLabels.money(r.price)} ${Loc.alized.unit_per_night}',
+                    ChoiceCard(
+                      title: r.name,
+                      subtitle: [
+                        'Sleeps ${r.sleeps}',
+                        if ((r.beds ?? 0) > 0)
+                          '${r.beds} ${r.beds == 1 ? 'bed' : 'beds'}',
+                        if ((r.size ?? 0) > 0) '${r.size} m²',
+                      ].join(' · '),
+                      price:
+                          '${ServiceLabels.money(r.price)} ${Loc.alized.unit_per_night}',
+                      image: r.image ?? item.image,
+                      sizes: r.image != null ? r.imageSizes : item.imageSizes,
+                      onTap: () => _openRoom(item, r),
                     ),
                 ],
                 if (item.includes.isNotEmpty || item.itinerary.isNotEmpty) ...[
@@ -463,6 +545,10 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                       fallbackSizes: item.imageSizes,
                       onTap: () => _openAddon(item, a),
                     ),
+                ],
+                if (item.securityDeposit case final d?) ...[
+                  const SizedBox(height: 26),
+                  DepositNote(amount: d),
                 ],
                 if (item.cancellation != null) ...[
                   const SizedBox(height: 26),
@@ -647,27 +733,27 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
               // transfer to each activity), never on its own, as on luxsav.com.
               child: CommonButton(
                 buttonText: item.subtype == 'route_transfers'
-                    ? Loc.alized.request_on_whatsapp
+                    ? Loc.alized.book_now
+                    : _hireable(item)
+                    ? 'Hire now'
                     : item.category == ServiceCategory.transport
                     ? Loc.alized.add_to_trip
                     : Loc.alized.book_now,
                 onTap: () {
-                  // Airport and border transfers are arranged by a person at
-                  // LuxSav for now, not booked in the app.
+                  // Airport and border transfers: a route, a day, the party.
                   if (item.subtype == 'route_transfers') {
-                    launchUrl(
-                      ConciergeChat.whatsApp.replace(
-                        queryParameters: {
-                          'text': Loc.alized.transfer_request_text(
-                            '${item.name}, ${item.destination.name}',
-                          ),
-                        },
+                    Get.to(
+                      () => BookingScreen(
+                        title: item.name,
+                        subtitle:
+                            '${item.destination.name}, ${item.destination.country}',
+                        item: item,
                       ),
-                      mode: LaunchMode.externalApplication,
                     );
                     return;
                   }
-                  if (item.category == ServiceCategory.transport) {
+                  if (item.category == ServiceCategory.transport &&
+                      !_hireable(item)) {
                     AddToPlanSheet.show(context, item);
                     return;
                   }
@@ -688,12 +774,58 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
     );
   }
 
+  /// A car with driver or a self-drive car: hired on its own, for some days.
+  static bool _hireable(ServiceItem item) =>
+      (item.subtype == 'car_hire' || item.subtype == 'chauffeured_car') &&
+      item.vehicles.isNotEmpty;
+
+  int get _party => Get.isRegistered<TanovaController>()
+      ? Get.find<TanovaController>().party.size
+      : 1;
+
+  /// A room in full; "Book this room" books the stay with it (and how many).
+  Future<void> _openRoom(ServiceItem item, RoomType r) async {
+    final pick = await RoomSheet.show(
+      context,
+      room: r,
+      stay: item,
+      actionLabel: 'Book this room',
+    );
+    if (pick == null || pick.count < 1 || !mounted) return;
+    Get.to(
+      () => BookingScreen(
+        title: item.name,
+        subtitle: '${item.destination.name}, ${item.destination.country}',
+        item: item,
+        rooms: {r: pick.count},
+      ),
+    );
+  }
+
+  /// A vehicle in full; "Hire this" books it, no trip needed.
+  Future<void> _openVehicle(ServiceItem item, Vehicle v) async {
+    final ok = await VehicleSheet.show(
+      context,
+      vehicle: v,
+      transport: item,
+      party: _party,
+      actionLabel: _hireable(item) ? 'Hire this' : 'Close',
+    );
+    if (ok != true || !_hireable(item) || !mounted) return;
+    Get.to(
+      () => BookingScreen(
+        title: item.name,
+        subtitle: '${item.destination.name}, ${item.destination.country}',
+        item: item,
+        vehicle: v,
+      ),
+    );
+  }
+
   /// An option in full: its picture, what it is, and for how many; "Book
   /// with this" goes on to booking with it already chosen.
   Future<void> _openAddon(ServiceItem item, ServiceAddon a) async {
-    final party = Get.isRegistered<TanovaController>()
-        ? Get.find<TanovaController>().party.size
-        : 2;
+    final party = _party;
     final pick = await AddonSheet.show(
       context,
       addon: a,

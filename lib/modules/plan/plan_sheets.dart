@@ -3,7 +3,6 @@ import 'package:luxsav_companion/widgets/addon_sheet.dart';
 import 'package:luxsav_companion/widgets/addon_tile.dart';
 import 'package:luxsav_companion/widgets/lux_pickers.dart';
 import 'package:luxsav_companion/constants/brand_tokens.dart';
-import 'package:get/get.dart';
 import 'package:luxsav_companion/constants/luxsav_brand.dart';
 import 'package:luxsav_companion/constants/text_styles.dart';
 import 'package:luxsav_companion/constants/themes.dart';
@@ -850,7 +849,7 @@ class PlanItemActions {
             ),
           );
       case _Act.details:
-        Get.to(() => ServiceDetailScreen(item: item.service));
+        ServiceDetailScreen.open(item.service);
     }
   }
 

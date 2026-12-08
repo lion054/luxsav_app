@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:luxsav_companion/logic/controllers/account_controller.dart';
 import 'package:luxsav_companion/constants/brand_tokens.dart';
 import 'package:get/get.dart';
 import 'package:luxsav_companion/constants/luxsav_brand.dart';
@@ -151,7 +152,9 @@ class _AddToPlanSheetState extends State<AddToPlanSheet> {
   Future<void> _startPlan() async {
     final s = widget.service;
     final date = widget.newPlanDate!;
-    final party = widget.party ?? Party.adults(2);
+    final party = AccountController.withAccountLead(
+      widget.party ?? Party.adults(1),
+    );
     final draft = TripPlan(
       id: PlanIds.next('plan-'),
       title: '1 Day ${s.destination.name} Explorer',

@@ -15,7 +15,7 @@ ServiceItem _a(String name, double price, [String? section]) => ServiceItem(
 
 void main() {
   test(
-    'activities read like the rate card: by kind, in order, cheapest first',
+    'activities read like the rate card: by kind, in no fixed order within',
     () {
       final card = RateCard.of([
         _a('Zambezi Cruise', 79, 'River Experiences'),
@@ -30,10 +30,11 @@ void main() {
         'Combos',
         'More to do',
       ]);
-      expect(card.first.items.map((i) => i.name), [
-        'Flying Fox',
-        'Bungee Jump',
-      ]);
+      // Listings are shown in random order everywhere: same items, any order.
+      expect(
+        card.first.items.map((i) => i.name),
+        unorderedEquals(['Flying Fox', 'Bungee Jump']),
+      );
     },
   );
 

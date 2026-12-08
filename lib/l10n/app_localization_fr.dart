@@ -759,7 +759,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get plan_with_tanova => 'Plan with Tanova';
 
   @override
-  String get cat_activities => 'Activities';
+  String get cat_activities => 'Experiences';
 
   @override
   String get cat_stays => 'Stays';
@@ -781,6 +781,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get cat_transport_sub => 'Transfers, cars and passes';
+
+  @override
+  String get cat_events => 'Events';
+
+  @override
+  String get cat_events_sub => 'Concerts, festivals and nights out';
+
+  @override
+  String get event_label => 'Event';
 
   @override
   String get activity_label => 'Activity';
@@ -2609,10 +2618,17 @@ class AppLocalizationsFr extends AppLocalizations {
   String get wallet_all_added_apple => 'All in Apple Wallet';
 
   @override
-  String get wallet_show_code => 'Show code';
+  String get wallet_show_code => 'Show';
 
   @override
   String get wallet_copy => 'Copy';
+
+  @override
+  String get wallet_share => 'Share';
+
+  @override
+  String get wallet_pdf_note =>
+      'Show this code at check-in. It works on paper or on a phone.';
 
   @override
   String get wallet_ref_copied => 'Reference copied';
@@ -3136,6 +3152,93 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get rest_website => 'Website';
+
+  @override
+  String rest_typical_dish(String dish) {
+    return 'Typical dish: $dish';
+  }
+
+  @override
+  String get meal_suggestion => 'Suggestion';
+
+  @override
+  String get meal_breakfast => 'Breakfast';
+
+  @override
+  String get meal_lunch => 'Lunch';
+
+  @override
+  String get meal_dinner => 'Dinner';
+
+  @override
+  String get meal_suggestion_note => 'Not booked · pay at the restaurant';
+
+  @override
+  String get rest_where_to_eat => 'Where to eat';
+
+  @override
+  String get rest_where_to_eat_sub =>
+      'Photos, menus and hours. Add one to your trip or save it for later.';
+
+  @override
+  String get rest_shut_today => 'Closed today';
+
+  @override
+  String get rest_menu => 'Menu';
+
+  @override
+  String get rest_menu_note =>
+      'Menus and prices may have changed since. Check with the restaurant before you go.';
+
+  @override
+  String get rest_no_menu =>
+      'No menu to show yet. Call or message them to ask what they\'re serving.';
+
+  @override
+  String get rest_menu_online => 'See the menu online';
+
+  @override
+  String get rest_hours_unknown => 'Hours not known. Call ahead to check.';
+
+  @override
+  String get rest_closed_day => 'Closed';
+
+  @override
+  String get rest_today => 'today';
+
+  @override
+  String get rest_call => 'Call';
+
+  @override
+  String get rest_whatsapp => 'WhatsApp';
+
+  @override
+  String get rest_email => 'Email';
+
+  @override
+  String get rest_order_in => 'Order in';
+
+  @override
+  String get rest_uber_eats => 'Find on Uber Eats';
+
+  @override
+  String get rest_doordash => 'Find on DoorDash';
+
+  @override
+  String get rest_osm =>
+      'Details from OpenStreetMap contributors. They may be out of date.';
+
+  @override
+  String get rest_good_to_know => 'Good to know';
+
+  @override
+  String get rest_delivery => 'Delivers';
+
+  @override
+  String get rest_takeaway => 'Takeaway';
+
+  @override
+  String get rest_outdoor => 'Outdoor seating';
 
   @override
   String rest_offered_by(String name) {
@@ -4187,4 +4290,188 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get concierge_arranges_desc =>
       'Dites à notre concierge ce que vous aimeriez faire ici, il s\'occupe du reste.';
+
+  @override
+  String get club_name => '#LuxuryClub';
+
+  @override
+  String get club_headline => 'Plan without limits';
+
+  @override
+  String get club_out_trip => 'You\'ve built your 7 free trip plans this week.';
+
+  @override
+  String get club_out_day => 'You\'ve built your 7 free day plans this week.';
+
+  @override
+  String club_next_free(String when) {
+    return 'Your next free plan is ready $when.';
+  }
+
+  @override
+  String get club_pitch =>
+      'Join #LuxuryClub to plan as often as you like, all year.';
+
+  @override
+  String get club_benefit_trips => 'Unlimited trip plans';
+
+  @override
+  String get club_benefit_days => 'Unlimited day trips and Plan my day';
+
+  @override
+  String get club_benefit_keep =>
+      'Your membership counts on every phone you sign in on';
+
+  @override
+  String club_price_year(String price) {
+    return '$price a year';
+  }
+
+  @override
+  String get club_join => 'Join #LuxuryClub';
+
+  @override
+  String get club_restore => 'Restore purchase';
+
+  @override
+  String get club_not_now => 'Not now';
+
+  @override
+  String get club_unavailable =>
+      '#LuxuryClub can\'t be bought on this device yet. Try again from the LuxSav app on your phone.';
+
+  @override
+  String get club_failed =>
+      'That didn\'t go through. You haven\'t been charged.';
+
+  @override
+  String get club_fine_print_android =>
+      'Renews every year until you cancel. Cancel any time in Google Play, under Subscriptions.';
+
+  @override
+  String get club_fine_print_ios =>
+      'Renews every year until you cancel. Cancel any time in your Apple ID settings, under Subscriptions.';
+
+  @override
+  String get club_welcome =>
+      'Welcome to #LuxuryClub. Plan as much as you like.';
+
+  @override
+  String get club_member => 'Member';
+
+  @override
+  String club_member_until(String date) {
+    return 'Member until $date';
+  }
+
+  @override
+  String club_left(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count of 7 free plans left this week',
+      one: '1 of 7 free plans left this week',
+      zero: 'No free plans left this week',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get club_row_free => '7 trip plans and 7 day plans a week, free';
+
+  @override
+  String get club_terms => 'Terms';
+
+  @override
+  String get club_privacy => 'Privacy';
+
+  @override
+  String club_when_today(String time) {
+    return 'today at $time';
+  }
+
+  @override
+  String club_when_tomorrow(String time) {
+    return 'tomorrow at $time';
+  }
+
+  @override
+  String club_when_on(String day, String time) {
+    return 'on $day at $time';
+  }
+
+  @override
+  String get route_label => 'Route';
+
+  @override
+  String get route_choose => 'Choose a route.';
+
+  @override
+  String get home_journeys_title => 'Journeys, all arranged';
+
+  @override
+  String get home_journeys_sub =>
+      'Stays, transfers and days out in one booking';
+
+  @override
+  String get home_stays_title => 'Signature stays';
+
+  @override
+  String get home_stays_sub => 'Lodges and hotels we know well';
+
+  @override
+  String get home_events_title => 'What’s on';
+
+  @override
+  String get home_events_sub => 'Concerts, festivals and nights out';
+
+  @override
+  String home_eat_title(String place) {
+    return 'Where to eat in $place';
+  }
+
+  @override
+  String get home_around_title => 'Getting around';
+
+  @override
+  String get home_around_sub =>
+      'Transfers, a car with a driver, or one to drive yourself';
+
+  @override
+  String get home_club_cta => 'See what’s included';
+
+  @override
+  String get home_eb_daytrips => 'Out for the day';
+
+  @override
+  String get home_eb_destinations => 'Where we go';
+
+  @override
+  String get home_eb_experiences => 'Hand-picked';
+
+  @override
+  String get home_eb_around => 'Door to door';
+
+  @override
+  String get home_eb_journeys => 'Multi-day';
+
+  @override
+  String get home_eb_stays => 'Rest well';
+
+  @override
+  String get home_eb_events => 'In the diary';
+
+  @override
+  String get home_eb_eat => 'Table for two';
+
+  @override
+  String get deposit_title => 'Refundable security deposit';
+
+  @override
+  String get deposit_body =>
+      'Paid with your rental and held while you have the car. It is returned in full when the car comes back as it left: same fuel, no new damage, on time.';
+
+  @override
+  String get deposit_short =>
+      'Not part of the total above. Paid at pick-up and returned when the car comes back as it left.';
 }

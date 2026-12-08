@@ -12,7 +12,9 @@ import 'package:luxsav_companion/models/occasion.dart';
 import 'package:luxsav_companion/models/restaurant.dart';
 
 /// The four things LuxSav sells, as the platform groups them.
-enum ServiceCategory { activity, stay, package, transport }
+/// What a listing is. The order is the order of the tabs: experiences, stays,
+/// packages, getting around, then events.
+enum ServiceCategory { activity, stay, package, transport, event }
 
 /// Which part of the day something runs in. Merge plan rule 7: a day is
 /// ordered by day, then slot (morning → evening). A [fullDay] item takes the
@@ -154,6 +156,9 @@ class Vehicle {
   final String name;
   final double extra;
 
+  /// The transport option it is (what a hire books); null in sample data.
+  final int? id;
+
   /// Seats; null for passes, which aren't a vehicle.
   final int? capacity;
 
@@ -169,6 +174,7 @@ class Vehicle {
     this.capacity, {
     this.details = '',
     this.photos = const [],
+    this.id,
   });
 
   /// What a plan saves to find it again: two types can share a name (a 5-
@@ -284,10 +290,66 @@ class ServiceAddon {
   ];
 }
 
+/// One kind of room at a stay, as the property lists it: what it is, who it
+/// sleeps and its own photographs (never the stay's passed off as the room's).
 class RoomType {
   final String name;
+
+  /// A night in it, in US dollars.
   final double price;
-  const RoomType(this.name, this.price);
+
+  /// What a booking selects; null in sample data, which cannot be booked.
+  final int? id;
+  final int? adults;
+  final int? children;
+
+  /// How many of this room the property has (a party may take several).
+  final int? units;
+  final int? beds;
+
+  /// Square metres.
+  final int? size;
+  final int? minNights;
+  final String description;
+  final String? image;
+  final ImageSizes? imageSizes;
+  final List<String> images;
+
+  const RoomType(
+    this.name,
+    this.price, {
+    this.id,
+    this.adults,
+    this.children,
+    this.units,
+    this.beds,
+    this.size,
+    this.minNights,
+    this.description = '',
+    this.image,
+    this.imageSizes,
+    this.images = const [],
+  });
+
+  /// Guests one room sleeps: its adults (two when not said) and children.
+  int get sleeps => (adults ?? 2) + (children ?? 0);
+
+  /// Most of this room a party can take: what the property has, up to nine.
+  int get maxUnits => (units ?? 9).clamp(1, 9);
+
+  @override
+  bool operator ==(Object other) =>
+      other is RoomType && other.name == name && other.id == id;
+
+  @override
+  int get hashCode => Object.hash(name, id);
+}
+
+/// A ticket an event sells ("General", "VIP"), with its price.
+class EventTicket {
+  final String name;
+  final double price;
+  const EventTicket(this.name, this.price);
 }
 
 /// One bookable LuxSav service: an activity, stay, package or transport option.
@@ -383,6 +445,12 @@ class ServiceItem {
   /// clock times.
   final BoardBasis? board;
   final int? packageNights;
+
+  /// An event's next dates (empty: whenever it is on), its start ("19:30")
+  /// and its tickets.
+  final List<DateTime> eventDates;
+  final String? eventStart;
+  final List<EventTicket> tickets;
   final List<PackageDay> itinerary;
 
   /// An experience's steps, what it leaves out, and what to know before
@@ -393,6 +461,10 @@ class ServiceItem {
 
   /// The company that runs it, as the portal names it; null when not named.
   final String? offeredBy;
+
+  /// Vehicle hire: the refundable security deposit, paid with the rental and
+  /// returned when the car comes back as it left. Null when there is none.
+  final double? securityDeposit;
 
   /// A stay's house rules as the property states them (children, minimum
   /// stay, deposit), and its check-in and check-out times; empty or null when
@@ -439,11 +511,15 @@ class ServiceItem {
     this.stages = const [],
     this.board,
     this.packageNights,
+    this.eventDates = const [],
+    this.eventStart,
+    this.tickets = const [],
     this.itinerary = const [],
     this.steps = const [],
     this.excludes = const [],
     this.goodToKnow = const [],
     this.offeredBy,
+    this.securityDeposit,
     this.houseRules = const [],
     this.checkIn,
     this.checkOut,
@@ -553,7 +629,8 @@ class ServiceItem {
 /// and its price line is the quote (in `includes`) or "Pay at the restaurant".
 extension RestaurantStop on Restaurant {
   ServiceItem get asStop {
-    final centre = Catalogue.destination(destinationId).location;
+    final at = lat != null && lng != null ? GeoPoint(lat!, lng!) : null;
+    final centre = at ?? Catalogue.destination(destinationId).location;
     final dinner = (opensMinutes ?? 0) >= 16 * 60;
     return ServiceItem(
       id: 'restaurant:$id',
@@ -570,7 +647,8 @@ extension RestaurantStop on Restaurant {
       slot: dinner ? DaySlot.evening : DaySlot.afternoon,
       startMinutes: dinner ? 19 * 60 : 12 * 60 + 30,
       location: centre,
-      locationApprox: centre != null,
+      locationApprox: at == null && centre != null,
+      images: photos,
     );
   }
 }
@@ -613,13 +691,16 @@ class Catalogue {
     final trips = _services
         .where((s) => _liveServiceIds.contains(s.id))
         .toList();
+    // In a new order every time the app opens: no listing (or restaurant)
+    // is always first, and every list in the app follows this order.
+    final random = Random();
     _services
       ..clear()
-      ..addAll(data.services)
+      ..addAll([...data.services]..shuffle(random))
       ..addAll(trips);
     _restaurants
       ..clear()
-      ..addAll(_uniqueRestaurants(data.restaurants));
+      ..addAll(_uniqueRestaurants(data.restaurants)..shuffle(random));
     usesPortal = true;
     revision.value++;
   }
@@ -1009,6 +1090,15 @@ class Catalogue {
     ]..sort((a, b) => score(b).compareTo(score(a)));
     return out.take(limit).toList();
   }
+
+  /// The kinds of listing to offer as tabs: all of them, except Events when
+  /// there are none (here, or anywhere when [destinationId] is null).
+  static List<ServiceCategory> shownCategories({int? destinationId}) => [
+    for (final c in ServiceCategory.values)
+      if (c != ServiceCategory.event ||
+          services(category: c, destinationId: destinationId).isNotEmpty)
+        c,
+  ];
 
   static int count(int destinationId, [ServiceCategory? category]) =>
       services(category: category, destinationId: destinationId).length;

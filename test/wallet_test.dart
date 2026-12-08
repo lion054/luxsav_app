@@ -21,6 +21,7 @@ import 'package:luxsav_companion/models/geo.dart';
 import 'package:luxsav_companion/models/trip_plan.dart';
 import 'package:luxsav_companion/modules/wallet/wallet_screen.dart';
 import 'package:luxsav_companion/services/nearby_places_service.dart';
+import 'package:luxsav_companion/services/voucher_pdf.dart';
 import 'package:luxsav_companion/services/wallet_pass_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -62,6 +63,12 @@ void main() {
 
   group('the passes', () {
     setUp(boot);
+
+    test('a ticket shares as a one-page PDF', () async {
+      final v = Voucher.of(booked()).first;
+      final bytes = await VoucherPdf.build(v);
+      expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
+    });
 
     test('a Google Wallet object carries the code and what it is for', () {
       final plan = booked();
@@ -225,7 +232,7 @@ void main() {
       await onPlatform(TargetPlatform.android, () async {
         await tester.runAsync(boot);
         await open(tester);
-        await tester.tap(find.text('Show code').first);
+        await tester.tap(find.text('Show').first);
         await tester.pumpAndSettle();
         expect(
           find.text('Show this code at the gate or the lodge.'),

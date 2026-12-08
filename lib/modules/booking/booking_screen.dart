@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:luxsav_companion/widgets/addon_sheet.dart';
+import 'package:luxsav_companion/widgets/choice_sheets.dart';
 import 'package:luxsav_companion/widgets/addon_tile.dart';
 import 'package:luxsav_companion/services/push_service.dart';
 import 'package:luxsav_companion/services/payment_page.dart';
@@ -8,7 +9,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:luxsav_companion/logic/controllers/notifications_controller.dart';
 import 'package:get/get.dart';
+import 'package:luxsav_companion/widgets/deposit_note.dart';
 import 'package:intl/intl.dart';
+import 'package:luxsav_companion/constants/brand_tokens.dart';
 import 'package:luxsav_companion/constants/luxsav_brand.dart';
 import 'package:luxsav_companion/constants/text_styles.dart';
 import 'package:luxsav_companion/constants/themes.dart';
@@ -61,6 +64,9 @@ class BookingScreen extends StatefulWidget {
     this.plan,
     this.extras,
     this.extraQty = const {},
+    this.rooms,
+    this.vehicle,
+    this.route,
   });
 
   final String title;
@@ -77,6 +83,15 @@ class BookingScreen extends StatefulWidget {
   final Set<int>? extras;
   final Map<int, int> extraQty;
 
+  /// Rooms already chosen on the stay's page, and how many of each.
+  final Map<RoomType, int>? rooms;
+
+  /// The vehicle already chosen on the hire's page.
+  final Vehicle? vehicle;
+
+  /// The route chosen for an airport or cross-border transfer.
+  final TransferRoute? route;
+
   @override
   State<BookingScreen> createState() => _BookingScreenState();
 }
@@ -87,11 +102,19 @@ class _BookingScreenState extends State<BookingScreen> {
   final _driver = TextEditingController();
 
   // Start from whoever the traveller already told the planner is coming.
-  late Party _party = Get.isRegistered<TanovaController>()
-      ? Get.find<TanovaController>().party
-      : Party.adults(2);
-  Vehicle? _vehicle;
-  RoomType? _room;
+  // The account holder is always traveller one, by name.
+  late Party _party = AccountController.withAccountLead(
+    Get.isRegistered<TanovaController>()
+        ? Get.find<TanovaController>().party
+        : Party.adults(1),
+  );
+  late Vehicle? _vehicle = widget.vehicle;
+  late TransferRoute? _route = widget.route ?? widget.item?.routes.firstOrNull;
+
+  /// The rooms chosen, and how many of each. Until the traveller chooses,
+  /// the cheapest room that sleeps the party is suggested.
+  late final Map<RoomType, int> _rooms = {...?widget.rooms};
+  late bool _roomsTouched = widget.rooms != null;
   DateTimeRange? _dateRange;
   DateTime? _date;
   DayWindow? _window;
@@ -126,6 +149,79 @@ class _BookingScreenState extends State<BookingScreen> {
   }
 
   ServiceCategory? get _type => widget.item?.category;
+
+  /// A car with driver or a self-drive car, hired on its own for some days.
+  bool get _isHire {
+    final item = widget.item;
+    return item != null &&
+        item.category == ServiceCategory.transport &&
+        (item.subtype == 'car_hire' || item.subtype == 'chauffeured_car') &&
+        item.vehicles.isNotEmpty;
+  }
+
+  /// An airport or cross-border transfer: one route, one day, a fare each.
+  bool get _isRoute {
+    final item = widget.item;
+    return item != null &&
+        item.subtype == 'route_transfers' &&
+        item.routes.isNotEmpty;
+  }
+
+  /// The route's fares for the party: adults at the fare, children at the
+  /// child fare when the route has one.
+  double get _routeTotal {
+    final r = _route;
+    if (r == null) return 0;
+    return r.price * _adults + (r.childPrice ?? r.price) * _children;
+  }
+
+  /// Rooms that can be booked (sample data has none with an id).
+  List<RoomType> get _roomTypes => [
+    for (final r in widget.item?.rooms ?? const <RoomType>[])
+      if (r.id != null || !TsokaTripService.isLive) r,
+  ];
+
+  /// Guests the chosen rooms sleep.
+  int get _roomsSleep =>
+      _rooms.entries.fold(0, (n, e) => n + e.key.sleeps * e.value);
+
+  int get _roomCount => _rooms.values.fold(0, (n, c) => n + c);
+
+  /// A night in the chosen rooms; without rooms, the stay's own price for the
+  /// rooms the party needs.
+  double get _perNight => _rooms.isEmpty
+      ? (widget.item?.price ?? 0) * _party.suggestedRooms
+      : _rooms.entries.fold(0.0, (t, e) => t + e.key.price * e.value);
+
+  /// Suggests the cheapest room that sleeps the party (as few of it as fit),
+  /// until the traveller chooses rooms themselves.
+  void _suggestRooms() {
+    if (_roomsTouched || _roomTypes.isEmpty) return;
+    final need = _party.size < 1 ? 1 : _party.size;
+    RoomType? best;
+    var bestCount = 0;
+    for (final r in _roomTypes) {
+      final n = (need / r.sleeps).ceil();
+      if (n > r.maxUnits) continue;
+      if (best == null || r.price * n < best.price * bestCount) {
+        best = r;
+        bestCount = n;
+      }
+    }
+    _rooms.clear();
+    if (best != null) _rooms[best] = bestCount;
+  }
+
+  /// The cheapest vehicle that seats the party, unless one was chosen.
+  void _suggestVehicle() {
+    if (!_isHire) return;
+    final all = widget.item!.vehicles;
+    if (_vehicle != null && all.contains(_vehicle)) return;
+    final fit = vehiclesFor<Vehicle>(all, _partySize, (v) => v.capacity)
+      ..sort((a, b) => a.extra.compareTo(b.extra));
+    _vehicle = fit.firstOrNull;
+  }
+
   bool get _isPackage => widget.item == null;
   bool get _isDayTrip => widget.item?.subtype == 'day_trip';
   int get _partySize => _party.size;
@@ -180,7 +276,11 @@ class _BookingScreenState extends State<BookingScreen> {
         ..load();
     }
     _carrySearch();
+    _windowFromSlot();
     _syncItemGround();
+    _suggestRooms();
+    _suggestVehicle();
+    _firstEventDate();
     if (Get.isRegistered<AccountController>()) {
       final a = Get.find<AccountController>();
       if (a.signedIn) {
@@ -188,6 +288,17 @@ class _BookingScreenState extends State<BookingScreen> {
         _contact.text = a.contact;
       }
     }
+  }
+
+  /// Just signed in: the account holder becomes traveller one, by name, and
+  /// the contact details are theirs.
+  void _signedIn() {
+    final a = Get.find<AccountController>();
+    setState(() {
+      _party = AccountController.withAccountLead(_party);
+      if (_name.text.trim().isEmpty) _name.text = a.name;
+      if (_contact.text.trim().isEmpty) _contact.text = a.contact;
+    });
   }
 
   /// The date, nights and time of day already given in a search for this
@@ -216,6 +327,31 @@ class _BookingScreenState extends State<BookingScreen> {
           .where((x) => x.id == w.id)
           .firstOrNull;
     }
+  }
+
+  /// A day trip with no time searched opens on its own time of day, so the
+  /// traveller is never left to pick Full day for a morning trip.
+  void _windowFromSlot() {
+    final item = widget.item;
+    if (!_isDayTrip || _window != null || item == null) return;
+    final id = switch (item.slot) {
+      DaySlot.morning when item.scheduleKnown => 'morning',
+      DaySlot.afternoon when item.scheduleKnown => 'afternoon',
+      _ => 'full_day',
+    };
+    _window = TanovaController.dayWindows.where((w) => w.id == id).firstOrNull;
+  }
+
+  /// An event on set dates opens on the first of them (or the searched day,
+  /// when it is one of them).
+  void _firstEventDate() {
+    final item = widget.item;
+    if (item == null || item.category != ServiceCategory.event) return;
+    final dates = item.eventDates;
+    if (dates.isEmpty) return;
+    final on = _date;
+    if (on != null && dates.any((d) => DateUtils.isSameDay(d, on))) return;
+    _date = dates.first;
   }
 
   @override
@@ -250,11 +386,16 @@ class _BookingScreenState extends State<BookingScreen> {
     if (_partyProblem != null) return false;
     switch (_type) {
       case ServiceCategory.stay:
-        return _dateRange != null;
+        return _dateRange != null &&
+            _nights > 0 &&
+            (_rooms.isEmpty || _roomsSleep >= _party.size);
       case ServiceCategory.activity:
         return _date != null && (!_isDayTrip || _window != null);
       case ServiceCategory.transport:
-        return _dateRange != null;
+        if (_isRoute) return _date != null && _route != null;
+        return _dateRange != null && (!_isHire || _vehicle != null);
+      case ServiceCategory.event:
+        return _date != null;
       case ServiceCategory.package:
         // A package is booked for a day; the portal needs to know which.
         return !TsokaTripService.isLive || _date != null;
@@ -285,8 +426,11 @@ class _BookingScreenState extends State<BookingScreen> {
     final edited = await PartySheet.show(context, _party);
     if (edited != null && mounted) {
       setState(() {
-        _party = edited;
+        _party = AccountController.withAccountLead(edited);
         _syncItemGround();
+        _suggestRooms();
+        if (_vehicle != null && !_vehicle!.fits(_partySize)) _vehicle = null;
+        _suggestVehicle();
       });
     }
   }
@@ -294,7 +438,7 @@ class _BookingScreenState extends State<BookingScreen> {
   double get _unitPrice {
     final item = widget.item!;
     return switch (_type) {
-      ServiceCategory.stay => _room?.price ?? item.price,
+      ServiceCategory.stay => _perNight,
       ServiceCategory.transport => item.price + (_vehicle?.extra ?? 0),
       _ => item.price,
     };
@@ -305,11 +449,18 @@ class _BookingScreenState extends State<BookingScreen> {
     final item = widget.item!;
     switch (_type) {
       case ServiceCategory.stay:
-        return _unitPrice * (_nights > 0 ? _nights : 1) * _party.suggestedRooms;
+        return _perNight * (_nights > 0 ? _nights : 1);
+      case ServiceCategory.event:
+        return item.price * _partySize;
+      case ServiceCategory.package:
+        return item.priceUnit == 'per person'
+            ? item.price * _partyFactor
+            : item.price;
       case ServiceCategory.activity:
         return _activityGuests +
             AddonChoice.cost(item.addons, _extras, _partySize, qty: _extraQty);
       case ServiceCategory.transport:
+        if (_isRoute) return _routeTotal;
         final perDay = item.priceUnit == 'per day';
         return _unitPrice * (perDay ? _days : 1);
       default:
@@ -323,13 +474,40 @@ class _BookingScreenState extends State<BookingScreen> {
     switch (_type) {
       case ServiceCategory.stay:
         final nights = _nights > 0 ? _nights : 1;
-        final rooms = _party.suggestedRooms;
+        if (_rooms.isEmpty) {
+          final rooms = _party.suggestedRooms;
+          return [
+            (
+              label:
+                  '${item.name} · ${Loc.alized.n_nights(nights)}'
+                  '${rooms > 1 ? ' × $rooms' : ''}',
+              amount: _perNight * nights,
+            ),
+          ];
+        }
+        return [
+          for (final e in _rooms.entries)
+            (
+              label:
+                  '${e.key.name}${e.value > 1 ? ' × ${e.value}' : ''}'
+                  ' · ${Loc.alized.n_nights(nights)}',
+              amount: e.key.price * e.value * nights,
+            ),
+        ];
+      case ServiceCategory.event:
         return [
           (
-            label:
-                '${_room?.name ?? item.name} · ${Loc.alized.n_nights(nights)}'
-                '${rooms > 1 ? ' × $rooms' : ''}',
-            amount: _unitPrice * nights * rooms,
+            label: '${item.name} × $_partySize',
+            amount: item.price * _partySize,
+          ),
+        ];
+      case ServiceCategory.package:
+        return [
+          (
+            label: item.priceUnit == 'per person'
+                ? '${item.name} × $_partySize'
+                : item.name,
+            amount: _displayTotal,
           ),
         ];
       case ServiceCategory.activity:
@@ -371,8 +549,32 @@ class _BookingScreenState extends State<BookingScreen> {
               ),
         ];
       case ServiceCategory.transport:
+        final r = _route;
+        if (_isRoute && r != null) {
+          return [
+            (
+              label:
+                  '${r.name} · ${_adults == 1 ? 'adult' : 'adults'} × $_adults',
+              amount: r.price * _adults,
+            ),
+            if (_children > 0)
+              (
+                label: '${_children == 1 ? 'Child' : 'Children'} × $_children',
+                amount: (r.childPrice ?? r.price) * _children,
+              ),
+          ];
+        }
         final perDay = item.priceUnit == 'per day';
         final days = perDay ? _days : 1;
+        if (_isHire && _vehicle != null) {
+          return [
+            (
+              label:
+                  '${_vehicle!.name} · ${item.name} · $days ${days == 1 ? 'day' : 'days'}',
+              amount: (item.price + _vehicle!.extra) * days,
+            ),
+          ];
+        }
         return [
           (label: item.name, amount: item.price * days),
           if (_vehicle != null)
@@ -497,6 +699,7 @@ class _BookingScreenState extends State<BookingScreen> {
         reason: Loc.alized.book_signin_reason,
       );
       if (!ok || !mounted) return;
+      _signedIn();
     }
     final token = account.token;
     if (token == null) return;
@@ -523,6 +726,106 @@ class _BookingScreenState extends State<BookingScreen> {
           'date': DateFormat('yyyy-MM-dd').format(range.start),
           'nights': _nights,
           'guests': _partySize < 1 ? 1 : _partySize,
+          // The exact rooms chosen, so the stay books those and no others.
+          if (_rooms.isNotEmpty)
+            'rooms': [
+              for (final e in _rooms.entries)
+                if (e.key.id != null)
+                  {
+                    'id': e.key.id,
+                    'qty': e.value,
+                    'adults': e.key.adults ?? 2,
+                    'label': e.key.name,
+                  },
+            ],
+        },
+      ],
+      'notes': _notes(),
+    });
+  }
+
+  /// The portal's own id behind a catalogue id ("transport-3" → 3).
+  static int? _sourceId(String id) =>
+      int.tryParse(RegExp(r'-(\d+)$').firstMatch(id)?.group(1) ?? '');
+
+  /// A car hired on its own, for the days chosen: no trip needed. Billed by
+  /// Tanova as the car's day rate and the vehicle's, for each day.
+  Future<void> _bookHire(ServiceItem item) async {
+    final range = _dateRange;
+    final id = _sourceId(item.id);
+    final v = _vehicle;
+    if (range == null) return _snack(Loc.alized.book_pick_date);
+    if (v == null) return _snack('Choose a vehicle.');
+    if (id == null || v.id == null) return _snack(Loc.alized.book_not_bookable);
+    final token = await _signedInToken();
+    if (token == null) return;
+    HapticFeedback.mediumImpact();
+    final driver = _driver.text.trim();
+    await _checkoutOnTanova(token, {
+      'items': [
+        {
+          'type': 'hire',
+          'id': id,
+          'name': '${item.name} · ${v.name}',
+          'date': DateFormat('yyyy-MM-dd').format(range.start),
+          'days': _days,
+          'guests': _partySize < 1 ? 1 : _partySize,
+        },
+      ],
+      'transport': '$id:${v.id}',
+      'notes': [
+        _notes(),
+        if (driver.isNotEmpty) 'Main driver: $driver.',
+      ].join(' '),
+    });
+  }
+
+  /// An airport or cross-border transfer, one way, on the day chosen: the
+  /// route's fare for each traveller, billed by Tanova.
+  Future<void> _bookRoute(ServiceItem item) async {
+    final day = _date;
+    final id = _sourceId(item.id);
+    final r = _route;
+    if (day == null) return _snack(Loc.alized.book_pick_date);
+    if (r == null) return _snack(Loc.alized.route_choose);
+    if (id == null) return _snack(Loc.alized.book_not_bookable);
+    final token = await _signedInToken();
+    if (token == null) return;
+    HapticFeedback.mediumImpact();
+    await _checkoutOnTanova(token, {
+      'items': [
+        {
+          'type': 'hire',
+          'id': id,
+          'name': '${item.name} · ${r.name}',
+          'date': DateFormat('yyyy-MM-dd').format(day),
+          'days': 1,
+          'guests': _adults < 1 ? 1 : _adults,
+          if (_children > 0) 'children': _children,
+        },
+      ],
+      'transport': '$id:${r.id}',
+      'notes': _notes(),
+    });
+  }
+
+  /// An event, for the party, on the day chosen.
+  Future<void> _bookEvent(ServiceItem item) async {
+    final day = _date;
+    final id = _sourceId(item.id);
+    if (day == null) return _snack(Loc.alized.book_pick_date);
+    if (id == null) return _snack(Loc.alized.book_not_bookable);
+    final token = await _signedInToken();
+    if (token == null) return;
+    HapticFeedback.mediumImpact();
+    await _checkoutOnTanova(token, {
+      'items': [
+        {
+          'type': 'event',
+          'id': id,
+          'name': item.name,
+          'date': DateFormat('yyyy-MM-dd').format(day),
+          'guests': _partySize < 1 ? 1 : _partySize,
         },
       ],
       'notes': _notes(),
@@ -538,6 +841,7 @@ class _BookingScreenState extends State<BookingScreen> {
         reason: Loc.alized.book_signin_reason,
       );
       if (!ok || !mounted) return null;
+      _signedIn();
     }
     return account.token;
   }
@@ -791,6 +1095,11 @@ class _BookingScreenState extends State<BookingScreen> {
     if (item != null && item.category == ServiceCategory.stay) {
       return _bookStay(item);
     }
+    if (item != null && _isHire) return _bookHire(item);
+    if (item != null && _isRoute) return _bookRoute(item);
+    if (item != null && item.category == ServiceCategory.event) {
+      return _bookEvent(item);
+    }
     final requests = _portalRequests();
     if (requests.isEmpty) {
       // Getting around comes with a trip; a plan of meals has nothing to pay
@@ -811,6 +1120,7 @@ class _BookingScreenState extends State<BookingScreen> {
         reason: Loc.alized.book_signin_reason,
       );
       if (!ok || !mounted) return;
+      _signedIn();
     }
     final token = account.token;
     if (token == null) return;
@@ -1183,34 +1493,47 @@ class _BookingScreenState extends State<BookingScreen> {
             icon: Icons.calendar_today_outlined,
             onTap: _pickRange,
           ),
-          if (item.rooms.isNotEmpty) ...[
-            const SizedBox(height: 22),
-            _label(context, Loc.alized.room_types),
-            const SizedBox(height: 10),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final r in item.rooms)
-                  _choiceChip(
-                    context,
-                    label: r.name,
-                    trailing: ServiceLabels.money(r.price),
-                    selected: _room == r,
-                    onTap: () => setState(() => _room = _room == r ? null : r),
-                  ),
-              ],
-            ),
-          ],
           const SizedBox(height: 22),
           _label(context, Loc.alized.travellers_label),
           const SizedBox(height: 10),
           PartySummaryCard(party: _party, onTap: _editParty),
-          const SizedBox(height: 6),
-          Text(
-            '${_party.suggestedRooms} ${_party.suggestedRooms == 1 ? 'room' : 'rooms'}',
-            style: TextStyles(context).description().copyWith(fontSize: 12.5),
-          ),
+          if (_roomTypes.isNotEmpty) ...[
+            const SizedBox(height: 22),
+            Row(
+              children: [
+                Expanded(child: _label(context, Loc.alized.room_types)),
+                if (_rooms.isNotEmpty)
+                  Text(
+                    _roomsSleep >= _party.size
+                        ? '$_roomCount ${_roomCount == 1 ? 'room' : 'rooms'} · sleeps $_roomsSleep'
+                        : 'Sleeps $_roomsSleep of ${_party.size}',
+                    style: TextStyles(context).description().copyWith(
+                      fontSize: 12.5,
+                      color: _roomsSleep >= _party.size
+                          ? AppTheme.secondaryTextColor
+                          : context.brand.error,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            for (final r in _roomTypes)
+              ChoiceCard(
+                title: r.name,
+                subtitle: [
+                  'Sleeps ${r.sleeps}',
+                  if ((r.beds ?? 0) > 0)
+                    '${r.beds} ${r.beds == 1 ? 'bed' : 'beds'}',
+                  if ((r.size ?? 0) > 0) '${r.size} m²',
+                ].join(' · '),
+                price: '${ServiceLabels.money(r.price)} a night',
+                image: r.image ?? item.image,
+                sizes: r.image != null ? r.imageSizes : item.imageSizes,
+                count: _rooms[r] ?? 0,
+                onTap: () => _openRoom(r),
+              ),
+          ],
         ];
       case ServiceCategory.activity:
         return [
@@ -1292,6 +1615,40 @@ class _BookingScreenState extends State<BookingScreen> {
           const SizedBox(height: 10),
           PartySummaryCard(party: _party, onTap: _editParty),
         ];
+      case ServiceCategory.transport when _isRoute:
+        return [
+          _label(context, Loc.alized.route_label),
+          const SizedBox(height: 10),
+          for (final r in item.routes)
+            ChoiceCard(
+              title: r.name,
+              subtitle: [
+                Loc.alized.per_person_one_way,
+                if (r.childPrice != null)
+                  Loc.alized.child_fare(ServiceLabels.money(r.childPrice!)),
+                if (r.note.isNotEmpty) r.note,
+              ].join(' · '),
+              price: ServiceLabels.money(r.price),
+              image: item.image,
+              count: _route == r ? 1 : 0,
+              onTap: () => setState(() => _route = r),
+            ),
+          const SizedBox(height: 22),
+          _label(context, Loc.alized.dates_label),
+          const SizedBox(height: 8),
+          _dateRangeField(
+            context,
+            text: _date == null
+                ? Loc.alized.choose_day
+                : DateFormat('EEE d MMM').format(_date!),
+            icon: Icons.calendar_today_outlined,
+            onTap: _pickDate,
+          ),
+          const SizedBox(height: 22),
+          _label(context, Loc.alized.travellers_label),
+          const SizedBox(height: 10),
+          PartySummaryCard(party: _party, onTap: _editParty),
+        ];
       case ServiceCategory.transport:
         return [
           _label(context, Loc.alized.dates_label),
@@ -1309,38 +1666,118 @@ class _BookingScreenState extends State<BookingScreen> {
             '${Loc.alized.pickup_label} – ${Loc.alized.dropoff_label}',
             style: TextStyles(context).description().copyWith(fontSize: 12.5),
           ),
+          if (_dateRange != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Text(
+                '$_days ${_days == 1 ? 'day' : 'days'}',
+                style: TextStyles(context).description().copyWith(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          const SizedBox(height: 22),
+          _label(context, Loc.alized.travellers_label),
+          const SizedBox(height: 10),
+          PartySummaryCard(party: _party, onTap: _editParty),
           if (item.vehicles.isNotEmpty) ...[
             const SizedBox(height: 22),
             _label(context, Loc.alized.vehicles),
             const SizedBox(height: 10),
+            for (final v in item.vehicles)
+              ChoiceCard(
+                title: v.name,
+                subtitle: [
+                  if (v.capacity != null) Loc.alized.n_seats(v.capacity!),
+                  if (v.details.isNotEmpty) v.details,
+                ].join(' · '),
+                // The car's whole day rate, as on the listing.
+                price: Loc.alized.car_day_rate(
+                  ServiceLabels.money(item.price + v.extra),
+                ),
+                image: v.photos.firstOrNull ?? item.image,
+                count: _vehicle == v ? 1 : 0,
+                dimmed: !v.fits(_partySize),
+                onTap: () => _openVehicle(v),
+              ),
+          ],
+          if (item.subtype == 'car_hire') ...[
+            const SizedBox(height: 22),
+            _label(context, 'Main driver'),
+            const SizedBox(height: 8),
+            _field(context, _driver, 'Name on the driving licence'),
+          ],
+        ];
+      case ServiceCategory.event:
+        final dates = item.eventDates;
+        return [
+          _label(context, Loc.alized.dates_label),
+          const SizedBox(height: 8),
+          if (dates.isEmpty)
+            _dateRangeField(
+              context,
+              text: _date == null
+                  ? Loc.alized.choose_day
+                  : DateFormat('EEE d MMM').format(_date!),
+              icon: Icons.calendar_today_outlined,
+              onTap: _pickDate,
+            )
+          else
             Wrap(
               spacing: 8,
               runSpacing: 8,
               children: [
-                for (final v in item.vehicles)
+                for (final d in dates.take(12))
                   _choiceChip(
                     context,
-                    label:
-                        '${v.name}${v.capacity != null ? ' · ${Loc.alized.n_seats(v.capacity!)}' : ''}',
-                    // The car's whole day rate, as on the listing.
-                    trailing: Loc.alized.car_day_rate(
-                      ServiceLabels.money(item.price + v.extra),
-                    ),
-                    selected: _vehicle == v,
-                    onTap: () =>
-                        setState(() => _vehicle = _vehicle == v ? null : v),
+                    label: DateFormat('EEE d MMM').format(d),
+                    trailing: item.eventStart,
+                    selected: _date != null && DateUtils.isSameDay(_date, d),
+                    onTap: () => setState(() => _date = d),
                   ),
               ],
             ),
-          ],
           const SizedBox(height: 22),
-          _label(context, Loc.alized.driver_label),
-          const SizedBox(height: 8),
-          _field(context, _driver, Loc.alized.driver_label),
+          _label(context, Loc.alized.travellers_label),
+          const SizedBox(height: 10),
+          PartySummaryCard(party: _party, onTap: _editParty),
         ];
       default:
         return const [];
     }
+  }
+
+  /// A room in full; chosen there, with how many.
+  Future<void> _openRoom(RoomType r) async {
+    final pick = await RoomSheet.show(
+      context,
+      room: r,
+      stay: widget.item!,
+      count: _rooms[r] ?? 0,
+      nights: _nights,
+    );
+    if (pick == null || !mounted) return;
+    setState(() {
+      _roomsTouched = true;
+      if (pick.count < 1) {
+        _rooms.remove(r);
+      } else {
+        _rooms[r] = pick.count;
+      }
+    });
+  }
+
+  /// A vehicle in full; chosen there.
+  Future<void> _openVehicle(Vehicle v) async {
+    final ok = await VehicleSheet.show(
+      context,
+      vehicle: v,
+      transport: widget.item!,
+      selected: _vehicle == v,
+      party: _partySize,
+    );
+    if (ok == true && mounted) setState(() => _vehicle = v);
   }
 
   String _formatRange(DateTimeRange range) {
@@ -1498,6 +1935,11 @@ class _BookingScreenState extends State<BookingScreen> {
                   ],
                 ),
               ),
+              if (widget.item?.securityDeposit case final d?)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: DepositNote(amount: d, compact: true),
+                ),
             ],
           ),
         ),

@@ -155,7 +155,7 @@ class PlanGround extends ChangeNotifier {
   GroundOptions options = const GroundOptions();
   bool loading = true;
 
-  GroundMode mode = GroundMode.transfers;
+  GroundMode mode = GroundMode.own;
 
   /// The traveller picked how they get around themselves (not the default).
   bool asked = false;
@@ -237,9 +237,8 @@ class PlanGround extends ChangeNotifier {
         default:
       }
     }
-    if (o.transferId != null) return pick(GroundMode.transfers, null);
-    if (o.cars.isNotEmpty) return pick(GroundMode.car, o.cars.first);
-    if (o.passes.isNotEmpty) return pick(GroundMode.pass, o.passes.first);
+    // Unless the plan already says how, they make their own way: a transfer,
+    // a car or a pass is something they choose, never something added for them.
     pick(GroundMode.own, null);
   }
 

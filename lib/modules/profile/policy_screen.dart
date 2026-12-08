@@ -95,6 +95,11 @@ class PolicyTexts {
       PolicySection('Tanova', [
         'Tanova is LuxSav’s trip-planning assistant. It builds plans from LuxSav’s catalogue and what you tell it. Check a plan suits everyone in your group, including ages and fitness, before you book.',
       ]),
+      PolicySection('#LuxuryClub', [
+        'Without #LuxuryClub, Tanova builds up to 7 trip plans and 7 day plans for you in any seven days. #LuxuryClub removes that limit.',
+        '#LuxuryClub is a yearly subscription bought through Google Play or the App Store, at the price the store shows before you pay. It renews every year until you cancel it in the store, at least a day before it renews. Refunds follow the store’s rules.',
+        'If you are signed in, your membership is kept with your LuxSav account, so it counts on any phone you sign in on.',
+      ]),
       PolicySection('Weather and places', [
         'Weather, maps and nearby places come from third parties (see What’s what) and may be incomplete or out of date. Use your own judgement, especially for outdoor and water activities.',
       ]),

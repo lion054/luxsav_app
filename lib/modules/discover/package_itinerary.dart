@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:luxsav_companion/constants/brand_tokens.dart';
 import 'package:luxsav_companion/constants/luxsav_brand.dart';
 import 'package:luxsav_companion/constants/text_styles.dart';
@@ -225,8 +224,7 @@ class _StopRow extends StatelessWidget {
                           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                           foregroundColor: b.primary,
                         ),
-                        onPressed: () =>
-                            Get.to(() => ServiceDetailScreen(item: linked)),
+                        onPressed: () => ServiceDetailScreen.open(linked),
                         child: Text(Loc.alized.package_view_activity),
                       ),
                     ),

@@ -23,6 +23,7 @@ import 'package:luxsav_companion/modules/plan/plan_texts.dart';
 import 'package:luxsav_companion/modules/wallet/scan_pass_screen.dart';
 import 'package:luxsav_companion/services/customer_api.dart';
 import 'package:luxsav_companion/services/tsoka_trip_service.dart';
+import 'package:luxsav_companion/services/voucher_pdf.dart';
 import 'package:luxsav_companion/services/wallet_pass_service.dart';
 import 'package:luxsav_companion/widgets/pill_button.dart';
 import 'package:qr_flutter/qr_flutter.dart';
@@ -535,15 +536,17 @@ class _WalletButton extends StatelessWidget {
                         ),
                   const SizedBox(width: 10),
                   Flexible(
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontFamily: 'Inter',
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                        color: fg,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        label,
+                        maxLines: 1,
+                        style: TextStyle(
+                          fontFamily: 'Inter',
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                          color: fg,
+                        ),
                       ),
                     ),
                   ),
@@ -764,21 +767,22 @@ class _TicketCard extends StatelessWidget {
                         const SizedBox(width: 10),
                         Expanded(
                           child: PillButton(
-                            label: Loc.alized.wallet_copy,
-                            icon: Icons.copy,
+                            label: Loc.alized.wallet_share,
+                            icon: Icons.ios_share,
                             dense: false,
                             onTap: () async {
-                              await Clipboard.setData(
-                                ClipboardData(text: voucher.shown),
-                              );
-                              if (!context.mounted) return;
-                              ScaffoldMessenger.of(context)
-                                ..clearSnackBars()
-                                ..showSnackBar(
-                                  SnackBar(
-                                    content: Text(Loc.alized.wallet_ref_copied),
-                                  ),
-                                );
+                              try {
+                                await VoucherPdf.share(voucher);
+                              } catch (_) {
+                                if (!context.mounted) return;
+                                ScaffoldMessenger.of(context)
+                                  ..clearSnackBars()
+                                  ..showSnackBar(
+                                    SnackBar(
+                                      content: Text(Loc.alized.share_failed),
+                                    ),
+                                  );
+                              }
                             },
                           ),
                         ),

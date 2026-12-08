@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:luxsav_companion/constants/brand_tokens.dart';
 import 'package:luxsav_companion/constants/luxsav_brand.dart';
 import 'package:luxsav_companion/constants/text_styles.dart';
+import 'package:luxsav_companion/widgets/adaptive_image.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 /// The icon for somewhere to eat, from what it serves.
@@ -44,7 +45,16 @@ class DiningCard extends StatelessWidget {
     this.open,
     this.width = 196,
     this.color,
+    this.image,
+    this.logo,
   });
+
+  /// The restaurant's logo, in the round badge instead of the icon.
+  final String? logo;
+
+  /// A photo for the header; the coloured header with the cuisine's icon
+  /// when there is none.
+  final String? image;
 
   final String name;
   final IconData icon;
@@ -111,15 +121,23 @@ class DiningCard extends StatelessWidget {
                             ),
                           ),
                         ),
-                        Positioned(
-                          right: -18,
-                          bottom: -26,
-                          child: Icon(
-                            icon,
-                            size: 104,
-                            color: Colors.white.withValues(alpha: 0.09),
+                        if (image != null)
+                          Positioned.fill(
+                            child: AdaptiveImage(
+                              image!,
+                              errorBuilder: (_) => const SizedBox.shrink(),
+                            ),
                           ),
-                        ),
+                        if (image == null)
+                          Positioned(
+                            right: -18,
+                            bottom: -26,
+                            child: Icon(
+                              icon,
+                              size: 104,
+                              color: Colors.white.withValues(alpha: 0.09),
+                            ),
+                          ),
                         if (kicker != null)
                           Positioned(
                             left: 10,
@@ -149,19 +167,61 @@ class DiningCard extends StatelessWidget {
                               ),
                             ),
                           ),
-                        Positioned(
-                          left: 10,
-                          bottom: 10,
-                          child: Container(
-                            width: 38,
-                            height: 38,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: Colors.white.withValues(alpha: 0.14),
+                        if (image != null)
+                          // A soft shade at the foot so the badge reads on any photo.
+                          Positioned.fill(
+                            child: IgnorePointer(
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    begin: Alignment.topCenter,
+                                    end: Alignment.bottomCenter,
+                                    stops: const [0.45, 1],
+                                    colors: [
+                                      Colors.transparent,
+                                      Colors.black.withValues(alpha: 0.35),
+                                    ],
+                                  ),
+                                ),
+                              ),
                             ),
-                            child: Icon(icon, size: 21, color: glyph),
                           ),
-                        ),
+                        if (logo != null)
+                          Positioned(
+                            left: 10,
+                            bottom: 10,
+                            child: Container(
+                              width: 40,
+                              height: 40,
+                              padding: const EdgeInsets.all(4),
+                              decoration: const BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: Colors.white,
+                              ),
+                              child: ClipOval(
+                                child: AdaptiveImage(
+                                  logo!,
+                                  fit: BoxFit.contain,
+                                  errorBuilder: (_) =>
+                                      Icon(icon, size: 20, color: base),
+                                ),
+                              ),
+                            ),
+                          )
+                        else if (image == null)
+                          Positioned(
+                            left: 10,
+                            bottom: 10,
+                            child: Container(
+                              width: 38,
+                              height: 38,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: Colors.white.withValues(alpha: 0.14),
+                              ),
+                              child: Icon(icon, size: 21, color: glyph),
+                            ),
+                          ),
                       ],
                     ),
                   ),

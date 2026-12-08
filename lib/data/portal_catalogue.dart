@@ -110,6 +110,7 @@ class PortalParser {
         'packages',
         'stays',
         'transports',
+        'events',
       ]) {
         final rows = (catalogue[key] as List? ?? const [])
             .cast<Map<String, dynamic>>()
@@ -165,6 +166,7 @@ class PortalParser {
       'stay' => ServiceCategory.stay,
       'package' => ServiceCategory.package,
       'transport' => ServiceCategory.transport,
+      'event' => ServiceCategory.event,
       _ => ServiceCategory.activity,
     };
     final hours = (j['duration_hours'] as num?)?.toInt();
@@ -220,6 +222,7 @@ class PortalParser {
             (v['extra'] as num?)?.toDouble() ?? 0,
             (v['capacity'] as num?)?.toInt(),
             details: v['details'] as String? ?? '',
+            id: (v['id'] as num?)?.toInt(),
             photos: {
               if (v['image'] is String && (v['image'] as String).isNotEmpty)
                 v['image'] as String,
@@ -242,7 +245,24 @@ class PortalParser {
       ],
       rooms: [
         for (final r in (j['rooms'] as List? ?? const []))
-          RoomType(r['name'] as String, (r['price'] as num).toDouble()),
+          RoomType(
+            r['name'] as String,
+            (r['price'] as num).toDouble(),
+            id: (r['id'] as num?)?.toInt(),
+            adults: (r['adults'] as num?)?.toInt(),
+            children: (r['children'] as num?)?.toInt(),
+            units: (r['units'] as num?)?.toInt(),
+            beds: (r['beds'] as num?)?.toInt(),
+            size: (r['size'] as num?)?.toInt(),
+            minNights: (r['min_nights'] as num?)?.toInt(),
+            description: '${r['description'] ?? ''}'.trim(),
+            image: _text(r['image']),
+            imageSizes: ImageSizes.fromJson(r['image_sizes']),
+            images: [
+              for (final u in (r['images'] as List? ?? const []))
+                if (u is String && u.isNotEmpty) u,
+            ],
+          ),
       ],
       childPrice: (j['child_price'] as num?)?.toDouble(),
       addons: ServiceAddon.listFrom(j['addons']),
@@ -279,6 +299,11 @@ class PortalParser {
       ],
       checkIn: _text(j['check_in']),
       checkOut: _text(j['check_out']),
+      securityDeposit: switch (j['security_deposit']) {
+        final num d when d > 0 => d.toDouble(),
+        final String d when (double.tryParse(d) ?? 0) > 0 => double.parse(d),
+        _ => null,
+      },
       offeredBy: switch ('${j['offered_by'] ?? ''}'.trim()) {
         '' => null,
         final name => name,
@@ -306,6 +331,24 @@ class PortalParser {
         _ => null,
       },
       packageNights: (j['package_nights'] as num?)?.toInt(),
+      eventDates: [
+        for (final d in (j['dates'] as List? ?? const []))
+          if (DateTime.tryParse('$d') case final day?) day,
+      ],
+      eventStart: _text(j['start_time']) == null
+          ? null
+          : '${j['start_time']}'.substring(
+              0,
+              ('${j['start_time']}').length.clamp(0, 5),
+            ),
+      tickets: [
+        for (final t in (j['tickets'] as List? ?? const []))
+          if (t is Map && '${t['name'] ?? ''}'.trim().isNotEmpty)
+            EventTicket(
+              '${t['name']}'.trim(),
+              (t['price'] as num?)?.toDouble() ?? 0,
+            ),
+      ],
     );
   }
 }

@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
+import 'package:luxsav_companion/modules/club/luxury_club_sheet.dart';
+import 'package:luxsav_companion/services/luxury_club.dart';
 import 'package:luxsav_companion/constants/luxsav_brand.dart';
 import 'package:luxsav_companion/constants/text_styles.dart';
 import 'package:luxsav_companion/constants/themes.dart';
@@ -93,6 +96,7 @@ class AccountScreen extends StatelessWidget {
             ),
             const SizedBox(height: 18),
             _StatsCard(),
+            const _ClubCard(),
             _Group(
               title: Loc.alized.account_wallet_title,
               rows: [
@@ -441,4 +445,87 @@ class _Row extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// #LuxuryClub on the account: a member sees until when; anyone else what
+/// the free plan gives and a way in. Restore is always there.
+class _ClubCard extends StatelessWidget {
+  const _ClubCard();
+
+  @override
+  Widget build(BuildContext context) {
+    if (LuxuryClubController.maybe == null) return const SizedBox.shrink();
+    return GetBuilder<LuxuryClubController>(
+      builder: (c) {
+        final until = c.memberUntil;
+        return Padding(
+          padding: const EdgeInsets.only(top: 18),
+          child: Material(
+            color: LuxColors.green,
+            borderRadius: BorderRadius.circular(16),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(16),
+              onTap: c.isMember ? null : () => LuxuryClubSheet.show(context),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(18, 16, 12, 16),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(color: LuxColors.gold, width: 1.2),
+                      ),
+                      child: const Icon(
+                        Icons.workspace_premium_outlined,
+                        color: LuxColors.gold,
+                        size: 22,
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            Loc.alized.club_name,
+                            style: TextStyles(context)
+                                .heading(fontSize: 22)
+                                .copyWith(color: Colors.white),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            c.isMember && until != null
+                                ? Loc.alized.club_member_until(
+                                    DateFormat('d MMM yyyy').format(until),
+                                  )
+                                : Loc.alized.club_row_free,
+                            style: const TextStyle(
+                              color: Colors.white70,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (c.isMember)
+                      TextButton(
+                        onPressed: c.busy ? null : c.restore,
+                        style: TextButton.styleFrom(
+                          foregroundColor: LuxColors.gold,
+                        ),
+                        child: Text(Loc.alized.club_restore),
+                      )
+                    else
+                      const Icon(Icons.chevron_right, color: LuxColors.gold),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
 }

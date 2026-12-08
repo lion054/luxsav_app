@@ -139,6 +139,27 @@ class Party {
       Traveller(id: 't$i', name: '', isLead: i == 1),
   ]);
 
+  /// The party with the account holder as its first traveller: whoever books
+  /// is always on the booking, by name. Unchanged when [name] is empty (no
+  /// account yet) or already there.
+  Party withLead(String name) {
+    final n = name.trim();
+    if (n.isEmpty) return this;
+    if (travellers.isEmpty) return Party.adults(1).withLead(n);
+    final first = travellers.first;
+    if (first.name == n && first.isLead && !first.isChild) return this;
+    return Party([
+      first.copyWith(
+        name: n,
+        isLead: true,
+        kind: TravellerKind.adult,
+        age: null,
+      ),
+      for (final t in travellers.skip(1))
+        t.isLead ? t.copyWith(isLead: false) : t,
+    ]);
+  }
+
   Party add(Traveller t) => size >= maxSize ? this : Party([...travellers, t]);
 
   Party remove(String id) => Party([

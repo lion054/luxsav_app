@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:luxsav_companion/constants/luxsav_brand.dart';
 import 'package:luxsav_companion/constants/text_styles.dart';
 import 'package:luxsav_companion/language/app_localizations.dart';
+import 'package:luxsav_companion/logic/controllers/account_controller.dart';
 import 'package:luxsav_companion/logic/controllers/travellers_controller.dart';
 import 'package:luxsav_companion/models/traveller.dart';
 import 'package:luxsav_companion/models/trip_plan.dart';
@@ -44,7 +45,13 @@ class PartySheet extends StatefulWidget {
 }
 
 class _PartySheetState extends State<PartySheet> {
-  late Party _party = widget.initial;
+  // The account holder is traveller one, by name, whenever someone is signed in.
+  late Party _party = AccountController.withAccountLead(widget.initial);
+
+  bool get _leadLocked =>
+      Get.isRegistered<AccountController>() &&
+      Get.find<AccountController>().signedIn &&
+      Get.find<AccountController>().name.isNotEmpty;
   final _names = <String, TextEditingController>{};
 
   static const int _defaultChildAge = 8;
@@ -157,11 +164,15 @@ class _PartySheetState extends State<PartySheet> {
                       traveller: _party.travellers[i],
                       index: i,
                       controller: _nameFor(_party.travellers[i]),
-                      canRemove: _party.size > 1,
+                      locked: i == 0 && _leadLocked,
+                      canRemove: _party.size > 1 && !(i == 0 && _leadLocked),
                       onName: (v) => _set(
                         _party.replace(_party.travellers[i].copyWith(name: v)),
                       ),
-                      onKind: (k) => _setKind(_party.travellers[i], k),
+                      // The account holder stays an adult.
+                      onKind: (k) => i == 0 && _leadLocked
+                          ? null
+                          : _setKind(_party.travellers[i], k),
                       onAge: (a) => _setAge(_party.travellers[i], a),
                       onRemove: () {
                         _names.remove(_party.travellers[i].id)?.dispose();
@@ -253,6 +264,7 @@ class _TravellerRow extends StatelessWidget {
     required this.index,
     required this.controller,
     required this.canRemove,
+    this.locked = false,
     required this.onName,
     required this.onKind,
     required this.onAge,
@@ -263,6 +275,9 @@ class _TravellerRow extends StatelessWidget {
   final int index;
   final TextEditingController controller;
   final bool canRemove;
+
+  /// The account holder: named by their account, always an adult, always on.
+  final bool locked;
   final ValueChanged<String> onName;
   final ValueChanged<TravellerKind> onKind;
   final ValueChanged<int> onAge;
@@ -283,7 +298,8 @@ class _TravellerRow extends StatelessWidget {
               Expanded(
                 child: TextField(
                   controller: controller,
-                  onChanged: onName,
+                  readOnly: locked,
+                  onChanged: locked ? null : onName,
                   textCapitalization: TextCapitalization.words,
                   style: TextStyles(context).regular().copyWith(fontSize: 15.5),
                   decoration: InputDecoration(
@@ -298,6 +314,22 @@ class _TravellerRow extends StatelessWidget {
                       horizontal: 14,
                       vertical: 13,
                     ),
+                    suffixIcon: locked
+                        ? Padding(
+                            padding: const EdgeInsets.only(right: 12),
+                            child: Center(
+                              widthFactor: 1,
+                              child: Text(
+                                'You',
+                                style: TextStyles(context).regular().copyWith(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                  color: context.brand.primary,
+                                ),
+                              ),
+                            ),
+                          )
+                        : null,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(
                         LuxRadius.control + 2,

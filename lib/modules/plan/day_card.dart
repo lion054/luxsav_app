@@ -8,6 +8,7 @@ import 'package:luxsav_companion/language/app_localizations.dart';
 import 'package:luxsav_companion/logic/controllers/plan_controller.dart';
 import 'package:luxsav_companion/models/trip_plan.dart';
 import 'package:luxsav_companion/modules/discover/discover_widgets.dart';
+import 'package:luxsav_companion/widgets/meal_suggestion.dart';
 import 'package:luxsav_companion/modules/plan/add_to_slot_sheet.dart';
 import 'package:luxsav_companion/modules/plan/day_context.dart';
 import 'package:luxsav_companion/modules/plan/plan_sheets.dart';
@@ -494,96 +495,106 @@ class PlanItemRow extends StatelessWidget {
                         ],
                       ),
                     ),
-                    ServicePhoto.of(
-                      s,
-                      icon: ServiceLabels.iconFor(s),
-                      width: 60,
-                      height: 60,
-                      radius: 14,
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  s.name,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyles(context)
-                                      .cardName(fontSize: 17)
-                                      .copyWith(height: 1.15),
-                                ),
-                              ),
-                              if (item.locked)
-                                Padding(
-                                  padding: const EdgeInsets.only(left: 6),
-                                  child: Icon(
-                                    Icons.lock_outline,
-                                    size: 15,
-                                    color: b.textSecondary,
+                    if (MealSuggestion.isMeal(s))
+                      Expanded(
+                        child: MealSuggestion(
+                          service: s,
+                          startMinutes: item.start,
+                        ),
+                      )
+                    else ...[
+                      ServicePhoto.of(
+                        s,
+                        icon: ServiceLabels.iconFor(s),
+                        width: 60,
+                        height: 60,
+                        radius: 14,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    s.name,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyles(context)
+                                        .cardName(fontSize: 17)
+                                        .copyWith(height: 1.15),
                                   ),
                                 ),
-                            ],
-                          ),
-                          const SizedBox(height: 5),
-                          Row(
-                            children: [
-                              if (everyone || people.length == plan.party.size)
-                                Icon(
-                                  Icons.groups_outlined,
-                                  size: 16,
-                                  color: b.textSecondary,
-                                )
-                              else
-                                AvatarStack(
-                                  travellers: people,
-                                  party: plan.party,
-                                  size: 20,
-                                  max: 4,
-                                  ring: b.surface,
+                                if (item.locked)
+                                  Padding(
+                                    padding: const EdgeInsets.only(left: 6),
+                                    child: Icon(
+                                      Icons.lock_outline,
+                                      size: 15,
+                                      color: b.textSecondary,
+                                    ),
+                                  ),
+                              ],
+                            ),
+                            const SizedBox(height: 5),
+                            Row(
+                              children: [
+                                if (everyone ||
+                                    people.length == plan.party.size)
+                                  Icon(
+                                    Icons.groups_outlined,
+                                    size: 16,
+                                    color: b.textSecondary,
+                                  )
+                                else
+                                  AvatarStack(
+                                    travellers: people,
+                                    party: plan.party,
+                                    size: 20,
+                                    max: 4,
+                                    ring: b.surface,
+                                  ),
+                                const SizedBox(width: 6),
+                                Flexible(
+                                  child: Text(
+                                    [
+                                      if (duration.isNotEmpty) duration,
+                                      if (item.vehicle != null)
+                                        item.vehicle!.name,
+                                      if (!everyone &&
+                                          people.length != plan.party.size)
+                                        PlanTexts.going(plan, item),
+                                    ].join(' · '),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: small,
+                                  ),
                                 ),
-                              const SizedBox(width: 6),
-                              Flexible(
-                                child: Text(
-                                  [
-                                    if (duration.isNotEmpty) duration,
-                                    if (item.vehicle != null)
-                                      item.vehicle!.name,
-                                    if (!everyone &&
-                                        people.length != plan.party.size)
-                                      PlanTexts.going(plan, item),
-                                  ].join(' · '),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: small,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 108),
-                      child: Text(
-                        s.subtype == 'restaurant'
-                            ? ServiceLabels.price(s)
-                            : s.price <= 0
-                            ? Loc.alized.no_charge
-                            : ServiceLabels.money(price),
-                        textAlign: TextAlign.end,
-                        style: TextStyles(context).regular().copyWith(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: b.text,
+                              ],
+                            ),
+                          ],
                         ),
                       ),
-                    ),
+                      const SizedBox(width: 8),
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 108),
+                        child: Text(
+                          s.subtype == 'restaurant'
+                              ? ServiceLabels.price(s)
+                              : s.price <= 0
+                              ? Loc.alized.no_charge
+                              : ServiceLabels.money(price),
+                          textAlign: TextAlign.end,
+                          style: TextStyles(context).regular().copyWith(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: b.text,
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
                 if (item.note.isNotEmpty)

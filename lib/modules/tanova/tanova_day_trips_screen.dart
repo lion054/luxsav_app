@@ -190,9 +190,11 @@ class TanovaDayTripsScreen extends StatelessWidget {
   Widget _mealCard(BuildContext context, Restaurant r, {double? width}) =>
       DiningCard(
         width: width,
-        kicker: Loc.alized.rest_pick,
+        kicker: r.isOpenData ? null : Loc.alized.rest_pick,
         name: r.name,
         icon: DiningIcons.forCuisine(r.cuisine),
+        image: r.cardImage(width: 500),
+        logo: r.logo,
         detail: r.subtitle,
         status: r.hours,
         onTap: () =>

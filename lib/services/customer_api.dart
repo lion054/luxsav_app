@@ -636,6 +636,27 @@ class CustomerApi {
     ];
   }
 
+  /// The account's #LuxuryClub membership: {member, expires_at, verified}.
+  static Future<Map<String, dynamic>> club(String token) async {
+    final data = await _send('GET', '/api/customer/club', null, token: token);
+    return data is Map ? Map<String, dynamic>.from(data) : const {};
+  }
+
+  /// Tells LuxSav about a store purchase of the club; it checks it with the
+  /// store when it can and answers as [club] does.
+  static Future<Map<String, dynamic>> clubJoin(
+    String token,
+    Map<String, dynamic> purchase,
+  ) async {
+    final data = await _send(
+      'POST',
+      '/api/customer/club',
+      purchase,
+      token: token,
+    );
+    return data is Map ? Map<String, dynamic>.from(data) : const {};
+  }
+
   /// Sets the account's saved list (oldest first). With [merge], [ids] are
   /// added to what the account already has; the full list comes back.
   static Future<List<String>> putSaved(

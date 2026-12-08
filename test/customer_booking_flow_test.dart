@@ -623,6 +623,48 @@ void main() {
     );
 
     testWidgets(
+      'a package is booked on the portal as its tour, priced per person',
+      (tester) async {
+        await Get.find<AccountController>().startSession(
+          const CustomerSession(
+            '1|abc',
+            CustomerProfile(
+              id: 21,
+              first: 'Amanda',
+              last: 'Moyo',
+              email: 'amanda@example.com',
+            ),
+          ),
+        );
+        final pkg = ServiceItem(
+          id: 'package-466',
+          category: ServiceCategory.package,
+          subtype: 'package',
+          name: 'Three days at the Falls',
+          destinationId: tour().destinationId,
+          price: 450,
+          priceUnit: 'per person',
+        );
+        await boot(
+          tester,
+          BookingScreen(title: pkg.name, subtitle: 'Victoria Falls', item: pkg),
+        );
+        await chooseDay(tester);
+        await tester.ensureVisible(find.text('CONFIRM & PAY'));
+        await tapButton(tester, 'CONFIRM & PAY');
+
+        final made = portal.requests.firstWhere(
+          (r) => r.method == 'POST' && r.url.path == '/api/customer/bookings',
+        );
+        final sent = jsonDecode(made.body) as Map<String, dynamic>;
+        expect(sent['service_type'], 'tour');
+        expect(sent['service_id'], 466);
+        expect(sent['adults'], 1);
+        expect(launcher.opened.single, contains('pay.test'));
+      },
+    );
+
+    testWidgets(
       'paid on the payment page, it is confirmed with the portal\'s reference',
       (tester) async {
         await Get.find<AccountController>().startSession(
@@ -655,7 +697,7 @@ void main() {
         final sent = jsonDecode(made.body) as Map<String, dynamic>;
         expect(sent['service_type'], 'tour');
         expect(sent['service_id'], 29);
-        expect(sent['adults'], 2);
+        expect(sent['adults'], 1); // one adult unless they say otherwise
         expect(sent['return_url'], 'luxsav://booking');
         expect(made.headers['Idempotency-Key'], isNotEmpty);
         expect(made.headers['X-Customer-Token'], '1|abc');
@@ -847,7 +889,7 @@ void main() {
       );
       final sent = jsonDecode(joined.body) as Map<String, dynamic>;
       expect(sent['tour_id'], 29);
-      expect(sent['party_size'], 2);
+      expect(sent['party_size'], 1); // one adult unless they say otherwise
       expect(find.textContaining('on the list'), findsOneWidget);
       expect(launcher.opened, isEmpty);
     });

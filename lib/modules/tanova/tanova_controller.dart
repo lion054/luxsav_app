@@ -45,9 +45,14 @@ class TanovaController extends GetxController {
   /// What the day-trip form offers: the website's three windows, plus an
   /// evening for the occasions that belong to one.
   static const List<DayWindow> searchWindows = [
+    anyTime,
     ...dayWindows,
     DayWindow('evening', '17:00', '22:00'),
   ];
+
+  /// No time in mind: every trip of the day is offered, whatever its length,
+  /// and each is booked at its own time.
+  static const anyTime = DayWindow('any', '07:00', '22:00');
 
   TripType tripType = TripType.multiDay;
   Destination? destination;
@@ -56,7 +61,7 @@ class TanovaController extends GetxController {
   double budget = 2000;
   DateTimeRange? dateRange;
   DateTime? day;
-  DayWindow? dayWindow;
+  DayWindow? dayWindow = anyTime;
 
   /// What the day is for, if they picked an occasion (the same ones Plan my
   /// day offers). Null is "Anything".
@@ -82,7 +87,10 @@ class TanovaController extends GetxController {
   /// Who is coming: whoever the traveller last said they are travelling with
   /// (Companions, or the party of their last booking), else what they said in
   /// the welcome questions.
-  static Party defaultParty() {
+  static Party defaultParty() =>
+      AccountController.withAccountLead(_defaultParty());
+
+  static Party _defaultParty() {
     final chosen = Get.isRegistered<TravellersController>()
         ? Get.find<TravellersController>().travellingWith
         : null;
@@ -94,13 +102,15 @@ class TanovaController extends GetxController {
         Traveller(id: id, name: '', kind: TravellerKind.child, age: age);
     return switch (group) {
       'solo' => Party.adults(1),
+      'couple' => Party.adults(2),
       'friends' => Party.adults(4),
       'family' => Party([
         ...Party.adults(2).travellers,
         child('c1', 8),
         child('c2', 5),
       ]),
-      _ => Party.adults(2),
+      // One adult unless they said otherwise: priced and booked for one.
+      _ => Party.adults(1),
     };
   }
 
@@ -242,7 +252,7 @@ class TanovaController extends GetxController {
     final perParty = travellers > 0 ? travellers : 1;
     // Like luxsav.com, the chosen window caps how long a trip can run: a
     // 07:00-13:00 morning fits six hours, a full day twelve.
-    final window = dayWindow;
+    final window = dayWindow?.id == 'any' ? null : dayWindow;
     int? minutes(String hhmm) {
       final p = hhmm.split(':');
       return p.length == 2 ? int.parse(p[0]) * 60 + int.parse(p[1]) : null;
@@ -326,7 +336,7 @@ class TanovaController extends GetxController {
     if (!TsokaTripService.isLive) {
       return DayTripResult(dayTripOptions(), mealRestaurants());
     }
-    final w = dayWindow;
+    final w = dayWindow?.id == 'any' ? null : dayWindow;
     return TsokaPlannerService.dayTrips(
       destination: destination!,
       party: party,
@@ -385,10 +395,8 @@ class TanovaController extends GetxController {
         }
       }
     }
-    found.sort((a, b) {
-      if (a.isPartner != b.isPartner) return a.isPartner ? -1 : 1;
-      return a.name.compareTo(b.name);
-    });
+    // A different few each time, never the same list.
+    found.shuffle(DayPlanner.rotation);
     return found.take(8).toList();
   }
 

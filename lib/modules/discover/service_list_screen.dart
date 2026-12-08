@@ -66,10 +66,8 @@ class _ServiceListScreenState extends State<ServiceListScreen> {
     ];
     switch (_sort) {
       case ListingSort.recommended:
-        // Photographed and rated first: the best-looking page is also the most useful one.
-        int score(ServiceItem s) =>
-            ((s.image ?? '').isNotEmpty ? 2 : 0) + (s.rating != null ? 1 : 0);
-        items.sort((a, b) => score(b).compareTo(score(a)));
+        // In the catalogue's order, which is new every time the app opens.
+        break;
       case ListingSort.priceLow:
         items.sort((a, b) => a.price.compareTo(b.price));
       case ListingSort.priceHigh:

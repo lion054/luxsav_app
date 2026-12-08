@@ -1,6 +1,7 @@
 import 'package:luxsav_companion/services/payment_sync.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
+import 'package:luxsav_companion/services/luxury_club.dart';
 import 'package:luxsav_companion/data/catalogue.dart';
 import 'package:luxsav_companion/data/catalogue_bootstrap.dart';
 import 'package:luxsav_companion/data/sample_data.dart';
@@ -75,6 +76,10 @@ class AppReady {
       );
       await Get.putAsync<TravellersController>(
         TravellersController.init,
+        permanent: true,
+      );
+      await Get.putAsync<LuxuryClubController>(
+        LuxuryClubController.init,
         permanent: true,
       );
     }

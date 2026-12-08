@@ -18,6 +18,7 @@ import 'package:luxsav_companion/modules/plan/plan_editor_screen.dart';
 import 'package:luxsav_companion/modules/tanova/day/plan_my_day_screen.dart';
 import 'package:luxsav_companion/modules/today/near_you_text.dart';
 import 'package:luxsav_companion/modules/today/restaurant_sheet.dart';
+import 'package:luxsav_companion/models/cuisine_photo.dart';
 import 'package:luxsav_companion/models/restaurant.dart';
 import 'package:luxsav_companion/modules/wallet/wallet_screen.dart';
 import 'package:luxsav_companion/models/geo.dart';
@@ -618,7 +619,7 @@ class _NearYouCardState extends State<NearYouCard> {
       mediaHeight: 118,
       semantics:
           '${s.name}. ${NearYouText.reason(p.reason)}. ${ServiceLabels.price(s)}',
-      onTap: () => Get.to(() => ServiceDetailScreen(item: s)),
+      onTap: () => ServiceDetailScreen.open(s),
       media: Stack(
         fit: StackFit.expand,
         children: [
@@ -674,12 +675,14 @@ class _NearYouCardState extends State<NearYouCard> {
     final open = RestaurantText.openLine(r, now, use24: _use24(context));
     return DiningCard(
       color: context.brand.scaffold,
-      kicker: Loc.alized.rest_pick,
+      kicker: r.isOpenData ? null : Loc.alized.rest_pick,
       name: r.name,
       icon: DiningIcons.forCuisine(r.cuisine),
+      image: r.cardImage(width: 500),
+      logo: r.logo,
       detail: r.subtitle,
       status: open,
-      open: open == null ? null : r.isOpenAt(now.hour * 60 + now.minute),
+      open: RestaurantText.isOpen(r, now),
       onTap: () => showRestaurantSheet(context, r, placeNow: now),
     );
   }
@@ -693,6 +696,10 @@ class _NearYouCardState extends State<NearYouCard> {
       color: context.brand.scaffold,
       name: p.name,
       icon: DiningIcons.forCuisine(p.cuisine, cafe: cafe),
+      image: CuisinePhoto.of(
+        cafe ? 'cafe ${p.cuisine ?? ''}' : p.cuisine,
+        name: p.name,
+      ).url(width: 500),
       detail: '${p.cuisine ?? kind} · ${p.distanceLabel}',
       onTap: () => openMap(p.name, p.location),
     );

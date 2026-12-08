@@ -6,6 +6,14 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:luxsav_companion/modules/luxstay/luxstay_curate_screen.dart';
+import 'package:luxsav_companion/modules/luxstay/luxstay_model.dart';
+import 'package:luxsav_companion/modules/luxstay/luxstay_reserve_screen.dart';
+import 'package:luxsav_companion/modules/luxstay/luxstay_sample.dart';
+import 'package:luxsav_companion/modules/luxstay/luxstay_screen.dart';
+import 'package:luxsav_companion/modules/club/luxury_club_sheet.dart';
+import 'package:luxsav_companion/services/luxury_club.dart';
+import 'package:luxsav_companion/modules/today/restaurant_sheet.dart';
 import 'package:http/http.dart' as http;
 import 'package:luxsav_companion/data/portal_catalogue.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -113,6 +121,11 @@ void main() async {
     permanent: true,
   );
   Get.put(ShellController(), permanent: true);
+  final club = await LuxuryClubController.start(_ShowcaseStore());
+  for (var i = 0; i < PlanQuota.perWeek; i++) {
+    await club.recordPlan(PlanKind.trip);
+  }
+  Get.put(club, permanent: true);
   await Get.putAsync<AccountController>(
     AccountController.init,
     permanent: true,
@@ -323,6 +336,44 @@ Widget _page(String page, Destination dest, DateTime placeNow) {
         plan: options.first.plan,
         day: DayContext(weather: wx, placeNow: placeNow, me: dest.location),
       );
+    case 'luxstay':
+      return const LuxStayScreen(stay: LuxStaySample.kalunda);
+    case 'luxreserve':
+      return const LuxStayReserveScreen(stay: LuxStaySample.kalunda);
+    case 'luxcurate':
+      return LuxStayCurateScreen(
+        stay: LuxStaySample.kalunda,
+        suite: LuxStaySample.kalunda.suites.first,
+        checkIn: DateTime(2027, 2, 12),
+        nights: 3,
+        party: const StayParty(),
+        quote: StayQuote.of(
+          LuxStaySample.kalunda,
+          LuxStaySample.kalunda.suites.first,
+          DateTime(2027, 2, 12),
+          3,
+          const StayParty(),
+        ),
+      );
+    case 'club':
+      return const Scaffold(
+        backgroundColor: Colors.black54,
+        body: Align(
+          alignment: Alignment.bottomCenter,
+          child: Material(
+            color: Colors.white,
+            clipBehavior: Clip.antiAlias,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+            ),
+            child: LuxuryClubPanel(kind: PlanKind.trip),
+          ),
+        ),
+      );
+    case 'restaurant':
+      final r = Catalogue.restaurantsFor(dest.id).firstOrNull;
+      if (r == null) return const SizedBox.shrink();
+      return RestaurantScreen(restaurant: r, placeNow: placeNow);
     case 'personalise':
       return const PersonaliseScreen();
     case 'about':
@@ -459,4 +510,11 @@ class _StillState extends State<_Still> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) => Scaffold(body: widget.build(_c));
+}
+
+/// A store selling #LuxuryClub at a long price, to see the sheet at its fullest.
+class _ShowcaseStore extends NoClubStore {
+  @override
+  Future<ClubProduct?> product(String id) async =>
+      ClubProduct(id: id, price: 'ZAR 39,99');
 }

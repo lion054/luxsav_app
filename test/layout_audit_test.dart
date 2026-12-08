@@ -8,6 +8,8 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:luxsav_companion/modules/club/luxury_club_sheet.dart';
+import 'package:luxsav_companion/services/luxury_club.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
@@ -66,6 +68,7 @@ import 'package:luxsav_companion/modules/tanova/tanova_day_trips_screen.dart';
 import 'package:luxsav_companion/modules/tanova/tanova_results_screen.dart';
 import 'package:luxsav_companion/modules/trips/rate_sheet.dart';
 import 'package:luxsav_companion/modules/today/restaurant_sheet.dart';
+import 'package:luxsav_companion/models/restaurant.dart';
 import 'package:luxsav_companion/modules/wallet/scan_pass_screen.dart';
 import 'package:luxsav_companion/logic/controllers/scanned_passes_controller.dart';
 import 'package:luxsav_companion/modules/wallet/wallet_screen.dart';
@@ -153,6 +156,11 @@ void main() {
     );
     Get.put(ShellController(), permanent: true);
     Get.put(AccountController(), permanent: true);
+    final club = await LuxuryClubController.start(_ShowcaseStore());
+    for (var i = 0; i < PlanQuota.perWeek; i++) {
+      await club.recordPlan(PlanKind.trip);
+    }
+    Get.put(club, permanent: true);
     NearYouController.tickerEnabled = false;
     final near = NearYouController(
       location: FakeLocationService(
@@ -305,8 +313,46 @@ void main() {
     'restaurant': () => RestaurantScreen(
       restaurant: Catalogue.restaurantsFor(dest('Victoria Falls').id).first,
     ),
+    'restaurant: everything known': () => RestaurantScreen(
+      placeNow: _placeNow,
+      restaurant: Restaurant.fromJson({
+        'id': -4,
+        'name': 'The Lookout Café at the Edge of the Batoka Gorge',
+        'cuisine': 'African, Mediterranean, Steak house',
+        'price_band': 3,
+        'price_text': 'About US\$35 per person',
+        'summary': 'Tables on a deck over the gorge, with the bridge in view.',
+        'hours_by_day': {
+          for (final d in ['mon', 'tue', 'wed', 'thu', 'fri', 'sat'])
+            d: '07:30-22:00',
+          'sun': null,
+        },
+        'phone': '+263 77 000 0000',
+        'whatsapp': '+263 77 000 0000',
+        'email': 'hello@example.com',
+        'url': 'https://example.com',
+        'menu_url': 'https://example.com/menu',
+        'dietary': ['Vegetarian', 'Vegan', 'Halal'],
+        'delivery': true,
+        'takeaway': true,
+        'outdoor': true,
+        'menu': [
+          {
+            'name': 'Bream with lemon butter and a very long description',
+            'course': 'main',
+            'price': 24,
+          },
+          {'name': 'Malva pudding', 'course': 'dessert', 'price': 8},
+        ],
+        'source': 'openstreetmap',
+      }, dest('Victoria Falls').id),
+    ),
     'search: packages': () =>
         const SearchScreen(initialCategory: ServiceCategory.package),
+    'luxury club: week used': () =>
+        const Scaffold(body: LuxuryClubPanel(kind: PlanKind.trip)),
+    'luxury club: opened from account': () =>
+        const Scaffold(body: LuxuryClubPanel()),
     'plan my day (tanova)': () => const PlanMyDayScreen(),
     'plan my day (white label)': () => const PlanMyDayScreen(whiteLabel: true),
     'day options': () {
@@ -594,4 +640,11 @@ void main() {
     File('/tmp/layout_audit_report.txt').writeAsStringSync(report);
     debugPrint(report);
   });
+}
+
+/// A store selling #LuxuryClub at a long price, to see the sheet at its fullest.
+class _ShowcaseStore extends NoClubStore {
+  @override
+  Future<ClubProduct?> product(String id) async =>
+      ClubProduct(id: id, price: 'ZAR 39,99');
 }

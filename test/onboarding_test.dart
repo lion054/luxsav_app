@@ -325,7 +325,7 @@ void main() {
         ('couple', 2, 0),
         ('family', 2, 2),
         ('friends', 4, 0),
-        (null, 2, 0),
+        (null, 1, 0), // nothing said: one adult
       ]) {
         await withProfile(TravelProfile(group: group));
         final party = TanovaController().party;

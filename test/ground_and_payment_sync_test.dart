@@ -143,8 +143,8 @@ void main() {
         expect(g.options.chauffeured.single.name, 'Chauffeured Car - Full Day');
         expect(g.options.transferId, 2);
         expect(g.options.passes.single.vehicles.single.name, 'Daily Pass');
-        // Nothing chosen on the trip: transfers to each activity.
-        expect(g.mode, GroundMode.transfers);
+        // Nothing chosen on the trip: the traveller's own way about.
+        expect(g.mode, GroundMode.own);
       },
     );
 

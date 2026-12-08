@@ -45,15 +45,18 @@ class PillButton extends StatelessWidget {
             Icon(icon, size: dense ? 16 : 18, color: fg),
             const SizedBox(width: 6),
           ],
+          // A long label shrinks to fit rather than being cut off midway.
           Flexible(
-            child: Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyles(context).regular().copyWith(
-                fontSize: dense ? 13.5 : 14.5,
-                fontWeight: FontWeight.w600,
-                color: fg,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                label,
+                maxLines: 1,
+                style: TextStyles(context).regular().copyWith(
+                  fontSize: dense ? 13.5 : 14.5,
+                  fontWeight: FontWeight.w600,
+                  color: fg,
+                ),
               ),
             ),
           ),

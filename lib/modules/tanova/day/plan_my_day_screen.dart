@@ -1,3 +1,7 @@
+import 'dart:async';
+
+import 'package:luxsav_companion/modules/club/luxury_club_sheet.dart';
+import 'package:luxsav_companion/services/luxury_club.dart';
 import 'package:luxsav_companion/widgets/morph_app_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -135,9 +139,12 @@ class _PlanMyDayState extends State<_PlanMyDay> {
     if (_open(picked.when)) _when = picked.when;
   });
 
-  void _build() {
+  Future<void> _build() async {
     final dest = _near.destination;
     if (dest == null || _near.weather == null) return;
+    // Free travellers build seven day plans a week; #LuxuryClub, any number.
+    if (!await clubAllows(context, PlanKind.day) || !mounted) return;
+    unawaited(LuxuryClubController.maybe?.recordPlan(PlanKind.day));
     final usd = _budgetUsd;
     final request = DayRequest(
       destination: dest,
@@ -234,10 +241,16 @@ class _PlanMyDayState extends State<_PlanMyDay> {
                     ),
                   ),
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
-                    child: CommonButton(
-                      buttonText: Loc.alized.dp_build,
-                      onTap: _build,
+                    padding: const EdgeInsets.fromLTRB(24, 8, 24, 8),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        CommonButton(
+                          buttonText: Loc.alized.dp_build,
+                          onTap: _build,
+                        ),
+                        const ClubAllowance(kind: PlanKind.day),
+                      ],
                     ),
                   ),
                 ],

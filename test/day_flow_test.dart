@@ -141,7 +141,8 @@ void main() {
       expect(find.byType(DayOptionsScreen), findsOneWidget);
       expect(find.text('Ways to spend your day'), findsOneWidget);
       expect(find.text('BEST FIT'), findsOneWidget);
-      expect(find.textContaining('for 2 people'), findsWidgets);
+      // One adult unless they say otherwise.
+      expect(find.textContaining('for 1 person'), findsWidgets);
     });
 
     testWidgets('a past part of the day cannot be chosen', (tester) async {

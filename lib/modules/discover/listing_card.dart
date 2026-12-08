@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:luxsav_companion/constants/luxsav_brand.dart';
 import 'package:luxsav_companion/constants/text_styles.dart';
 import 'package:luxsav_companion/constants/themes.dart';
@@ -56,7 +55,7 @@ class ListingCard extends StatelessWidget {
             '${item.name}, ${item.destination.name}, ${ServiceLabels.price(item)}',
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
-          onTap: () => Get.to(() => ServiceDetailScreen(item: item)),
+          onTap: () => ServiceDetailScreen.open(item),
           child: ExcludeSemantics(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

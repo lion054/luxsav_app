@@ -1,5 +1,6 @@
 import 'package:luxsav_companion/widgets/morph_app_bar.dart';
 import 'package:flutter/material.dart';
+import 'package:luxsav_companion/widgets/meal_suggestion.dart';
 import 'package:get/get.dart';
 import 'package:luxsav_companion/constants/brand_tokens.dart';
 import 'package:luxsav_companion/constants/luxsav_brand.dart';
@@ -298,16 +299,32 @@ class _StopRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = stop.item.service;
     final b = context.brand;
+    final time = SizedBox(
+      width: 62,
+      child: Text(
+        DayText.time(context, stop.startMinutes),
+        style: TextStyles(context).bold().copyWith(fontSize: 14),
+      ),
+    );
+    // A table is a suggestion, not one of the day's activities: drawn apart.
+    if (MealSuggestion.isMeal(s)) {
+      return Row(
+        children: [
+          time,
+          Expanded(
+            child: MealSuggestion(
+              service: s,
+              startMinutes: stop.startMinutes,
+              compact: true,
+            ),
+          ),
+        ],
+      );
+    }
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SizedBox(
-          width: 62,
-          child: Text(
-            DayText.time(context, stop.startMinutes),
-            style: TextStyles(context).bold().copyWith(fontSize: 14),
-          ),
-        ),
+        time,
         ServicePhoto.of(
           s,
           icon: ServiceLabels.iconFor(s),

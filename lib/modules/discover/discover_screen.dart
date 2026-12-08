@@ -1,6 +1,7 @@
 import 'package:luxsav_companion/widgets/adaptive_image.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:luxsav_companion/modules/luxstay/luxstay_feature.dart';
 import 'package:luxsav_companion/constants/luxsav_brand.dart';
 import 'package:luxsav_companion/constants/text_styles.dart';
 import 'package:luxsav_companion/constants/themes.dart';
@@ -45,6 +46,12 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
       Catalogue.services(category: ServiceCategory.package),
       9,
     ).take(10).toList();
+    final events = Catalogue.shuffled(
+      Catalogue.services(
+        category: ServiceCategory.event,
+      ).where((e) => (e.image ?? '').isNotEmpty),
+      4,
+    ).take(10).toList();
 
     return BottomTopMoveAnimationView(
       animationController: widget.animationController,
@@ -54,7 +61,9 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
         largeSize: 29,
         actions: const [_SavedAction()],
         slivers: [
-          SliverList.list(children: _content(context, countries, packages)),
+          SliverList.list(
+            children: _content(context, countries, packages, events),
+          ),
         ],
       ),
     );
@@ -64,6 +73,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
     BuildContext context,
     List<Country> countries,
     List<ServiceItem> packages,
+    List<ServiceItem> events,
   ) => [
     Padding(
       padding: const EdgeInsets.fromLTRB(24, 6, 24, 0),
@@ -86,6 +96,25 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
         itemBuilder: (_, i) => _CountryCard(country: countries[i]),
       ),
     ),
+    // LuxStays: full-board lodges, on their own deep-green band.
+    const LuxStaysFeature(bleed: 0),
+    if (events.isNotEmpty) ...[
+      const SizedBox(height: 32),
+      SectionHeader(
+        title: Loc.alized.home_events_title,
+        subtitle: Loc.alized.home_events_sub,
+      ),
+      SizedBox(
+        height: LuxCarousel.scaled(context, 270),
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          itemCount: events.length,
+          separatorBuilder: (_, _) => const SizedBox(width: 12),
+          itemBuilder: (_, i) => ServiceTileCard(item: events[i]),
+        ),
+      ),
+    ],
     if (packages.isNotEmpty) ...[
       const SizedBox(height: 32),
       SectionHeader(
@@ -189,10 +218,10 @@ class _CategoryRail extends StatelessWidget {
     child: ListView.separated(
       scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.symmetric(horizontal: 24),
-      itemCount: ServiceCategory.values.length,
+      itemCount: Catalogue.shownCategories().length,
       separatorBuilder: (_, _) => const SizedBox(width: 18),
       itemBuilder: (_, i) =>
-          _CategoryCircle(category: ServiceCategory.values[i]),
+          _CategoryCircle(category: Catalogue.shownCategories()[i]),
     ),
   );
 }

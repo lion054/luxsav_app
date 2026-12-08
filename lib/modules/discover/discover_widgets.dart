@@ -26,6 +26,7 @@ class ServiceLabels {
     ServiceCategory.stay => Loc.alized.cat_stays,
     ServiceCategory.package => Loc.alized.cat_packages,
     ServiceCategory.transport => Loc.alized.cat_transport,
+    ServiceCategory.event => Loc.alized.cat_events,
   };
 
   static String categorySubtitle(ServiceCategory c) => switch (c) {
@@ -33,6 +34,7 @@ class ServiceLabels {
     ServiceCategory.stay => Loc.alized.cat_stays_sub,
     ServiceCategory.package => Loc.alized.cat_packages_sub,
     ServiceCategory.transport => Loc.alized.cat_transport_sub,
+    ServiceCategory.event => Loc.alized.cat_events_sub,
   };
 
   /// The icon for one service: a restaurant gets a fork and knife rather than
@@ -45,6 +47,7 @@ class ServiceLabels {
     ServiceCategory.stay => Icons.king_bed_outlined,
     ServiceCategory.package => Icons.luggage_outlined,
     ServiceCategory.transport => Icons.directions_car_outlined,
+    ServiceCategory.event => Icons.celebration_outlined,
   };
 
   /// What kind of service this is, in a few words.
@@ -58,6 +61,7 @@ class ServiceLabels {
     'transport_pass' => Loc.alized.transport_pass,
     'car_hire' => Loc.alized.car_hire,
     'chauffeured_car' => Loc.alized.chauffeur,
+    'event' => Loc.alized.event_label,
     _ => s.type.isNotEmpty ? s.type : Loc.alized.activity_label,
   };
 
@@ -397,7 +401,7 @@ class ServiceRowCard extends StatelessWidget {
 
     return InkWell(
       borderRadius: BorderRadius.circular(LuxRadius.card),
-      onTap: () => Get.to(() => ServiceDetailScreen(item: item)),
+      onTap: () => ServiceDetailScreen.open(item),
       child: Container(
         decoration: BoxDecoration(
           color: AppTheme.backgroundColor,
@@ -627,10 +631,7 @@ class ServiceTileCard extends StatelessWidget {
                 Positioned.fill(
                   child: Material(
                     color: Colors.transparent,
-                    child: InkWell(
-                      onTap: () =>
-                          Get.to(() => ServiceDetailScreen(item: item)),
-                    ),
+                    child: InkWell(onTap: () => ServiceDetailScreen.open(item)),
                   ),
                 ),
                 // The heart sits above the tap target so it can be tapped on its own.
@@ -696,7 +697,7 @@ class PackageCard extends StatelessWidget {
             side: BorderSide(color: AppTheme.cardBorderColor),
           ),
           child: InkWell(
-            onTap: () => Get.to(() => ServiceDetailScreen(item: item)),
+            onTap: () => ServiceDetailScreen.open(item),
             child: ExcludeSemantics(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

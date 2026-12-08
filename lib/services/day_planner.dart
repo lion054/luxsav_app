@@ -1,6 +1,9 @@
+import 'dart:math' as math;
+
 import 'package:luxsav_companion/data/catalogue.dart';
 import 'package:luxsav_companion/models/geo.dart';
 import 'package:luxsav_companion/models/itinerary.dart';
+import 'package:luxsav_companion/models/restaurant.dart';
 import 'package:luxsav_companion/models/traveller.dart';
 import 'package:luxsav_companion/models/trip_plan.dart';
 import 'package:luxsav_companion/services/near_you_service.dart';
@@ -264,6 +267,13 @@ class DayPlanner {
     // A dinner date can be just dinner, so no activity is not the end of it.
     if (ranked.isEmpty && !hasMeals) return const [];
 
+    // Where to eat, in a new order for each plan, so plans don't keep sending
+    // everyone to the same few tables; the styles each take a different one
+    // from this order.
+    final eateries = hasMeals
+        ? (Catalogue.restaurantsFor(request.destination.id)..shuffle(rotation))
+        : const <Restaurant>[];
+
     final options = <DayOption>[];
     final seen = <String>{};
     for (final style in DayStyle.values) {
@@ -273,7 +283,7 @@ class DayPlanner {
         // Meals are anchors: they take their time first, and the activities
         // fit around them.
         final meals = hasMeals
-            ? _meals(request, window, style, skip)
+            ? _meals(request, eateries, window, style, skip)
             : const <PlanItem>[];
         final services = ranked.isEmpty
             ? meals
@@ -383,15 +393,18 @@ class DayPlanner {
   /// The restaurant stops the occasion asks for: a table that is open for the
   /// meal, fits the budget, and doesn't clash with the other stops. Each style
   /// leans differently, so the three options don't all eat in the same place.
+  /// The order restaurants are tried in; tests seed it.
+  static math.Random rotation = math.Random();
+
   static List<PlanItem> _meals(
     DayRequest request,
+    List<Restaurant> everyone,
     PlanWindow window,
     DayStyle style,
     int skip,
   ) {
     final theme = request.theme;
     if (theme == null) return const [];
-    final everyone = Catalogue.restaurantsFor(request.destination.id);
     final wStart = minutesOf(window.start);
     final wEnd = minutesOf(window.end);
     final budget = request.budget;
@@ -417,16 +430,22 @@ class DayPlanner {
           ];
           if (fitting.isNotEmpty) pool = fitting;
         }
-        pool.sort((a, b) {
-          if (style == DayStyle.easiest) {
-            final pa = a.priceEstimate ?? double.infinity;
-            final pb = b.priceEstimate ?? double.infinity;
-            final c = pa.compareTo(pb);
-            if (c != 0) return c;
-          }
-          if (a.isPartner != b.isPartner) return a.isPartner ? -1 : 1;
-          return a.name.compareTo(b.name);
-        });
+        // The pool keeps the shuffled order; the easiest style still leans
+        // to the cheapest it knows a price for.
+        if (style == DayStyle.easiest) {
+          pool = [
+            for (final r in pool)
+              if (r.priceEstimate != null) r,
+          ]..sort((a, b) => a.priceEstimate!.compareTo(b.priceEstimate!));
+          pool.addAll(
+            everyone.where(
+              (r) =>
+                  r.priceEstimate == null &&
+                  !used.contains(r.id) &&
+                  r.isOpenDuring(t, t + 90),
+            ),
+          );
+        }
         final offset = (style == DayStyle.adventurous ? 1 : 0) + skip;
         final pick = pool[offset % pool.length];
         used.add(pick.id);

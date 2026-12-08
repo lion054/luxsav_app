@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:app_links/app_links.dart';
 import 'package:flutter/foundation.dart';
-import 'package:get/get.dart';
 import 'package:luxsav_companion/config/app_config.dart';
 import 'package:luxsav_companion/data/app_ready.dart';
 import 'package:luxsav_companion/data/catalogue.dart';
@@ -58,7 +57,7 @@ class DeepLinks {
         TripImportScreen.openCode(code);
       case ServiceLink(:final id):
         final item = Catalogue.service(id);
-        if (item != null) Get.to(() => ServiceDetailScreen(item: item));
+        if (item != null) ServiceDetailScreen.open(item);
     }
   }
 

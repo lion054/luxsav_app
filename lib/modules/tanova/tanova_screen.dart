@@ -1,3 +1,7 @@
+import 'dart:async';
+
+import 'package:luxsav_companion/modules/club/luxury_club_sheet.dart';
+import 'package:luxsav_companion/services/luxury_club.dart';
 import 'package:luxsav_companion/config/app_config.dart';
 import 'package:luxsav_companion/widgets/adaptive_image.dart';
 import 'package:flutter/material.dart';
@@ -70,6 +74,7 @@ class _TanovaScreenState extends State<TanovaScreen> {
     'morning' => Loc.alized.morning_window,
     'afternoon' => Loc.alized.afternoon_window,
     'evening' => Loc.alized.dp_when_evening,
+    'any' => 'Any time',
     _ => Loc.alized.full_day_window,
   };
 
@@ -185,6 +190,7 @@ class _TanovaScreenState extends State<TanovaScreen> {
             onTap: () => _showPlan(context, c),
           ),
         ),
+        ClubAllowance(kind: _kind(c)),
       ],
     ),
   );
@@ -401,7 +407,13 @@ class _TanovaScreenState extends State<TanovaScreen> {
     );
   }
 
+  PlanKind _kind(TanovaController c) =>
+      c.tripType == TripType.multiDay ? PlanKind.trip : PlanKind.day;
+
   Future<void> _showPlan(BuildContext context, TanovaController c) async {
+    // Free travellers build seven of each a week; #LuxuryClub, any number.
+    if (!await clubAllows(context, _kind(c))) return;
+    if (!mounted || !context.mounted) return;
     await c.buildItineraries();
     if (!mounted || !context.mounted) return;
     if (c.searchFailed) {
@@ -409,6 +421,7 @@ class _TanovaScreenState extends State<TanovaScreen> {
       return;
     }
     if (c.tripType == TripType.multiDay) {
+      unawaited(LuxuryClubController.maybe?.recordPlan(PlanKind.trip));
       final r = c.results();
       Get.to(
         () => TanovaScope(
@@ -430,6 +443,9 @@ class _TanovaScreenState extends State<TanovaScreen> {
       _unreachable(context);
       return;
     }
+    if (!replace) {
+      unawaited(LuxuryClubController.maybe?.recordPlan(PlanKind.day));
+    }
     final items = found.trips;
     (replace ? Get.off : Get.to)(
       () => TanovaScope(
@@ -440,7 +456,7 @@ class _TanovaScreenState extends State<TanovaScreen> {
           party: c.party,
           theme: c.theme,
           meals: found.restaurants,
-          windowLabel: window == null
+          windowLabel: window == null || window.id == 'any'
               ? null
               : '${_windowLabel(window)} ${window.start} – ${window.end}',
           onSeeFullDay: items.isEmpty && window?.id != 'full_day'
@@ -656,6 +672,7 @@ class _DayWindowPicker extends StatelessWidget {
     'morning' => PhosphorIconsLight.sunHorizon,
     'afternoon' => PhosphorIconsLight.sun,
     'evening' => PhosphorIconsLight.moonStars,
+    'any' => PhosphorIconsLight.clock,
     _ => PhosphorIconsLight.sunDim,
   };
 
@@ -709,7 +726,9 @@ class _DayWindowPicker extends StatelessWidget {
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
                   child: Text(
-                    '${w.start} – ${w.end}',
+                    w.id == 'any'
+                        ? 'Every trip that day, at its own time'
+                        : '${w.start} – ${w.end}',
                     maxLines: 1,
                     style: TextStyles(context).description().copyWith(
                       fontSize: 12.5,
@@ -726,10 +745,16 @@ class _DayWindowPicker extends StatelessWidget {
       ),
     );
 
-    // Two to a row, so four windows still read well on a phone.
-    const windows = TanovaController.searchWindows;
+    // "Any time" across the top, then two to a row, so the windows still
+    // read well on a phone.
+    final windows = [
+      for (final w in TanovaController.searchWindows)
+        if (w.id != 'any') w,
+    ];
     return Column(
       children: [
+        card(TanovaController.anyTime),
+        const SizedBox(height: 10),
         for (var i = 0; i < windows.length; i += 2) ...[
           if (i > 0) const SizedBox(height: 10),
           IntrinsicHeight(
