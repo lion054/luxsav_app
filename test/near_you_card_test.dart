@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
+import 'package:luxsav_companion/widgets/dining_card.dart';
 import 'package:luxsav_companion/constants/themes.dart';
 import 'package:luxsav_companion/data/catalogue.dart';
 import 'package:luxsav_companion/language/app_localizations.dart';
@@ -512,8 +513,13 @@ void main() {
         ),
         findsOneWidget,
       );
-      final a = tester.getTopLeft(find.text('Victoria Grill'));
-      final b = tester.getTopLeft(find.text('Bean There'));
+      // The cards sit side by side; each sets its words over its own foot.
+      final a = tester.getTopLeft(
+        find.widgetWithText(DiningCard, 'Victoria Grill'),
+      );
+      final b = tester.getTopLeft(
+        find.widgetWithText(DiningCard, 'Bean There'),
+      );
       expect(b.dy, a.dy, reason: 'side by side');
       expect(b.dx, greaterThan(a.dx));
     });

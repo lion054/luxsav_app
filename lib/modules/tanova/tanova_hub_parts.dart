@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:luxsav_companion/constants/brand_tokens.dart';
 import 'package:luxsav_companion/constants/luxsav_brand.dart';
 import 'package:luxsav_companion/constants/text_styles.dart';
+import 'package:luxsav_companion/data/catalogue.dart';
 import 'package:luxsav_companion/language/app_localizations.dart';
 import 'package:luxsav_companion/logic/controllers/near_you_controller.dart';
 import 'package:luxsav_companion/logic/controllers/plans_controller.dart';
@@ -43,6 +44,18 @@ class _PlanMyDayCardState extends State<PlanMyDayCard> {
     return _photo?.place?.id == destinationId ? _photo : null;
   }
 
+  /// A picture of the place when it has no photographed experience: one of
+  /// its other listings' photos, else the place's own. Without this the card
+  /// was a dark box with a faint cloud on it.
+  String? _placePhoto(Destination d) {
+    for (final s in Catalogue.services(destinationId: d.id)) {
+      if ((s.image ?? '').isNotEmpty && s.subtype != 'restaurant') {
+        return s.image;
+      }
+    }
+    return (d.image ?? '').isNotEmpty ? d.image : null;
+  }
+
   @override
   Widget build(BuildContext context) {
     final near = Get.isRegistered<NearYouController>()
@@ -63,6 +76,9 @@ class _PlanMyDayCardState extends State<PlanMyDayCard> {
                 _ => Loc.alized.nu_where_title,
               };
         final photo = dest == null ? null : _photoOf(dest.id);
+        final fallback = dest == null || photo != null
+            ? null
+            : _placePhoto(dest);
         return _HubCard(
           key: const ValueKey('planMyDayCard'),
           background: photo != null
@@ -71,6 +87,14 @@ class _PlanMyDayCardState extends State<PlanMyDayCard> {
                   sizes: photo.sizes,
                   colour: photo.colour,
                   fit: BoxFit.cover,
+                )
+              : fallback != null
+              ? AdaptiveImage(
+                  fallback,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_) => w == null
+                      ? const SizedBox.shrink()
+                      : _WeatherHero(condition: w.condition, isDay: w.isDay),
                 )
               : w == null
               ? null
@@ -212,7 +236,7 @@ class _WeatherHero extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [tone, Color.lerp(tone, Colors.black, 0.6)!],
+          colors: [tone, Color.lerp(tone, Colors.black, 0.35)!],
         ),
       ),
       child: Align(
@@ -222,7 +246,7 @@ class _WeatherHero extends StatelessWidget {
           child: Icon(
             WeatherGlyph.of(condition, isDay: isDay),
             size: 120,
-            color: Colors.white.withValues(alpha: 0.22),
+            color: Colors.white.withValues(alpha: 0.34),
           ),
         ),
       ),

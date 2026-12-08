@@ -1,68 +1,82 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:get/get.dart';
 import 'package:intl/intl.dart';
+import 'package:luxsav_companion/constants/brand_tokens.dart';
 import 'package:luxsav_companion/constants/luxsav_brand.dart';
 import 'package:luxsav_companion/constants/text_styles.dart';
+import 'package:luxsav_companion/modules/luxstay/luxstay_checkout_screen.dart';
 import 'package:luxsav_companion/modules/luxstay/luxstay_model.dart';
-import 'package:luxsav_companion/modules/luxstay/luxstay_reserve_screen.dart';
 import 'package:luxsav_companion/modules/luxstay/luxstay_screen.dart';
 import 'package:luxsav_companion/modules/luxstay/luxstay_widgets.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'package:luxsav_companion/widgets/morph_app_bar.dart';
 
-/// Step 2: shape each day from what the rate already includes, then add
+/// "Fri 12 · Arrival", "Sat 13", "Mon 15 · Departure".
+String stayDayName(StayDraft d, int day) {
+  final w = DateFormat('EEE d').format(d.checkIn.add(Duration(days: day)));
+  if (day == 0) return '$w · Arrival';
+  if (day == d.nights) return '$w · Departure';
+  return w;
+}
+
+String slotName(DaySlot s) => switch (s) {
+  DaySlot.morning => 'Morning',
+  DaySlot.afternoon => 'Afternoon',
+  DaySlot.evening => 'Evening',
+};
+
+/// Step 3: shape each day from what the rate already includes, then add
 /// anything extra. Arrival day has the afternoon and evening, departure day
 /// the morning. Once-per-stay experiences can be picked once.
 class LuxStayCurateScreen extends StatefulWidget {
-  const LuxStayCurateScreen({
-    super.key,
-    required this.stay,
-    required this.suite,
-    required this.checkIn,
-    required this.nights,
-    required this.party,
-    required this.quote,
-  });
+  const LuxStayCurateScreen({super.key, required this.draft});
 
-  final LuxStay stay;
-  final Suite suite;
-  final DateTime checkIn;
-  final int nights;
-  final StayParty party;
-  final StayQuote quote;
+  final StayDraft draft;
 
   @override
   State<LuxStayCurateScreen> createState() => _LuxStayCurateScreenState();
 }
 
 class _LuxStayCurateScreenState extends State<LuxStayCurateScreen> {
-  final _plan = StayPlan();
   int _day = 0;
 
-  int get _days => widget.nights + 1;
+  StayDraft get _d => widget.draft;
+  StayPlan get _plan => _d.plan;
+  int get _days => _d.nights + 1;
 
-  List<DaySlot> _slotsOn(int day) => day == 0
-      ? const [DaySlot.afternoon, DaySlot.evening]
-      : day == _days - 1
-      ? const [DaySlot.morning]
-      : DaySlot.values;
+  /// How many times "Magic touch" has dealt the days, so each is different.
+  int _turn = 0;
 
-  String _dayName(int i) {
-    final d = widget.checkIn.add(Duration(days: i));
-    final w = DateFormat('EEE d').format(d);
-    if (i == 0) return '$w · Arrival';
-    if (i == _days - 1) return '$w · Departure';
-    return w;
+  /// What the last touch did, said under the button.
+  String? _magicNote;
+
+  void _magic() {
+    HapticFeedback.mediumImpact();
+    setState(() {
+      final n = _d.magicTouch(turn: _turn++);
+      _magicNote = n == 0
+          ? 'Every part of your stay is already chosen.'
+          : '$n experience${n == 1 ? '' : 's'} placed across your '
+                '$_days days. Change any of them below.';
+    });
+  }
+
+  void _clear() {
+    HapticFeedback.selectionClick();
+    setState(() {
+      _plan.picks.clear();
+      _plan.placed.clear();
+      _magicNote = null;
+    });
   }
 
   /// Why [e] can't be picked for ([day], [slot]), or null if it can.
   String? _blocked(StayExperience e, int day, DaySlot slot) {
-    if (e.minAge > 0 && widget.party.youngest < e.minAge) {
-      return 'For ${e.minAge} and over';
-    }
+    if (!_d.allows(e)) return 'For ${e.minAge} and over';
     if (e.oncePerStay) {
       for (final MapEntry(key: (d, s), value: id) in _plan.picks.entries) {
         if (id == e.id && !(d == day && s == slot)) {
-          return 'Chosen for ${DateFormat('EEE').format(widget.checkIn.add(Duration(days: d)))}';
+          return 'Chosen for ${DateFormat('EEE').format(_d.checkIn.add(Duration(days: d)))}';
         }
       }
     }
@@ -72,6 +86,8 @@ class _LuxStayCurateScreenState extends State<LuxStayCurateScreen> {
   void _pick(int day, DaySlot slot, String? id) {
     HapticFeedback.selectionClick();
     setState(() {
+      // Chosen by hand from here on, so a later touch leaves it alone.
+      _plan.placed.remove((day, slot));
       if (id == null || _plan.picks[(day, slot)] == id) {
         _plan.picks.remove((day, slot));
       } else {
@@ -80,34 +96,45 @@ class _LuxStayCurateScreenState extends State<LuxStayCurateScreen> {
     });
   }
 
-  double get _extras =>
-      _plan.extrasTotal(widget.stay, widget.party, widget.nights);
-
   @override
   Widget build(BuildContext context) {
-    final s = widget.stay;
+    final s = _d.stay;
+    final b = context.brand;
+    final styles = TextStyles(context);
     final chosen = _plan.picks.length;
     return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        surfaceTintColor: Colors.white,
-        elevation: 0,
-        title: Text(s.name, style: TextStyles(context).heading(fontSize: 20)),
-        centerTitle: true,
-      ),
+      backgroundColor: b.scaffold,
+      appBar: LuxAppBar(title: s.name, subtitle: '${s.place}, ${s.country}'),
       body: ListView(
-        padding: const EdgeInsets.only(bottom: 140),
+        padding: const EdgeInsets.only(top: 18, bottom: 28),
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
-            child: LuxStayHeading(
-              eyebrow: 'Step 2 of 2',
-              title: 'Curate your stay',
-              subtitle:
-                  'Everything here is already in your ${widget.suite.name} '
-                  'rate. Choose how you would like to spend each day; your '
-                  'guide can change it with you at the lodge.',
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const StaySteps(3),
+                const SizedBox(height: 6),
+                Text('Shape your days', style: styles.heading(fontSize: 30)),
+                const SizedBox(height: 4),
+                Text(
+                  'Everything here is already in your ${_d.suite.name} '
+                  'rate. Choose how you would like to spend each day, or '
+                  'leave it open: your guide can change it with you at '
+                  'the lodge.',
+                  style: styles.description().copyWith(
+                    fontSize: 14,
+                    height: 1.45,
+                  ),
+                ),
+                const SizedBox(height: 18),
+                _MagicTouch(
+                  again: _plan.placed.isNotEmpty,
+                  note: _magicNote,
+                  onTap: _magic,
+                  onClear: _plan.picks.isEmpty ? null : _clear,
+                ),
+              ],
             ),
           ),
           const SizedBox(height: 20),
@@ -121,27 +148,47 @@ class _LuxStayCurateScreenState extends State<LuxStayCurateScreen> {
               itemBuilder: (_, i) {
                 final on = i == _day;
                 final n = _plan.picks.keys.where((k) => k.$1 == i).length;
-                return ChoiceChip(
-                  showCheckmark: false,
+                return Semantics(
+                  button: true,
                   selected: on,
-                  onSelected: (_) => setState(() => _day = i),
-                  selectedColor: luxDeep,
-                  backgroundColor: Colors.white,
-                  side: BorderSide(color: on ? luxDeep : LuxColors.border),
-                  label: Text(
-                    n > 0 ? '${_dayName(i)}  ·  $n' : _dayName(i),
-                    style: TextStyle(
-                      color: on ? Colors.white : LuxColors.charcoal,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 13,
+                  label: '${stayDayName(_d, i)}, $n chosen',
+                  child: ExcludeSemantics(
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(22),
+                      onTap: () {
+                        HapticFeedback.selectionClick();
+                        setState(() => _day = i);
+                      },
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 160),
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: on ? b.primary : b.surface,
+                          borderRadius: BorderRadius.circular(22),
+                          border: Border.all(
+                            color: on ? b.primary : b.hairline,
+                          ),
+                        ),
+                        child: Text(
+                          n > 0
+                              ? '${stayDayName(_d, i)}  ·  $n'
+                              : stayDayName(_d, i),
+                          style: styles.regular().copyWith(
+                            color: on ? b.onPrimary : b.text,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 13.5,
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 );
               },
             ),
           ),
-          for (final slot in _slotsOn(_day)) _slotRow(_day, slot),
-          const SizedBox(height: 30),
+          for (final slot in _d.slotsOn(_day)) _slotRow(_day, slot),
+          const SizedBox(height: 34),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24),
             child: Column(
@@ -159,19 +206,21 @@ class _LuxStayCurateScreenState extends State<LuxStayCurateScreen> {
           ),
         ],
       ),
-      bottomNavigationBar: LuxStayFooter(
-        total: usd(widget.quote.total + _extras),
+      bottomNavigationBar: StayBottomBar(
+        title: usd(_d.total),
         sub: chosen == 0
-            ? 'No experiences chosen yet · included'
+            ? 'Days left open · decide at the lodge'
             : '$chosen experience${chosen == 1 ? '' : 's'} chosen · included',
         label: 'Review',
-        onTap: () => _review(context),
+        onTap: () => Get.to(() => LuxStayCheckoutScreen(draft: _d)),
       ),
     );
   }
 
   Widget _slotRow(int day, DaySlot slot) {
-    final options = widget.stay.experiences
+    final b = context.brand;
+    final styles = TextStyles(context);
+    final options = _d.stay.experiences
         .where((e) => e.slots.contains(slot))
         .toList();
     final picked = _plan.picks[(day, slot)];
@@ -190,21 +239,17 @@ class _LuxStayCurateScreenState extends State<LuxStayCurateScreen> {
                     DaySlot.afternoon => Icons.wb_sunny_outlined,
                     DaySlot.evening => Icons.nights_stay_outlined,
                   },
-                  color: LuxColors.gold,
+                  color: b.accentText,
                   size: 20,
                 ),
                 const SizedBox(width: 8),
-                Text(switch (slot) {
-                  DaySlot.morning => 'Morning',
-                  DaySlot.afternoon => 'Afternoon',
-                  DaySlot.evening => 'Evening',
-                }, style: TextStyles(context).heading(fontSize: 22)),
+                Text(slotName(slot), style: styles.heading(fontSize: 23)),
                 const Spacer(),
                 Text(
                   picked == null ? 'At leisure' : 'Included',
-                  style: TextStyles(context).description().copyWith(
+                  style: styles.description().copyWith(
                     fontSize: 12.5,
-                    color: picked == null ? LuxColors.muted : LuxColors.green,
+                    color: picked == null ? b.textSecondary : b.primary,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -213,7 +258,8 @@ class _LuxStayCurateScreenState extends State<LuxStayCurateScreen> {
           ),
           const SizedBox(height: 12),
           SizedBox(
-            height: 196,
+            height:
+                196 * MediaQuery.textScalerOf(context).scale(1).clamp(1, 1.3),
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -222,6 +268,7 @@ class _LuxStayCurateScreenState extends State<LuxStayCurateScreen> {
               itemBuilder: (_, i) {
                 if (i == options.length) {
                   return _LeisureCard(
+                    line: _d.stay.leisure,
                     selected: picked == null,
                     onTap: () => _pick(day, slot, null),
                   );
@@ -243,35 +290,18 @@ class _LuxStayCurateScreenState extends State<LuxStayCurateScreen> {
   }
 
   Widget _extraRow(StayExtra e) {
+    final b = context.brand;
+    final styles = TextStyles(context);
     final n = _plan.extras[e.id] ?? 0;
     final on = n > 0;
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
+      child: StayPanel(
+        selected: on,
         padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: on ? LuxColors.gold : LuxColors.border,
-            width: on ? 1.6 : 1,
-          ),
-        ),
         child: Row(
           children: [
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                color: on ? luxDeep : const Color(0xFFF2F6F4),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                e.icon,
-                color: on ? LuxColors.gold : LuxColors.green,
-                size: 21,
-              ),
-            ),
+            InclusionBadge(e.icon, size: 46),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -279,7 +309,7 @@ class _LuxStayCurateScreenState extends State<LuxStayCurateScreen> {
                 children: [
                   Text(
                     e.title,
-                    style: TextStyles(context).regular().copyWith(
+                    style: styles.regular().copyWith(
                       fontWeight: FontWeight.w600,
                       fontSize: 14.5,
                     ),
@@ -287,17 +317,18 @@ class _LuxStayCurateScreenState extends State<LuxStayCurateScreen> {
                   const SizedBox(height: 2),
                   Text(
                     e.detail,
-                    style: TextStyles(
-                      context,
-                    ).description().copyWith(fontSize: 12.5, height: 1.35),
+                    style: styles.description().copyWith(
+                      fontSize: 12.5,
+                      height: 1.35,
+                    ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     '${usd(e.price)} ${unitLabel(e.unit)}'.trim(),
-                    style: const TextStyle(
-                      color: LuxColors.green,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 13,
+                    style: styles.regular().copyWith(
+                      color: b.primary,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 13.5,
                     ),
                   ),
                 ],
@@ -305,188 +336,25 @@ class _LuxStayCurateScreenState extends State<LuxStayCurateScreen> {
             ),
             const SizedBox(width: 8),
             if (e.maxCount == 1)
-              Switch(
-                value: on,
-                activeTrackColor: LuxColors.green,
-                onChanged: (v) => setState(() {
-                  HapticFeedback.selectionClick();
-                  _plan.extras[e.id] = v ? 1 : 0;
-                }),
+              Semantics(
+                label: 'Add ${e.title}',
+                child: Switch(
+                  value: on,
+                  activeTrackColor: b.primary,
+                  onChanged: (v) => setState(() {
+                    HapticFeedback.selectionClick();
+                    _plan.extras[e.id] = v ? 1 : 0;
+                  }),
+                ),
               )
             else
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  IconButton(
-                    onPressed: n == 0
-                        ? null
-                        : () => setState(() => _plan.extras[e.id] = n - 1),
-                    icon: const Icon(Icons.remove_circle_outline),
-                    color: LuxColors.green,
-                  ),
-                  Text('$n', style: TextStyles(context).heading(fontSize: 18)),
-                  IconButton(
-                    onPressed: n >= e.maxCount
-                        ? null
-                        : () => setState(() => _plan.extras[e.id] = n + 1),
-                    icon: const Icon(Icons.add_circle_outline),
-                    color: LuxColors.green,
-                  ),
-                ],
+              StayStepper(
+                label: e.title,
+                value: n,
+                min: 0,
+                max: e.maxCount,
+                onChanged: (v) => setState(() => _plan.extras[e.id] = v),
               ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  /// The whole stay on one sheet, and the one button that asks for it.
-  void _review(BuildContext context) {
-    HapticFeedback.mediumImpact();
-    final s = widget.stay;
-    final df = DateFormat('EEE d MMM yyyy');
-    final out = widget.checkIn.add(Duration(days: widget.nights));
-    final total = widget.quote.total + _extras;
-    final byId = {for (final e in s.experiences) e.id: e};
-    final lines = <String>[
-      'Hello LuxSav, I would like to reserve ${s.name}.',
-      '${widget.suite.name}, ${df.format(widget.checkIn)} to ${df.format(out)} '
-          '(${widget.nights} nights).',
-      '${widget.party.adults} adult(s)'
-          '${widget.party.childAges.isEmpty ? '' : ', children aged ${widget.party.childAges.join(', ')}'}.',
-      for (var d = 0; d < _days; d++)
-        for (final slot in DaySlot.values)
-          if (_plan.picks[(d, slot)] case final id?)
-            '${_dayName(d)} ${slot.name}: ${byId[id]?.title}',
-      for (final e in s.extras)
-        if ((_plan.extras[e.id] ?? 0) > 0)
-          'Extra: ${e.title} × ${_plan.extras[e.id]}',
-      'Quoted total ${usd(total)}.',
-    ];
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      backgroundColor: luxDeep,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (ctx) => DraggableScrollableSheet(
-        expand: false,
-        initialChildSize: 0.88,
-        maxChildSize: 0.95,
-        builder: (ctx, scroll) => ListView(
-          controller: scroll,
-          padding: EdgeInsets.fromLTRB(
-            24,
-            14,
-            24,
-            24 + MediaQuery.paddingOf(ctx).bottom,
-          ),
-          children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: Colors.white24,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-            const SizedBox(height: 20),
-            const Center(child: GoldRule()),
-            const SizedBox(height: 14),
-            Text(
-              'Your stay at\n${s.name}',
-              textAlign: TextAlign.center,
-              style: TextStyles(ctx)
-                  .heading(fontSize: 32)
-                  .copyWith(color: Colors.white, height: 1.1),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              '${df.format(widget.checkIn)} – ${df.format(out)}',
-              textAlign: TextAlign.center,
-              style: const TextStyle(color: LuxColors.gold, letterSpacing: 0.4),
-            ),
-            const SizedBox(height: 22),
-            _ReviewBlock(
-              title: widget.suite.name,
-              rows: [
-                '${widget.nights} nights · ${widget.party.size} guest${widget.party.size == 1 ? '' : 's'}',
-                if (widget.quote.offer != null)
-                  '${widget.quote.offer!.title} applied',
-                'All meals, house drinks and activities',
-              ],
-            ),
-            for (var d = 0; d < _days; d++)
-              if (_plan.picks.keys.any((k) => k.$1 == d))
-                _ReviewBlock(
-                  title: _dayName(d),
-                  rows: [
-                    for (final slot in DaySlot.values)
-                      if (_plan.picks[(d, slot)] case final id?)
-                        '${slot.name[0].toUpperCase()}${slot.name.substring(1)} · ${byId[id]?.title}',
-                  ],
-                ),
-            if (_extras > 0)
-              _ReviewBlock(
-                title: 'Elevated',
-                rows: [
-                  for (final e in s.extras)
-                    if ((_plan.extras[e.id] ?? 0) > 0)
-                      '${e.title}${(_plan.extras[e.id] ?? 0) > 1 ? ' × ${_plan.extras[e.id]}' : ''}',
-                ],
-              ),
-            const Divider(color: Colors.white24, height: 30),
-            Row(
-              children: [
-                const Expanded(
-                  child: Text(
-                    'Total',
-                    style: TextStyle(color: Colors.white, fontSize: 16),
-                  ),
-                ),
-                Text(
-                  usd(total),
-                  style: TextStyles(
-                    ctx,
-                  ).heading(fontSize: 30).copyWith(color: LuxColors.gold),
-                ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            Text(
-              'Stay ${usd(widget.quote.total)}'
-              '${_extras > 0 ? ' · extras ${usd(_extras)}' : ''}'
-              ' · conservation contribution included',
-              style: const TextStyle(color: Colors.white60, fontSize: 12),
-            ),
-            const SizedBox(height: 22),
-            LuxGoldButton(
-              label: s.sample ? 'Request with a concierge' : 'Confirm & pay',
-              onTap: () => launchUrl(
-                Uri.parse(
-                  'https://wa.me/27646917115?text=${Uri.encodeComponent(lines.join('\n'))}',
-                ),
-                mode: LaunchMode.externalApplication,
-              ),
-            ),
-            const SizedBox(height: 12),
-            Text(
-              s.sample
-                  ? 'This lodge is a design preview. A LuxSav concierge '
-                        'confirms availability with you on WhatsApp; nothing '
-                        'is charged here.'
-                  : 'Free to change your experiences until you arrive.',
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: Colors.white60,
-                fontSize: 12,
-                height: 1.4,
-              ),
-            ),
           ],
         ),
       ),
@@ -494,43 +362,100 @@ class _LuxStayCurateScreenState extends State<LuxStayCurateScreen> {
   }
 }
 
-class _ReviewBlock extends StatelessWidget {
-  const _ReviewBlock({required this.title, required this.rows});
-  final String title;
-  final List<String> rows;
+/// "Magic touch": one tap spreads what the rate includes over the stay.
+/// Tapped again, it deals the days differently.
+class _MagicTouch extends StatelessWidget {
+  const _MagicTouch({
+    required this.again,
+    required this.note,
+    required this.onTap,
+    required this.onClear,
+  });
+
+  /// It has placed something already, so the next tap re-deals.
+  final bool again;
+  final String? note;
+  final VoidCallback onTap;
+
+  /// Null when there is nothing chosen to clear.
+  final VoidCallback? onClear;
 
   @override
-  Widget build(BuildContext context) => Container(
-    margin: const EdgeInsets.only(bottom: 10),
-    padding: const EdgeInsets.all(16),
-    decoration: BoxDecoration(
-      border: Border.all(color: Colors.white24),
-      borderRadius: BorderRadius.circular(14),
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          title,
-          style: const TextStyle(
-            color: LuxColors.gold,
-            fontWeight: FontWeight.w700,
-            fontSize: 13,
-            letterSpacing: 0.6,
+  Widget build(BuildContext context) {
+    final b = context.brand;
+    final styles = TextStyles(context);
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+      decoration: BoxDecoration(
+        color: b.fill,
+        borderRadius: BorderRadius.circular(LuxRadius.card),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            note ??
+                'Not sure where to begin? Let us spread the best of the '
+                    'lodge across your days.',
+            style: styles.regular().copyWith(fontSize: 13.5, height: 1.4),
           ),
-        ),
-        const SizedBox(height: 6),
-        for (final r in rows)
-          Padding(
-            padding: const EdgeInsets.only(top: 3),
-            child: Text(
-              r,
-              style: const TextStyle(color: Colors.white, fontSize: 14.5),
-            ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 10,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Semantics(
+                button: true,
+                label: again ? 'Magic touch, deal again' : 'Magic touch',
+                child: ExcludeSemantics(
+                  child: Material(
+                    color: b.primary,
+                    shape: const StadiumBorder(),
+                    child: InkWell(
+                      customBorder: const StadiumBorder(),
+                      onTap: onTap,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 18,
+                          vertical: 11,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.auto_awesome,
+                              size: 18,
+                              color: LuxColors.gold,
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              'Magic touch',
+                              style: styles.regular().copyWith(
+                                fontSize: 14.5,
+                                fontWeight: FontWeight.w600,
+                                color: b.onPrimary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              if (onClear != null)
+                TextButton(
+                  style: TextButton.styleFrom(foregroundColor: b.textSecondary),
+                  onPressed: onClear,
+                  child: const Text('Clear all'),
+                ),
+            ],
           ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 }
 
 class _ExperienceChoice extends StatelessWidget {
@@ -547,76 +472,87 @@ class _ExperienceChoice extends StatelessWidget {
   final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) => Opacity(
-    opacity: blocked == null ? 1 : 0.45,
-    child: GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        width: 172,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: selected ? LuxColors.gold : Colors.transparent,
-            width: 2.4,
-          ),
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(14),
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              Image.asset(e.photo, fit: BoxFit.cover),
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Colors.transparent,
-                      selected ? const Color(0xF014352A) : Colors.black87,
-                    ],
-                    stops: const [0.3, 1],
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    selected: selected,
+    enabled: blocked == null,
+    label: '${e.title}. ${blocked ?? e.duration}',
+    child: ExcludeSemantics(
+      child: Opacity(
+        opacity: blocked == null ? 1 : 0.45,
+        child: GestureDetector(
+          onTap: onTap,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            width: 172,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(LuxRadius.card),
+              border: Border.all(
+                color: selected ? LuxColors.gold : Colors.transparent,
+                width: 2.4,
+              ),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(LuxRadius.card - 2),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  StayPhoto(e.photo),
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Colors.transparent,
+                          selected ? const Color(0xF514352A) : Colors.black87,
+                        ],
+                        stops: const [0.25, 0.85],
+                      ),
+                    ),
                   ),
-                ),
-              ),
-              Positioned(
-                top: 10,
-                left: 10,
-                child: GoldTag(
-                  selected ? 'Chosen' : 'Included',
-                  filled: selected,
-                ),
-              ),
-              Positioned(
-                left: 12,
-                right: 12,
-                bottom: 12,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      e.title,
-                      maxLines: 2,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 14.5,
-                        height: 1.2,
-                      ),
+                  Positioned(
+                    top: 10,
+                    left: 10,
+                    child: GoldTag(
+                      selected ? 'Chosen' : 'Included',
+                      filled: selected,
                     ),
-                    const SizedBox(height: 3),
-                    Text(
-                      blocked ?? e.duration,
-                      style: const TextStyle(
-                        color: Colors.white70,
-                        fontSize: 12,
-                      ),
+                  ),
+                  Positioned(
+                    left: 12,
+                    right: 12,
+                    bottom: 12,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          e.title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 14.5,
+                            height: 1.2,
+                          ),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          blocked ?? e.duration,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 12.5,
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),
@@ -625,52 +561,71 @@ class _ExperienceChoice extends StatelessWidget {
 }
 
 class _LeisureCard extends StatelessWidget {
-  const _LeisureCard({required this.selected, required this.onTap});
+  const _LeisureCard({
+    required this.line,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String line;
   final bool selected;
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => GestureDetector(
-    onTap: onTap,
-    child: AnimatedContainer(
-      duration: const Duration(milliseconds: 180),
-      width: 140,
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: selected ? luxDeep : const Color(0xFFF2F6F4),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: selected ? LuxColors.gold : Colors.transparent,
-          width: 2.4,
+  Widget build(BuildContext context) {
+    final b = context.brand;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: 'At leisure. $line',
+      child: ExcludeSemantics(
+        child: GestureDetector(
+          onTap: onTap,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            width: 148,
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: selected ? luxDeep : b.fill,
+              borderRadius: BorderRadius.circular(LuxRadius.card),
+              border: Border.all(
+                color: selected ? LuxColors.gold : Colors.transparent,
+                width: 2.4,
+              ),
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  Icons.self_improvement_outlined,
+                  color: selected ? LuxColors.gold : b.accentText,
+                  size: 28,
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  'At leisure',
+                  style: TextStyle(
+                    color: selected ? Colors.white : b.text,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  line,
+                  textAlign: TextAlign.center,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: selected ? Colors.white : b.textSecondary,
+                    fontSize: 12.5,
+                    height: 1.3,
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            Icons.pool_outlined,
-            color: selected ? LuxColors.gold : LuxColors.green,
-            size: 28,
-          ),
-          const SizedBox(height: 10),
-          Text(
-            'At leisure',
-            style: TextStyle(
-              color: selected ? Colors.white : LuxColors.charcoal,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            'Pool, spa, your deck',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: selected ? Colors.white70 : LuxColors.muted,
-              fontSize: 12,
-            ),
-          ),
-        ],
-      ),
-    ),
-  );
+    );
+  }
 }

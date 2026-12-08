@@ -58,7 +58,7 @@ class TanovaController extends GetxController {
   Destination? destination;
   String query = '';
   Party party = defaultParty();
-  double budget = 2000;
+  double budget = 1000;
   DateTimeRange? dateRange;
   DateTime? day;
   DayWindow? dayWindow = anyTime;

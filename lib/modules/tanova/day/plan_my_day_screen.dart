@@ -16,6 +16,7 @@ import 'package:luxsav_companion/logic/controllers/account_controller.dart';
 import 'package:luxsav_companion/logic/controllers/currency_controller.dart';
 import 'package:luxsav_companion/logic/controllers/near_you_controller.dart';
 import 'package:luxsav_companion/models/traveller.dart';
+import 'package:luxsav_companion/modules/today/near_you_card.dart';
 import 'package:luxsav_companion/modules/today/near_you_text.dart';
 import 'package:luxsav_companion/modules/tanova/day/day_building_screen.dart';
 import 'package:luxsav_companion/modules/tanova/day/day_text.dart';
@@ -59,7 +60,9 @@ class _PlanMyDay extends StatefulWidget {
 }
 
 class _PlanMyDayState extends State<_PlanMyDay> {
-  late final NearYouController _near = Get.find<NearYouController>();
+  late final NearYouController _near = Get.isRegistered<NearYouController>()
+      ? Get.find<NearYouController>()
+      : Get.put(NearYouController(), permanent: true);
   final _budget = TextEditingController();
 
   late bool _tomorrow;
@@ -162,8 +165,14 @@ class _PlanMyDayState extends State<_PlanMyDay> {
     );
   }
 
+  /// Redrawn when the place or its weather arrives (or is chosen here).
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => GetBuilder<NearYouController>(
+    init: _near,
+    builder: (_) => _page(context),
+  );
+
+  Widget _page(BuildContext context) {
     final b = context.brand;
     final dest = _near.destination;
     final wx = _near.weather;
@@ -259,16 +268,65 @@ class _PlanMyDayState extends State<_PlanMyDay> {
     );
   }
 
-  Widget _unavailable(BuildContext context) => Center(
-    child: Padding(
-      padding: const EdgeInsets.all(32),
-      child: Text(
-        Loc.alized.dp_no_weather,
-        textAlign: TextAlign.center,
-        style: TextStyles(context).description(),
+  /// No place, or no forecast for it: say which, and offer the way on.
+  /// Never a page with nothing to do on it.
+  Widget _unavailable(BuildContext context) {
+    final b = context.brand;
+    final status = _near.status;
+    if (status == NearYouStatus.idle || status == NearYouStatus.loading) {
+      return Center(child: CircularProgressIndicator(color: b.primary));
+    }
+    final dest = _near.destination;
+    final noPlace = dest == null;
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              noPlace ? Icons.place_outlined : Icons.wb_sunny_outlined,
+              size: 40,
+              color: b.accentText,
+            ),
+            const SizedBox(height: 14),
+            Text(
+              noPlace
+                  ? Loc.alized.pmd_place_title
+                  : Loc.alized.pmd_weather_title,
+              textAlign: TextAlign.center,
+              style: TextStyles(context).heading(fontSize: 26),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              noPlace
+                  ? Loc.alized.pmd_place_body
+                  : Loc.alized.pmd_weather_body(dest.name),
+              textAlign: TextAlign.center,
+              style: TextStyles(
+                context,
+              ).description().copyWith(fontSize: 14.5, height: 1.45),
+            ),
+            const SizedBox(height: 24),
+            CommonButton(
+              buttonText: noPlace
+                  ? Loc.alized.nu_use_location
+                  : Loc.alized.nu_try_again,
+              onTap: noPlace ? _near.useMyLocation : () => _near.load(),
+            ),
+            const SizedBox(height: 12),
+            CommonButton(
+              isOutlined: true,
+              buttonText: noPlace
+                  ? Loc.alized.home_pick_place
+                  : Loc.alized.pmd_other_place,
+              onTap: () => showPlacePicker(context, _near),
+            ),
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 
   Widget _label(BuildContext context, String text) => Padding(
     padding: const EdgeInsets.only(bottom: 8),

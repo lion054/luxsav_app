@@ -1371,8 +1371,8 @@ abstract class AppLocalizations {
   /// No description provided for @no_destination_match.
   ///
   /// In en, this message translates to:
-  /// **'No LuxSav destination matches that search.'**
-  String get no_destination_match;
+  /// **'No destination matches “{query}”.'**
+  String no_destination_match(String query);
 
   /// No description provided for @travellers_label.
   ///
@@ -1479,7 +1479,7 @@ abstract class AppLocalizations {
   /// No description provided for @search_hint.
   ///
   /// In en, this message translates to:
-  /// **'Search places, stays, activities'**
+  /// **'Search places, stays, activities…'**
   String get search_hint;
 
   /// No description provided for @browse_by_service.
@@ -7553,6 +7553,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not part of the total above. Paid at pick-up and returned when the car comes back as it left.'**
   String get deposit_short;
+
+  /// No description provided for @home_far_sub.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a place to see what is on there today'**
+  String get home_far_sub;
+
+  /// No description provided for @home_pick_place.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a place'**
+  String get home_pick_place;
+
+  /// No description provided for @home_open_now.
+  ///
+  /// In en, this message translates to:
+  /// **'Open now'**
+  String get home_open_now;
+
+  /// No description provided for @home_none_open.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here is open right now.'**
+  String get home_none_open;
+
+  /// No description provided for @home_tonight_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Tonight'**
+  String get home_tonight_title;
+
+  /// No description provided for @home_tonight_sub.
+  ///
+  /// In en, this message translates to:
+  /// **'Golden hour first, then a table'**
+  String get home_tonight_sub;
+
+  /// No description provided for @home_tonight_then.
+  ///
+  /// In en, this message translates to:
+  /// **'Then dinner'**
+  String get home_tonight_then;
+
+  /// No description provided for @occasion_book.
+  ///
+  /// In en, this message translates to:
+  /// **'Book tickets'**
+  String get occasion_book;
+
+  /// No description provided for @club_benefit_discounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Qualify for more discounts'**
+  String get club_benefit_discounts;
+
+  /// No description provided for @club_benefit_trips_sub.
+  ///
+  /// In en, this message translates to:
+  /// **'Build as many trips as you like'**
+  String get club_benefit_trips_sub;
+
+  /// No description provided for @club_benefit_days_sub.
+  ///
+  /// In en, this message translates to:
+  /// **'A new day, any day'**
+  String get club_benefit_days_sub;
+
+  /// No description provided for @club_benefit_discounts_sub.
+  ///
+  /// In en, this message translates to:
+  /// **'Members\' offers on stays and experiences'**
+  String get club_benefit_discounts_sub;
+
+  /// No description provided for @pmd_place_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Where shall we plan your day?'**
+  String get pmd_place_title;
+
+  /// No description provided for @pmd_place_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Use your location or choose a place, and Tanova plans today around its weather.'**
+  String get pmd_place_body;
+
+  /// No description provided for @pmd_weather_title.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn’t get the weather'**
+  String get pmd_weather_title;
+
+  /// No description provided for @pmd_weather_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan my day needs today’s forecast for {city}. Check your connection and try again.'**
+  String pmd_weather_body(String city);
+
+  /// No description provided for @pmd_other_place.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose another place'**
+  String get pmd_other_place;
+
+  /// No description provided for @search_destinations_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search destinations…'**
+  String get search_destinations_hint;
 }
 
 class _AppLocalizationsDelegate

@@ -44,6 +44,10 @@ class _TanovaScreenState extends State<TanovaScreen> {
   final _budgetController = TextEditingController();
   final _budgetFocus = FocusNode();
 
+  /// What is typed over the destinations, to find one among many.
+  final _placeSearch = TextEditingController();
+  String _placeQuery = '';
+
   @override
   void initState() {
     final c = Get.put(TanovaController(), permanent: true);
@@ -67,6 +71,7 @@ class _TanovaScreenState extends State<TanovaScreen> {
   void dispose() {
     _budgetFocus.dispose();
     _budgetController.dispose();
+    _placeSearch.dispose();
     super.dispose();
   }
 
@@ -200,24 +205,94 @@ class _TanovaScreenState extends State<TanovaScreen> {
     child: Text(text, style: TextStyles(context).bold().copyWith(fontSize: 15)),
   );
 
-  /// The places, as photos: pick one. People choose from what they see.
+  /// The places, as photos: pick one. People choose from what they see;
+  /// with many to choose from, a name or a country typed above narrows them.
+  /// The one chosen stays in the row whatever is typed.
   Widget _destinationPicker(BuildContext context, TanovaController c) {
-    final places = Catalogue.destinations;
-    return SizedBox(
-      height: 172,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        clipBehavior: Clip.none,
-        itemCount: places.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 10),
-        itemBuilder: (_, i) => _DestinationTile(
-          destination: places[i],
-          selected: c.destination?.id == places[i].id,
-          onTap: () => c.destination?.id == places[i].id
-              ? c.clearDestination()
-              : c.pickDestination(places[i]),
+    final b = context.brand;
+    final q = _placeQuery.trim().toLowerCase();
+    final places = [
+      for (final d in Catalogue.destinations)
+        if (q.isEmpty ||
+            d.id == c.destination?.id ||
+            d.name.toLowerCase().contains(q) ||
+            d.country.toLowerCase().contains(q))
+          d,
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          height: 46,
+          padding: const EdgeInsets.only(left: 12, right: 2),
+          decoration: BoxDecoration(
+            color: b.surface,
+            borderRadius: BorderRadius.circular(LuxRadius.card),
+            border: b.hairlineBorder,
+          ),
+          child: Row(
+            children: [
+              Icon(Icons.search, size: 20, color: b.textSecondary),
+              const SizedBox(width: 8),
+              Expanded(
+                child: TextField(
+                  controller: _placeSearch,
+                  textInputAction: TextInputAction.search,
+                  onChanged: (v) => setState(() => _placeQuery = v),
+                  style: TextStyles(context).regular().copyWith(fontSize: 15),
+                  decoration: InputDecoration(
+                    border: InputBorder.none,
+                    isCollapsed: true,
+                    hintText: Loc.alized.search_destinations_hint,
+                    hintStyle: TextStyles(
+                      context,
+                    ).description().copyWith(fontSize: 15),
+                  ),
+                ),
+              ),
+              if (_placeQuery.isNotEmpty)
+                IconButton(
+                  tooltip: MaterialLocalizations.of(
+                    context,
+                  ).deleteButtonTooltip,
+                  icon: Icon(Icons.close_rounded, color: b.textSecondary),
+                  onPressed: () => setState(() {
+                    _placeSearch.clear();
+                    _placeQuery = '';
+                  }),
+                )
+              else
+                const SizedBox(width: 10),
+            ],
+          ),
         ),
-      ),
+        const SizedBox(height: 12),
+        if (places.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 18),
+            child: Text(
+              Loc.alized.no_destination_match(_placeQuery.trim()),
+              style: TextStyles(context).description().copyWith(fontSize: 14),
+            ),
+          )
+        else
+          SizedBox(
+            height: 172,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              clipBehavior: Clip.none,
+              itemCount: places.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 10),
+              itemBuilder: (_, i) => _DestinationTile(
+                destination: places[i],
+                selected: c.destination?.id == places[i].id,
+                onTap: () => c.destination?.id == places[i].id
+                    ? c.clearDestination()
+                    : c.pickDestination(places[i]),
+              ),
+            ),
+          ),
+      ],
     );
   }
 

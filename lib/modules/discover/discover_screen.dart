@@ -2,6 +2,7 @@ import 'package:luxsav_companion/widgets/adaptive_image.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:luxsav_companion/modules/luxstay/luxstay_feature.dart';
+import 'package:luxsav_companion/modules/luxstay/luxstays_screen.dart';
 import 'package:luxsav_companion/constants/luxsav_brand.dart';
 import 'package:luxsav_companion/constants/text_styles.dart';
 import 'package:luxsav_companion/constants/themes.dart';
@@ -33,6 +34,10 @@ class DiscoverScreen extends StatefulWidget {
 }
 
 class _DiscoverScreenState extends State<DiscoverScreen> {
+  /// This visit's own shuffle: the countries and the rows under them come
+  /// up in a new order every time Discover is opened.
+  final _visit = Catalogue.freshSalt();
+
   @override
   void initState() {
     widget.animationController.forward();
@@ -41,16 +46,16 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final countries = Catalogue.shuffled(Catalogue.countries, 5);
+    final countries = Catalogue.shuffled(Catalogue.countries, 5 + _visit);
     final packages = Catalogue.shuffled(
       Catalogue.services(category: ServiceCategory.package),
-      9,
+      9 + _visit,
     ).take(10).toList();
     final events = Catalogue.shuffled(
       Catalogue.services(
         category: ServiceCategory.event,
       ).where((e) => (e.image ?? '').isNotEmpty),
-      4,
+      4 + _visit,
     ).take(10).toList();
 
     return BottomTopMoveAnimationView(
@@ -213,23 +218,44 @@ class _CategoryRail extends StatelessWidget {
   const _CategoryRail();
 
   @override
-  Widget build(BuildContext context) => SizedBox(
-    height: LuxCarousel.scaled(context, 106, text: 50),
-    child: ListView.separated(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: 24),
-      itemCount: Catalogue.shownCategories().length,
-      separatorBuilder: (_, _) => const SizedBox(width: 18),
-      itemBuilder: (_, i) =>
-          _CategoryCircle(category: Catalogue.shownCategories()[i]),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final categories = Catalogue.shownCategories();
+    // LuxStays sits with the kinds of listing, after them.
+    final luxStays = LuxStaysFeature.stays.isNotEmpty;
+    return SizedBox(
+      height: LuxCarousel.scaled(context, 106, text: 50),
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 24),
+        itemCount: categories.length + (luxStays ? 1 : 0),
+        separatorBuilder: (_, _) => const SizedBox(width: 18),
+        itemBuilder: (_, i) => i < categories.length
+            ? _CategoryCircle(
+                icon: ServiceLabels.icon(categories[i]),
+                label: ServiceLabels.category(categories[i]),
+                onTap: () =>
+                    Get.to(() => ServiceListScreen(category: categories[i])),
+              )
+            : const _CategoryCircle(
+                icon: Icons.villa_outlined,
+                label: 'LuxStays',
+                onTap: LuxStaysScreen.open,
+              ),
+      ),
+    );
+  }
 }
 
 class _CategoryCircle extends StatelessWidget {
-  const _CategoryCircle({required this.category});
+  const _CategoryCircle({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
 
-  final ServiceCategory category;
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -238,7 +264,7 @@ class _CategoryCircle extends StatelessWidget {
         : LuxColors.darkSurface;
     return InkWell(
       borderRadius: BorderRadius.circular(40),
-      onTap: () => Get.to(() => ServiceListScreen(category: category)),
+      onTap: onTap,
       child: SizedBox(
         width: 78,
         child: Column(
@@ -247,15 +273,11 @@ class _CategoryCircle extends StatelessWidget {
               width: 62,
               height: 62,
               decoration: BoxDecoration(color: iconBg, shape: BoxShape.circle),
-              child: Icon(
-                ServiceLabels.icon(category),
-                color: AppTheme.accentTextColor,
-                size: 26,
-              ),
+              child: Icon(icon, color: AppTheme.accentTextColor, size: 26),
             ),
             const SizedBox(height: 8),
             Text(
-              ServiceLabels.category(category),
+              label,
               textAlign: TextAlign.center,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,

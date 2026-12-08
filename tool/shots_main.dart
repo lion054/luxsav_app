@@ -6,11 +6,18 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:luxsav_companion/modules/luxstay/luxstay_checkout_screen.dart';
 import 'package:luxsav_companion/modules/luxstay/luxstay_curate_screen.dart';
 import 'package:luxsav_companion/modules/luxstay/luxstay_model.dart';
+import 'package:luxsav_companion/modules/luxstay/luxstay_model.dart'
+    as lux
+    show DaySlot;
 import 'package:luxsav_companion/modules/luxstay/luxstay_reserve_screen.dart';
 import 'package:luxsav_companion/modules/luxstay/luxstay_sample.dart';
+import 'package:luxsav_companion/modules/luxstay/luxstay_occasion_screen.dart';
 import 'package:luxsav_companion/modules/luxstay/luxstay_screen.dart';
+import 'package:luxsav_companion/modules/luxstay/luxstay_suite_screen.dart';
+import 'package:luxsav_companion/modules/luxstay/luxstays_screen.dart';
 import 'package:luxsav_companion/modules/club/luxury_club_sheet.dart';
 import 'package:luxsav_companion/services/luxury_club.dart';
 import 'package:luxsav_companion/modules/today/restaurant_sheet.dart';
@@ -336,25 +343,22 @@ Widget _page(String page, Destination dest, DateTime placeNow) {
         plan: options.first.plan,
         day: DayContext(weather: wx, placeNow: placeNow, me: dest.location),
       );
+    case 'luxstays':
+      return const LuxStaysScreen();
     case 'luxstay':
-      return const LuxStayScreen(stay: LuxStaySample.kalunda);
+      return LuxStayScreen(stay: _lodge());
+    case 'luxsuite':
+      return LuxSuiteScreen(stay: _lodge(), suite: _lodge().suites.first);
     case 'luxreserve':
-      return const LuxStayReserveScreen(stay: LuxStaySample.kalunda);
+      return LuxStayReserveScreen(stay: _lodge());
+    case 'luxoccasion':
+      return LuxStayOccasionScreen(draft: _stayDraft());
     case 'luxcurate':
-      return LuxStayCurateScreen(
-        stay: LuxStaySample.kalunda,
-        suite: LuxStaySample.kalunda.suites.first,
-        checkIn: DateTime(2027, 2, 12),
-        nights: 3,
-        party: const StayParty(),
-        quote: StayQuote.of(
-          LuxStaySample.kalunda,
-          LuxStaySample.kalunda.suites.first,
-          DateTime(2027, 2, 12),
-          3,
-          const StayParty(),
-        ),
-      );
+      return LuxStayCurateScreen(draft: _stayDraft());
+    case 'luxcheckout':
+      return LuxStayCheckoutScreen(draft: _stayDraft(filled: true));
+    case 'luxrequested':
+      return LuxStayRequestedScreen(draft: _stayDraft(filled: true));
     case 'club':
       return const Scaffold(
         backgroundColor: Colors.black54,
@@ -462,6 +466,44 @@ Widget _page(String page, Destination dest, DateTime placeNow) {
     default:
       return tab(ShellTab.home);
   }
+}
+
+/// The template lodge named by ?lodge= (its id without "sample-"), or the
+/// first one.
+LuxStay _lodge() {
+  final id = Uri.base.queryParameters['lodge'];
+  return LuxStaySample.all.firstWhere(
+    (s) => s.id == 'sample-$id',
+    orElse: () => LuxStaySample.kalunda,
+  );
+}
+
+/// A stay part-way through the booking path; [filled] has an occasion, a
+/// few days chosen and an extra, as the last steps would see it.
+StayDraft _stayDraft({bool filled = false}) {
+  final stay = _lodge();
+  final draft = StayDraft(
+    stay: stay,
+    suite: stay.suites.first,
+    checkIn: DateTime(2027, 2, 12),
+    nights: 3,
+    party: const StayParty(),
+  );
+  if (filled) {
+    draft
+      ..occasion = StayOccasion.honeymoon
+      ..note = 'One of us is vegetarian.';
+    final afternoon = stay.experiences
+        .where((e) => e.slots.contains(lux.DaySlot.afternoon))
+        .first;
+    final morning = stay.experiences
+        .where((e) => e.slots.contains(lux.DaySlot.morning))
+        .first;
+    draft.plan.picks[(0, lux.DaySlot.afternoon)] = afternoon.id;
+    draft.plan.picks[(1, lux.DaySlot.morning)] = morning.id;
+    draft.plan.extras[stay.extras.last.id] = 1;
+  }
+  return draft;
 }
 
 /// Opens a sheet as soon as the page is up.

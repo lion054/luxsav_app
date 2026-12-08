@@ -673,8 +673,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get search_destination_hint => 'Search a destination';
 
   @override
-  String get no_destination_match =>
-      'No LuxSav destination matches that search.';
+  String no_destination_match(String query) {
+    return 'No destination matches “$query”.';
+  }
 
   @override
   String get travellers_label => 'Travellers';
@@ -731,7 +732,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get my_account => 'My Account';
 
   @override
-  String get search_hint => 'Search places, stays, activities';
+  String get search_hint => 'Search places, stays, activities…';
 
   @override
   String get browse_by_service => 'Browse by service';
@@ -4464,4 +4465,62 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get deposit_short =>
       'Not part of the total above. Paid at pick-up and returned when the car comes back as it left.';
+
+  @override
+  String get home_far_sub => 'Choose a place to see what is on there today';
+
+  @override
+  String get home_pick_place => 'Choose a place';
+
+  @override
+  String get home_open_now => 'Open now';
+
+  @override
+  String get home_none_open => 'Nothing here is open right now.';
+
+  @override
+  String get home_tonight_title => 'Tonight';
+
+  @override
+  String get home_tonight_sub => 'Golden hour first, then a table';
+
+  @override
+  String get home_tonight_then => 'Then dinner';
+
+  @override
+  String get occasion_book => 'Book tickets';
+
+  @override
+  String get club_benefit_discounts => 'Qualify for more discounts';
+
+  @override
+  String get club_benefit_trips_sub => 'Build as many trips as you like';
+
+  @override
+  String get club_benefit_days_sub => 'A new day, any day';
+
+  @override
+  String get club_benefit_discounts_sub =>
+      'Members\' offers on stays and experiences';
+
+  @override
+  String get pmd_place_title => 'Where shall we plan your day?';
+
+  @override
+  String get pmd_place_body =>
+      'Use your location or choose a place, and Tanova plans today around its weather.';
+
+  @override
+  String get pmd_weather_title => 'We couldn’t get the weather';
+
+  @override
+  String pmd_weather_body(String city) {
+    return 'Plan my day needs today’s forecast for $city. Check your connection and try again.';
+  }
+
+  @override
+  String get pmd_other_place => 'Choose another place';
+
+  @override
+  String get search_destinations_hint => 'Search destinations…';
 }

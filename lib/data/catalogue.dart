@@ -1173,34 +1173,67 @@ class Catalogue {
       s.durationHours != null &&
       s.durationHours! > 6;
 
-  /// Home's experiences or day trips: random, with about 60% where the
-  /// traveller is now ([hereId]) when there are enough there, the rest from
-  /// elsewhere, mixed together. Only photographed ones.
+  /// A number for one visit to a page, added to the salts of its rows, so
+  /// each visit brings them up in a new order while the page itself holds
+  /// still under the traveller.
+  static int freshSalt() => Random().nextInt(1 << 30);
+
+  /// Up to [limit] of [items] in a random order that puts the traveller
+  /// first: about 60% from where they are now ([hereId]), then the rest of
+  /// that country, then everywhere else. With no place known it is simply
+  /// random.
+  static List<ServiceItem> localMix(
+    Iterable<ServiceItem> items, {
+    int? hereId,
+    int salt = 0,
+    int limit = 10,
+  }) {
+    final all = shuffled(items, salt);
+    if (hereId == null) return all.take(limit).toList();
+    final country = _destinations
+        .where((d) => d.id == hereId)
+        .firstOrNull
+        ?.country;
+    final here = <ServiceItem>[];
+    final near = <ServiceItem>[];
+    final away = <ServiceItem>[];
+    for (final s in all) {
+      if (s.destinationId == hereId) {
+        here.add(s);
+      } else if (country != null && s.destination.country == country) {
+        near.add(s);
+      } else {
+        away.add(s);
+      }
+    }
+    final lead = here.take((limit * 0.6).round()).toList();
+    // Not enough elsewhere: the rest of what is here fills the row.
+    return [
+      ...lead,
+      ...near,
+      ...away,
+      ...here.skip(lead.length),
+    ].take(limit).toList();
+  }
+
+  /// Home's experiences or day trips: random, the traveller's own place
+  /// first (about 60% when there are enough there), then its country, then
+  /// elsewhere. Only photographed ones. [salt] changes the order per visit.
   static List<ServiceItem> homeMix({
     required bool dayTrips,
     int? hereId,
     int limit = 10,
-  }) {
-    final pool = _services
-        .where(
-          (s) =>
-              (dayTrips ? isDayTrip(s) : isExperience(s)) &&
-              (s.image ?? '').isNotEmpty,
-        )
-        .toList();
-    final salt = dayTrips ? 7 : 3;
-    if (hereId == null) return shuffled(pool, salt).take(limit).toList();
-    final here = shuffled(pool.where((s) => s.destinationId == hereId), salt);
-    final away = shuffled(pool.where((s) => s.destinationId != hereId), salt);
-    final wantHere = (limit * 0.6).round();
-    final takeHere = here.take(wantHere).toList();
-    final takeAway = away.take(limit - takeHere.length).toList();
-    // Not enough elsewhere: fill from here.
-    final more = here
-        .skip(takeHere.length)
-        .take(limit - takeHere.length - takeAway.length);
-    return shuffled([...takeHere, ...more, ...takeAway], salt + 1);
-  }
+    int salt = 0,
+  }) => localMix(
+    _services.where(
+      (s) =>
+          (dayTrips ? isDayTrip(s) : isExperience(s)) &&
+          (s.image ?? '').isNotEmpty,
+    ),
+    hereId: hereId,
+    salt: salt + (dayTrips ? 7 : 3),
+    limit: limit,
+  );
 
   /// Stay packages for Today: a random ten that stays the same all day (so
   /// the list doesn't reshuffle under the traveller), with the ones matching

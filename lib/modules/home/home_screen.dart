@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
 import 'package:luxsav_companion/constants/brand_tokens.dart';
 import 'package:luxsav_companion/constants/localfiles.dart';
 import 'package:luxsav_companion/constants/luxsav_brand.dart';
@@ -39,10 +39,10 @@ import 'package:luxsav_companion/widgets/adaptive_image.dart';
 import 'package:luxsav_companion/widgets/bottom_top_move_animation_view.dart';
 import 'package:luxsav_companion/widgets/lux_logo.dart';
 import 'package:luxsav_companion/widgets/lux_ui.dart';
+import 'package:luxsav_companion/widgets/morph_app_bar.dart';
 import 'package:luxsav_companion/widgets/tanova_brand.dart';
 import 'package:luxsav_companion/widgets/tap_effect.dart';
 import 'package:luxsav_companion/widgets/trip_card.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 /// Home: the first thing a traveller sees, and a reason to open the app every day.
 ///
@@ -70,6 +70,25 @@ class _HomeScreenState extends State<HomeScreen> {
   /// Where the "Day trips" quick action glides the page to.
   final _dayTripsKey = GlobalKey();
 
+  /// This visit's own shuffle: every row comes up in a new order each time
+  /// Home is opened, and holds still while it is on screen.
+  final _visit = Catalogue.freshSalt();
+
+  final _scroll = ScrollController();
+
+  /// The page has begun to scroll, so the logo and the bell, which stay at
+  /// the top, sit on a solid bar instead of over the photograph.
+  final _barSolid = ValueNotifier<bool>(false);
+
+  /// How far the page scrolls before the bar turns solid: just before the
+  /// greeting and headline would pass under the logo.
+  static const _fold = 36.0;
+
+  void _onScroll() {
+    final solid = _scroll.offset > _fold;
+    if (solid != _barSolid.value) _barSolid.value = solid;
+  }
+
   void _toDayTrips() {
     final c = _dayTripsKey.currentContext;
     if (c == null) return;
@@ -94,6 +113,8 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void dispose() {
     Catalogue.revision.removeListener(_onCatalogueChanged);
+    _scroll.dispose();
+    _barSolid.dispose();
     super.dispose();
   }
 
@@ -101,6 +122,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     widget.animationController.forward();
     super.initState();
+    _scroll.addListener(_onScroll);
     Catalogue.revision.addListener(_onCatalogueChanged);
     // Where they are, found before the hero below starts listening for it: a
     // load that begins mid-build would update a listener that is building.
@@ -141,22 +163,37 @@ class _HomeScreenState extends State<HomeScreen> {
                   : null;
               return ColoredBox(
                 color: AppTheme.backgroundColor,
-                child: CustomScrollView(
-                  slivers: [
-                    SliverToBoxAdapter(
-                      child: _Hero(
-                        greeting: first == null
-                            ? _greeting
-                            : '$_greeting, $first',
-                        photo: _photo,
-                        unread: n.unread > 0,
-                        onDayTrips: _toDayTrips,
-                      ),
+                child: Stack(
+                  children: [
+                    CustomScrollView(
+                      controller: _scroll,
+                      slivers: [
+                        SliverToBoxAdapter(
+                          child: _Hero(
+                            greeting: first == null
+                                ? _greeting
+                                : '$_greeting, $first',
+                            photo: _photo,
+                            onDayTrips: _toDayTrips,
+                          ),
+                        ),
+                        // Redrawn once the app knows where the traveller is, for the 60% near them.
+                        SliverToBoxAdapter(
+                          child: GetBuilder<NearYouController>(
+                            builder: (_) => _content(context, account),
+                          ),
+                        ),
+                      ],
                     ),
-                    // Redrawn once the app knows where the traveller is, for the 60% near them.
-                    SliverToBoxAdapter(
-                      child: GetBuilder<NearYouController>(
-                        builder: (_) => _content(context, account),
+                    // The logo and the bell stay put while the page scrolls.
+                    Positioned(
+                      top: 0,
+                      left: 0,
+                      right: 0,
+                      child: ValueListenableBuilder<bool>(
+                        valueListenable: _barSolid,
+                        builder: (_, solid, _) =>
+                            _TopBar(solid: solid, unread: n.unread > 0),
                       ),
                     ),
                   ],
@@ -170,19 +207,28 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _content(BuildContext context, AccountController account) {
-    final destinations = Catalogue.destinations
-        .where((d) => (d.image ?? '').isNotEmpty)
-        .toList();
+    final destinations = Catalogue.shuffled(
+      Catalogue.destinations.where((d) => (d.image ?? '').isNotEmpty),
+      13 + _visit,
+    );
     // Experiences (under five hours) and day trips (over six): random each
     // time the app opens, about 60% where the traveller is now.
     final here = Get.isRegistered<NearYouController>()
         ? Get.find<NearYouController>().destination?.id
         : null;
-    final experiences = Catalogue.homeMix(dayTrips: false, hereId: here);
-    final dayTrips = Catalogue.homeMix(dayTrips: true, hereId: here);
-    final journeys = _shelf(ServiceCategory.package, here, 1);
-    final stays = _shelf(ServiceCategory.stay, here, 2);
-    final events = _shelf(ServiceCategory.event, here, 4);
+    final experiences = Catalogue.homeMix(
+      dayTrips: false,
+      hereId: here,
+      salt: _visit,
+    );
+    final dayTrips = Catalogue.homeMix(
+      dayTrips: true,
+      hereId: here,
+      salt: _visit,
+    );
+    final journeys = _shelf(ServiceCategory.package, here, 1 + _visit);
+    final stays = _shelf(ServiceCategory.stay, here, 2 + _visit);
+    final events = _shelf(ServiceCategory.event, here, 4 + _visit);
     Widget rise(int i, Widget child) => FadeSlideIn(
       delay: Duration(milliseconds: 80 * i),
       child: child,
@@ -214,6 +260,9 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           rise(0, const _NearYouSection()),
           rise(1, const _ClubsNearBlock()),
+          // What the day itself brings, before anything to browse.
+          const OccasionBanner(padding: EdgeInsets.only(top: 26)),
+          _GettingAround(hereId: here),
           if (dayTrips.isNotEmpty)
             rise(
               2,
@@ -277,7 +326,6 @@ class _HomeScreenState extends State<HomeScreen> {
               items: stays,
               category: ServiceCategory.stay,
             ),
-          _GettingAround(hereId: here),
           if (experiences.isNotEmpty) ...[
             _SectionTitle(
               eyebrow: Loc.alized.home_eb_experiences,
@@ -305,12 +353,9 @@ class _HomeScreenState extends State<HomeScreen> {
               items: events,
               category: ServiceCategory.event,
             ),
-          _WhereToEat(hereId: here),
+          _WhereToEat(hereId: here, salt: _visit),
           const _ClubBanner(),
-          const SizedBox(height: 26),
-          const OccasionBanner(),
-          const _ConciergeCard(),
-          const SizedBox(height: 28),
+          const SizedBox(height: 32),
           const Center(child: PoweredByTanova()),
         ],
       ),
@@ -318,22 +363,17 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
-/// Up to ten photographed listings of [category], about 60% from where the
-/// traveller is now; random for the session, like the rows above them.
-List<ServiceItem> _shelf(ServiceCategory category, int? hereId, int salt) {
-  final pool = Catalogue.services(
-    category: category,
-  ).where((s) => (s.image ?? '').isNotEmpty).toList();
-  final here = Catalogue.shuffled(
-    pool.where((s) => s.destinationId == hereId),
-    salt,
-  );
-  final away = Catalogue.shuffled(
-    pool.where((s) => s.destinationId != hereId),
-    salt,
-  );
-  return [...here.take(6), ...away, ...here.skip(6)].take(10).toList();
-}
+/// Up to ten photographed listings of [category]: the traveller's own place
+/// first (about 60%), then its country, then elsewhere; random for the
+/// visit, like the rows above them.
+List<ServiceItem> _shelf(ServiceCategory category, int? hereId, int salt) =>
+    Catalogue.localMix(
+      Catalogue.services(
+        category: category,
+      ).where((s) => (s.image ?? '').isNotEmpty),
+      hereId: hereId,
+      salt: salt,
+    );
 
 /// The controller behind "where you are", created on first use.
 NearYouController _nearYou() => Get.isRegistered<NearYouController>()
@@ -346,13 +386,11 @@ class _Hero extends StatelessWidget {
   const _Hero({
     required this.greeting,
     required this.photo,
-    required this.unread,
     required this.onDayTrips,
   });
 
   final String greeting;
   final HeroPhoto? photo;
-  final bool unread;
   final VoidCallback onDayTrips;
 
   /// How far the quick-actions card hangs below the photograph.
@@ -441,21 +479,9 @@ class _Hero extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(
-                            children: [
-                              // The green logo, as asked: gold was lost
-                              // against bright photographs.
-                              const LuxLogo.full(height: 30, onDark: false),
-                              const Spacer(),
-                              _GlassButton(
-                                icon: Icons.notifications_none,
-                                tooltip: Loc.alized.notifications,
-                                badge: unread,
-                                onTap: () =>
-                                    Get.to(() => const NotificationsScreen()),
-                              ),
-                            ],
-                          ),
+                          // The logo and the bell are in [_TopBar], which
+                          // stays at the top; this keeps their room.
+                          const SizedBox(height: 44),
                           const Spacer(),
                           Padding(
                             padding: const EdgeInsets.only(right: 8),
@@ -474,14 +500,23 @@ class _Hero extends StatelessWidget {
                                       ),
                                 ),
                                 const SizedBox(height: 4),
-                                Text(
-                                  Loc.alized.where_to_next,
-                                  style: TextStyles(context)
-                                      .cardName(fontSize: 42)
-                                      .copyWith(
-                                        color: LuxColors.white,
-                                        height: 1.05,
-                                      ),
+                                // Today, where they are; before the app
+                                // knows where that is, the question.
+                                Semantics(
+                                  header: true,
+                                  child: Text(
+                                    here != null
+                                        ? Loc.alized.nu_today_in(here.name)
+                                        : Loc.alized.where_to_next,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyles(context)
+                                        .cardName(fontSize: 42)
+                                        .copyWith(
+                                          color: LuxColors.white,
+                                          height: 1.05,
+                                        ),
+                                  ),
                                 ),
                                 if (here != null) ...[
                                   const SizedBox(height: 12),
@@ -575,8 +610,8 @@ class _PhotoCaption extends StatelessWidget {
   }
 }
 
-/// Where they are right now, with the place's own time and weather: a glass
-/// pill over the photograph. Weather is left out until it is known.
+/// Today's date where they are, and the weather there: a glass pill under
+/// "Today in …". Weather is left out until it is known.
 class _PlaceChip extends StatelessWidget {
   const _PlaceChip({required this.controller});
 
@@ -584,9 +619,9 @@ class _PlaceChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final place = controller.destination;
-    if (place == null) return const SizedBox.shrink();
+    if (controller.destination == null) return const SizedBox.shrink();
     final weather = controller.weather;
+    final date = DateFormat('EEEE d MMMM').format(controller.placeNow);
     final style = TextStyles(context).regular().copyWith(
       color: LuxColors.white,
       fontSize: 13,
@@ -594,39 +629,49 @@ class _PlaceChip extends StatelessWidget {
     );
     return Semantics(
       container: true,
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(10, 7, 14, 7),
-        decoration: BoxDecoration(
-          color: Colors.black.withValues(alpha: 0.32),
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.location_on, size: 16, color: LuxColors.gold),
-            const SizedBox(width: 5),
-            Flexible(
-              child: Text(
-                place.name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: style.copyWith(fontWeight: FontWeight.w600),
+      label: weather == null
+          ? date
+          : '$date. ${NearYouText.condition(weather.condition, isDay: weather.isDay)}, '
+                '${weather.tempC.round()}°',
+      child: ExcludeSemantics(
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(10, 7, 14, 7),
+          decoration: BoxDecoration(
+            color: Colors.black.withValues(alpha: 0.32),
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.calendar_today_outlined,
+                size: 14,
+                color: LuxColors.gold,
               ),
-            ),
-            if (weather != null) ...[
-              const SizedBox(width: 10),
-              Container(width: 1, height: 14, color: Colors.white38),
-              const SizedBox(width: 10),
-              Icon(
-                WeatherGlyph.of(weather.condition, isDay: weather.isDay),
-                size: 17,
-                color: LuxColors.white,
+              const SizedBox(width: 7),
+              Flexible(
+                child: Text(
+                  date,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: style.copyWith(fontWeight: FontWeight.w600),
+                ),
               ),
-              const SizedBox(width: 6),
-              Text('${weather.tempC.round()}°', style: style),
+              if (weather != null) ...[
+                const SizedBox(width: 10),
+                Container(width: 1, height: 14, color: Colors.white38),
+                const SizedBox(width: 10),
+                Icon(
+                  WeatherGlyph.of(weather.condition, isDay: weather.isDay),
+                  size: 17,
+                  color: LuxColors.white,
+                ),
+                const SizedBox(width: 6),
+                Text('${weather.tempC.round()}°', style: style),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
@@ -707,6 +752,67 @@ class _PlanPrompt extends StatelessWidget {
   );
 }
 
+/// The logo and the bell, pinned to the top of Home. Clear over the
+/// photograph; once the photograph has scrolled away, on a solid bar with a
+/// hairline under it, like every other page's.
+class _TopBar extends StatelessWidget {
+  const _TopBar({required this.solid, required this.unread});
+
+  final bool solid;
+  final bool unread;
+
+  @override
+  Widget build(BuildContext context) {
+    final b = context.brand;
+    final top = MediaQuery.paddingOf(context).top;
+    void open() => Get.to(() => const NotificationsScreen());
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: solid && AppTheme.isLightMode
+          ? SystemUiOverlayStyle.dark
+          : SystemUiOverlayStyle.light,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 220),
+        padding: EdgeInsets.fromLTRB(24, top + 10, 16, 10),
+        decoration: BoxDecoration(
+          color: b.scaffold.withValues(alpha: solid ? 1 : 0),
+          border: Border(
+            bottom: BorderSide(
+              color: b.hairline.withValues(alpha: solid ? 1 : 0),
+            ),
+          ),
+        ),
+        child: Row(
+          children: [
+            // Over the photograph the green logo, as asked: gold was lost
+            // against bright photographs. On the bar it follows the theme.
+            LuxLogo.full(height: 30, onDark: solid ? null : false),
+            const Spacer(),
+            SizedBox(
+              width: 44,
+              height: 44,
+              child: solid
+                  ? Center(
+                      child: MorphAction(
+                        icon: Icons.notifications_none,
+                        tooltip: Loc.alized.notifications,
+                        badge: unread,
+                        onPressed: open,
+                      ),
+                    )
+                  : _GlassButton(
+                      icon: Icons.notifications_none,
+                      tooltip: Loc.alized.notifications,
+                      badge: unread,
+                      onTap: open,
+                    ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// A round, see-through button for the top of the photograph.
 class _GlassButton extends StatelessWidget {
   const _GlassButton({
@@ -756,8 +862,20 @@ class _GlassButton extends StatelessWidget {
 
 /// Clubs in the place they are: a day pass where one is sold, else how to join.
 /// Nothing at all until the place has clubs to show.
-class _ClubsNearBlock extends StatelessWidget {
+class _ClubsNearBlock extends StatefulWidget {
   const _ClubsNearBlock();
+
+  @override
+  State<_ClubsNearBlock> createState() => _ClubsNearBlockState();
+}
+
+class _ClubsNearBlockState extends State<_ClubsNearBlock> {
+  /// The kind of club shown (golf, tennis…); null shows them all.
+  String? _kind;
+
+  /// "Golf club" as a pill reads "Golf".
+  static String _short(String type) =>
+      type.replaceFirst(RegExp(r'\s+club$', caseSensitive: false), '');
 
   @override
   Widget build(BuildContext context) => GetBuilder<NearYouController>(
@@ -780,6 +898,12 @@ class _ClubsNearBlock extends StatelessWidget {
           if (cc.place != place || cc.clubs.isEmpty) {
             return const SizedBox.shrink();
           }
+          final kinds = {for (final c in cc.clubs) c.type}.toList();
+          final kind = kinds.contains(_kind) ? _kind : null;
+          final shown = [
+            for (final c in cc.clubs)
+              if (kind == null || c.type == kind) c,
+          ];
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -787,11 +911,27 @@ class _ClubsNearBlock extends StatelessWidget {
                 title: Loc.alized.clubs_near(place),
                 subtitle: Loc.alized.clubs_near_sub,
               ),
+              // Golf, tennis, the boat club: straight to the kind wanted.
+              if (kinds.length > 1) ...[
+                LuxCarousel(
+                  bleed: 24,
+                  gap: 8,
+                  height: 36 * MediaQuery.textScalerOf(context).scale(1),
+                  itemCount: kinds.length + 1,
+                  itemBuilder: (_, i) => _FilterPill(
+                    label: i == 0 ? Loc.alized.all_text : _short(kinds[i - 1]),
+                    selected: i == 0 ? kind == null : kind == kinds[i - 1],
+                    onTap: () =>
+                        setState(() => _kind = i == 0 ? null : kinds[i - 1]),
+                  ),
+                ),
+                const SizedBox(height: 14),
+              ],
               LuxCarousel(
                 bleed: 24,
                 height: LuxCarousel.scaled(context, ClubsCard.height, text: 70),
-                itemCount: cc.clubs.length,
-                itemBuilder: (_, i) => ClubsCard(club: cc.clubs[i], at: at),
+                itemCount: shown.length,
+                itemBuilder: (_, i) => ClubsCard(club: shown[i], at: at),
               ),
             ],
           );
@@ -799,6 +939,56 @@ class _ClubsNearBlock extends StatelessWidget {
       );
     },
   );
+}
+
+/// A filter over a row: a quiet pill, filled when it is the one chosen.
+class _FilterPill extends StatelessWidget {
+  const _FilterPill({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final b = context.brand;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      child: ExcludeSemantics(
+        child: InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: () {
+            HapticFeedback.selectionClick();
+            onTap();
+          },
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 160),
+            alignment: Alignment.center,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            decoration: BoxDecoration(
+              color: selected ? b.primary : Colors.transparent,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: selected ? b.primary : b.hairline),
+            ),
+            child: Text(
+              label,
+              style: TextStyles(context).regular().copyWith(
+                fontSize: 13.5,
+                fontWeight: FontWeight.w500,
+                color: selected ? b.onPrimary : b.text,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// The four things people come to Home to do, side by side so none is hidden
@@ -938,54 +1128,98 @@ class _NearYouSectionState extends State<_NearYouSection> {
           child: NearYouCard(),
         );
       }
-      // Still finding out, or not in a LuxSav destination: nothing to show.
-      if (s == NearYouStatus.idle ||
-          s == NearYouStatus.loading ||
-          s == NearYouStatus.notNear) {
+      // Still finding out: nothing to show yet.
+      if (s == NearYouStatus.idle || s == NearYouStatus.loading) {
         return const SizedBox.shrink();
       }
+      // Somewhere LuxSav doesn't run trips: say so, and offer its places.
+      final far = s == NearYouStatus.notNear;
       final b = context.brand;
+      void choose() {
+        setState(() => _asked = true);
+        showPlacePicker(context, c);
+      }
+
       return Padding(
         padding: const EdgeInsets.only(top: 22),
         child: Material(
           color: b.fill,
+          clipBehavior: Clip.antiAlias,
           borderRadius: BorderRadius.circular(LuxRadius.card),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(LuxRadius.card),
-            onTap: () {
-              setState(() => _asked = true);
-              c.useMyLocation();
-            },
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
-              child: Row(
-                children: [
-                  Icon(Icons.near_me_outlined, color: b.accentText, size: 22),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+          child: Column(
+            children: [
+              InkWell(
+                onTap: far
+                    ? choose
+                    : () {
+                        setState(() => _asked = true);
+                        c.useMyLocation();
+                      },
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 14, 12, 12),
+                  child: Row(
+                    children: [
+                      Icon(
+                        far ? Icons.place_outlined : Icons.near_me_outlined,
+                        color: b.accentText,
+                        size: 22,
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              far
+                                  ? Loc.alized.nu_far_title
+                                  : Loc.alized.home_near_title,
+                              style: TextStyles(context).regular().copyWith(
+                                fontWeight: FontWeight.w600,
+                                fontSize: 14.5,
+                              ),
+                            ),
+                            Text(
+                              far
+                                  ? Loc.alized.home_far_sub
+                                  : Loc.alized.home_near_sub,
+                              style: TextStyles(
+                                context,
+                              ).description().copyWith(fontSize: 12.5),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Icon(Icons.chevron_right, color: b.textSecondary),
+                    ],
+                  ),
+                ),
+              ),
+              // Location is never required: a place can be chosen by hand.
+              if (!far) ...[
+                Divider(height: 1, indent: 52, color: b.divider),
+                InkWell(
+                  onTap: choose,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(52, 11, 12, 12),
+                    child: Row(
                       children: [
-                        Text(
-                          Loc.alized.home_near_title,
-                          style: TextStyles(context).regular().copyWith(
-                            fontWeight: FontWeight.w600,
-                            fontSize: 14.5,
+                        Expanded(
+                          child: Text(
+                            Loc.alized.home_pick_place,
+                            style: TextStyles(context).regular().copyWith(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w600,
+                              color: b.primary,
+                            ),
                           ),
                         ),
-                        Text(
-                          Loc.alized.home_near_sub,
-                          style: TextStyles(
-                            context,
-                          ).description().copyWith(fontSize: 12.5),
-                        ),
+                        Icon(Icons.chevron_right, color: b.textSecondary),
                       ],
                     ),
                   ),
-                  Icon(Icons.chevron_right, color: b.textSecondary),
-                ],
-              ),
-            ),
+                ),
+              ],
+            ],
           ),
         ),
       );
@@ -1139,71 +1373,6 @@ class _DestinationCard extends StatelessWidget {
       ),
     );
   }
-}
-
-/// A person to talk to: LuxSav's concierge on WhatsApp.
-class _ConciergeCard extends StatelessWidget {
-  const _ConciergeCard();
-
-  static final _whatsApp = Uri.parse('https://wa.me/27646917115');
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 18),
-    child: Material(
-      color: LuxColors.green,
-      borderRadius: BorderRadius.circular(LuxRadius.card + 4),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(LuxRadius.card + 4),
-        onTap: () => launchUrl(_whatsApp, mode: LaunchMode.externalApplication),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(18, 18, 14, 18),
-          child: Row(
-            children: [
-              Container(
-                width: 46,
-                height: 46,
-                decoration: BoxDecoration(
-                  color: LuxColors.white.withValues(alpha: 0.12),
-                  shape: BoxShape.circle,
-                ),
-                child: const Center(
-                  child: FaIcon(
-                    FontAwesomeIcons.whatsapp,
-                    color: LuxColors.gold,
-                    size: 22,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      Loc.alized.home_concierge_title,
-                      style: TextStyles(
-                        context,
-                      ).cardName(fontSize: 21).copyWith(color: LuxColors.white),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      Loc.alized.home_concierge_sub,
-                      style: TextStyles(context).regular().copyWith(
-                        color: Colors.white70,
-                        fontSize: 12.5,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const Icon(Icons.chevron_right, color: Colors.white70),
-            ],
-          ),
-        ),
-      ),
-    ),
-  );
 }
 
 /// A titled row of listings with View all, for journeys, stays and events.
@@ -1363,28 +1532,38 @@ class _GettingAround extends StatelessWidget {
   }
 }
 
-/// Restaurants in another destination than the traveller's own:
-/// the same cards as a destination page, with photos, hours and menus.
+/// Restaurants where the traveller is: the same cards as a destination
+/// page, with photos, hours and menus. Before the app knows where that is
+/// (or when nothing is listed there) it is somewhere in the same country,
+/// and failing that somewhere else, a different place each visit.
 class _WhereToEat extends StatelessWidget {
-  const _WhereToEat({required this.hereId});
+  const _WhereToEat({required this.hereId, this.salt = 0});
 
   final int? hereId;
+  final int salt;
 
   @override
   Widget build(BuildContext context) {
-    // Where they are already has "Eat nearby" above: show somewhere else.
-    final withFood = [
+    final withFood = Catalogue.shuffled([
       for (final d in Catalogue.destinations)
-        if (d.id != hereId && Catalogue.restaurantsFor(d.id).isNotEmpty) d,
-    ];
+        if (Catalogue.restaurantsFor(d.id).isNotEmpty) d,
+    ], 5 + salt);
     if (withFood.isEmpty) return const SizedBox.shrink();
-    final place = Catalogue.shuffled(withFood, 5).first;
+    final here = withFood.where((d) => d.id == hereId).firstOrNull;
+    final country = Catalogue.destinations
+        .where((d) => d.id == hereId)
+        .firstOrNull
+        ?.country;
+    final place =
+        here ??
+        withFood.where((d) => d.country == country).firstOrNull ??
+        withFood.first;
     final now = DateTime.now();
     final all = Catalogue.restaurantsFor(place.id);
     // Our own picks first, then a shuffled handful of the open-data ones.
     final list = [
       ...all.where((r) => !r.isOpenData),
-      ...Catalogue.shuffled(all.where((r) => r.isOpenData), 9),
+      ...Catalogue.shuffled(all.where((r) => r.isOpenData), 9 + salt),
     ].take(12).toList();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1424,88 +1603,163 @@ class _WhereToEat extends StatelessWidget {
   }
 }
 
-/// #LuxuryClub, for travellers who haven't joined: one green card.
+/// #LuxuryClub, for travellers who haven't joined: a photograph, what the
+/// club is for, and each thing it gives as a picture of its own.
 class _ClubBanner extends StatelessWidget {
   const _ClubBanner();
+
+  static const _p = 'assets/images/catalogue/';
 
   @override
   Widget build(BuildContext context) {
     if (LuxuryClubController.maybe == null) return const SizedBox.shrink();
+    final l = Loc.alized;
+    final perks = <(String, String, String, IconData)>[
+      (
+        '${_p}day_trip_16_hwange_national_park_full_day_safari.jpg',
+        l.club_benefit_trips,
+        l.club_benefit_trips_sub,
+        Icons.map_outlined,
+      ),
+      (
+        '${_p}activity_56_signal_hill_sunset_tour.jpg',
+        l.club_benefit_days,
+        l.club_benefit_days_sub,
+        Icons.wb_sunny_outlined,
+      ),
+      (
+        '${_p}stay_2_victoria_falls_safari_lodge.jpg',
+        l.club_benefit_discounts,
+        l.club_benefit_discounts_sub,
+        Icons.sell_outlined,
+      ),
+    ];
     return GetBuilder<LuxuryClubController>(
       builder: (c) {
         if (c.isMember) return const SizedBox.shrink();
+        void open() => LuxuryClubSheet.show(context);
         return Padding(
           padding: const EdgeInsets.only(top: 32),
-          child: TapEffect(
-            onClick: () => LuxuryClubSheet.show(context),
-            child: Container(
-              padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(LuxRadius.card + 4),
-                gradient: const LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [LuxColors.green, Color(0xFF173B2C)],
-                ),
-              ),
+          child: Material(
+            color: const Color(0xFF173B2C),
+            clipBehavior: Clip.antiAlias,
+            borderRadius: BorderRadius.circular(LuxRadius.card + 4),
+            child: InkWell(
+              onTap: open,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    children: [
-                      const Icon(
-                        Icons.workspace_premium_outlined,
-                        color: LuxColors.gold,
-                        size: 20,
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        Loc.alized.club_name.toUpperCase(),
-                        style: const TextStyle(
-                          color: LuxColors.gold,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 2,
+                  // The club's own picture, fading into the card.
+                  SizedBox(
+                    height: 150,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        Image.asset(
+                          '${_p}activity_74_sunset_dhow_cruise.jpg',
+                          fit: BoxFit.cover,
+                          alignment: const Alignment(0, 0.2),
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    Loc.alized.club_headline,
-                    style: TextStyles(context)
-                        .heading(fontSize: 26)
-                        .copyWith(color: Colors.white, height: 1.1),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    Loc.alized.club_pitch,
-                    style: const TextStyle(
-                      color: Colors.white70,
-                      fontSize: 14,
-                      height: 1.4,
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  Row(
-                    children: [
-                      Flexible(
-                        child: Text(
-                          Loc.alized.home_club_cta,
-                          style: const TextStyle(
-                            color: LuxColors.gold,
-                            fontWeight: FontWeight.w600,
-                            fontSize: 14,
+                        const DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              stops: [0, 0.45, 1],
+                              colors: [
+                                Color(0x73000000),
+                                Color(0x1A173B2C),
+                                Color(0xFF173B2C),
+                              ],
+                            ),
                           ),
                         ),
+                        Positioned(
+                          left: 20,
+                          top: 16,
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.workspace_premium_outlined,
+                                color: LuxColors.gold,
+                                size: 20,
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                l.club_name.toUpperCase(),
+                                style: const TextStyle(
+                                  color: LuxColors.gold,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 2,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l.club_headline,
+                          style: TextStyles(context)
+                              .heading(fontSize: 30)
+                              .copyWith(color: Colors.white, height: 1.1),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          l.club_pitch,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 14,
+                            height: 1.4,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  SizedBox(
+                    height: LuxCarousel.scaled(context, 172, text: 80),
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      itemCount: perks.length,
+                      separatorBuilder: (_, _) => const SizedBox(width: 10),
+                      itemBuilder: (_, i) => _ClubPerk(
+                        photo: perks[i].$1,
+                        title: perks[i].$2,
+                        line: perks[i].$3,
+                        icon: perks[i].$4,
                       ),
-                      const SizedBox(width: 4),
-                      const Icon(
-                        Icons.arrow_forward,
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
+                    child: Container(
+                      height: 48,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
                         color: LuxColors.gold,
-                        size: 18,
+                        borderRadius: BorderRadius.circular(LuxRadius.control),
                       ),
-                    ],
+                      child: Text(
+                        l.home_club_cta.toUpperCase(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: LuxColors.green,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 1.8,
+                          fontSize: 13.5,
+                        ),
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -1515,4 +1769,99 @@ class _ClubBanner extends StatelessWidget {
       },
     );
   }
+}
+
+/// One thing the club gives, as a small photograph with its name over it.
+class _ClubPerk extends StatelessWidget {
+  const _ClubPerk({
+    required this.photo,
+    required this.title,
+    required this.line,
+    required this.icon,
+  });
+
+  final String photo;
+  final String title;
+  final String line;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: '$title. $line',
+    child: ExcludeSemantics(
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(LuxRadius.card - 2),
+        child: SizedBox(
+          width: 168,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Image.asset(photo, fit: BoxFit.cover),
+              const DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    stops: [0.1, 0.55, 1],
+                    colors: [
+                      Color(0x33000000),
+                      Color(0x99102A20),
+                      Color(0xF2102A20),
+                    ],
+                  ),
+                ),
+              ),
+              Positioned(
+                left: 10,
+                top: 10,
+                child: Container(
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: const Color(0xCC102A20),
+                    border: Border.all(color: LuxColors.gold, width: 0.8),
+                  ),
+                  child: Icon(icon, size: 17, color: LuxColors.gold),
+                ),
+              ),
+              Positioned(
+                left: 12,
+                right: 12,
+                bottom: 12,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      title,
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        height: 1.25,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      line,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 12,
+                        height: 1.3,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
 }

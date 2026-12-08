@@ -2,14 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
+import 'package:luxsav_companion/constants/brand_tokens.dart';
 import 'package:luxsav_companion/constants/luxsav_brand.dart';
 import 'package:luxsav_companion/constants/text_styles.dart';
-import 'package:luxsav_companion/modules/luxstay/luxstay_curate_screen.dart';
 import 'package:luxsav_companion/modules/luxstay/luxstay_model.dart';
+import 'package:luxsav_companion/modules/luxstay/luxstay_occasion_screen.dart';
+import 'package:luxsav_companion/modules/luxstay/luxstay_suite_screen.dart';
 import 'package:luxsav_companion/modules/luxstay/luxstay_widgets.dart';
+import 'package:luxsav_companion/widgets/lux_pickers.dart';
+import 'package:luxsav_companion/widgets/lux_ui.dart';
+import 'package:luxsav_companion/widgets/morph_app_bar.dart';
 
-/// Reserve a LuxStay: when, who, which suite, with the price worked out as
-/// the lodge's rate sheet would, season by season, offers applied.
+/// Step 1 of reserving a LuxStay: when, who, which suite, with the price
+/// worked out as the lodge's rate sheet would, season by season, offers
+/// applied.
 class LuxStayReserveScreen extends StatefulWidget {
   const LuxStayReserveScreen({super.key, required this.stay, this.suite});
 
@@ -21,53 +27,46 @@ class LuxStayReserveScreen extends StatefulWidget {
 }
 
 class _LuxStayReserveScreenState extends State<LuxStayReserveScreen> {
+  static const _maxParty = 8;
+
   late DateTime _in = _defaultIn();
   late int _nights = widget.stay.minNights + 1;
   StayParty _party = const StayParty();
   late Suite _suite = widget.suite ?? widget.stay.suites.first;
-  bool _honeymoon = false;
 
   static DateTime _defaultIn() {
     final d = DateTime.now().add(const Duration(days: 60));
     return DateTime(d.year, d.month, d.day);
   }
 
-  StayQuote get _quote => StayQuote.of(
-    widget.stay,
-    _suite,
-    _in,
-    _nights,
-    _party,
-    honeymoon: _honeymoon,
+  StayDraft _draft([Suite? suite, int? nights]) => StayDraft(
+    stay: widget.stay,
+    suite: suite ?? _suite,
+    checkIn: _in,
+    nights: nights ?? _nights,
+    party: _party,
   );
 
-  bool get _honeymoonFits =>
-      _party.adults == 2 &&
-      _party.childAges.isEmpty &&
-      _suite.basis == RateBasis.perPerson;
-
   Future<void> _pickDates() async {
+    final s = widget.stay;
     final now = DateTime.now();
-    final r = await showDateRangePicker(
-      context: context,
-      firstDate: DateTime(now.year, now.month, now.day + 1),
-      lastDate: DateTime(now.year + 2, now.month, now.day),
-      initialDateRange: DateTimeRange(
+    final r = await LuxDatePicker.pickRange(
+      context,
+      first: DateTime(now.year, now.month, now.day + 1),
+      last: DateTime(now.year + 2, now.month, now.day),
+      initial: DateTimeRange(
         start: _in,
         end: _in.add(Duration(days: _nights)),
       ),
-      helpText: 'Your stay',
-      builder: (ctx, child) => Theme(
-        data: Theme.of(ctx).copyWith(
-          colorScheme: Theme.of(ctx).colorScheme.copyWith(
-            primary: LuxColors.green,
-            onPrimary: Colors.white,
-            secondary: LuxColors.gold,
-            secondaryContainer: const Color(0xFFE8F0EC),
-          ),
-        ),
-        child: child!,
-      ),
+      title: 'Your dates',
+      minNights: s.minNights,
+      shortNote: '${s.name} asks for ${nightsLabel(s.minNights)} or more.',
+      dayDot: (d) => seasonColor(s.seasonOn(d)),
+      legend: [
+        for (final season in s.seasons)
+          if (_suite.rates[season.id] case final rate?)
+            (seasonColor(season), '${season.name} ${usd(rate)}'),
+      ],
     );
     if (r == null) return;
     setState(() {
@@ -77,27 +76,27 @@ class _LuxStayReserveScreenState extends State<LuxStayReserveScreen> {
   }
 
   Future<void> _addChild() async {
+    final b = context.brand;
     final age = await showModalBottomSheet<int>(
       context: context,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
-      ),
+      showDragHandle: true,
+      backgroundColor: b.scaffold,
       builder: (ctx) => SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 22, 24, 18),
+          padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 'How old will they be?',
-                style: TextStyles(ctx).heading(fontSize: 24),
+                style: TextStyles(ctx).heading(fontSize: 26),
               ),
               const SizedBox(height: 4),
               Text(
-                'Lodges price children by age: under 6 stay free.',
-                style: TextStyles(ctx).description().copyWith(fontSize: 13),
+                'Their age when you stay. Under 6 stay free; 6 to 16 pay '
+                'half.',
+                style: TextStyles(ctx).description().copyWith(fontSize: 13.5),
               ),
               const SizedBox(height: 16),
               Wrap(
@@ -105,10 +104,33 @@ class _LuxStayReserveScreenState extends State<LuxStayReserveScreen> {
                 runSpacing: 8,
                 children: [
                   for (var a = 0; a <= 17; a++)
-                    ChoiceChip(
-                      label: Text(a == 0 ? 'Under 1' : '$a'),
-                      selected: false,
-                      onSelected: (_) => Navigator.of(ctx).pop(a),
+                    Semantics(
+                      button: true,
+                      label: a == 0 ? 'Under one' : 'Age $a',
+                      child: ExcludeSemantics(
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(22),
+                          onTap: () => Navigator.of(ctx).pop(a),
+                          child: Container(
+                            constraints: const BoxConstraints(minWidth: 46),
+                            height: 44,
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: b.surface,
+                              borderRadius: BorderRadius.circular(22),
+                              border: Border.all(color: b.hairline),
+                            ),
+                            child: Text(
+                              a == 0 ? 'Under 1' : '$a',
+                              style: TextStyles(ctx).regular().copyWith(
+                                fontSize: 14.5,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
                 ],
               ),
@@ -118,126 +140,184 @@ class _LuxStayReserveScreenState extends State<LuxStayReserveScreen> {
       ),
     );
     if (age == null) return;
-    setState(() {
-      _party = _party.copyWith(childAges: [..._party.childAges, age]);
-      _honeymoon = false;
-    });
+    setState(
+      () => _party = _party.copyWith(childAges: [..._party.childAges, age]),
+    );
+  }
+
+  Future<void> _viewSuite(Suite suite) async {
+    final q = _draft(suite).quote;
+    final took = await LuxSuiteScreen.open(
+      widget.stay,
+      suite,
+      actionLabel: 'Choose suite',
+      price: q.fits ? usd(q.total) : null,
+      priceNote: q.fits
+          ? '${nightsLabel(_nights)} · ${guestsLabel(_party)} · full board'
+          : null,
+    );
+    if (took == true && mounted && q.fits) setState(() => _suite = suite);
+  }
+
+  /// One more night would bring an offer the stay doesn't have yet.
+  StayQuote? get _oneMoreNight {
+    final now = _draft().quote;
+    final next = _draft(null, _nights + 1).quote;
+    final offer = next.offer;
+    if (offer == null || offer.id == now.offer?.id) return null;
+    return next.offerSaving > now.offerSaving ? next : null;
   }
 
   @override
   Widget build(BuildContext context) {
     final s = widget.stay;
-    final q = _quote;
-    final out = _in.add(Duration(days: _nights));
+    final b = context.brand;
+    final draft = _draft();
+    final q = draft.quote;
     final df = DateFormat('EEE d MMM');
     final tooShort = _nights < s.minNights;
     final ok = q.fits && !tooShort;
+    final more = ok ? _oneMoreNight : null;
+    final season = s.seasonOn(_in);
     return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        surfaceTintColor: Colors.white,
-        elevation: 0,
-        title: Text(s.name, style: TextStyles(context).heading(fontSize: 20)),
-        centerTitle: true,
-      ),
+      backgroundColor: b.scaffold,
+      appBar: LuxAppBar(title: s.name, subtitle: '${s.place}, ${s.country}'),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(24, 8, 24, 140),
+        padding: const EdgeInsets.fromLTRB(24, 18, 24, 28),
         children: [
-          const LuxStayHeading(
-            eyebrow: 'Step 1 of 2',
-            title: 'Reserve your stay',
+          const StaySteps(1),
+          const SizedBox(height: 6),
+          Text('Your stay', style: TextStyles(context).heading(fontSize: 30)),
+          const SizedBox(height: 4),
+          Text(
+            'Dates, guests and suite. The lodge confirms your dates before '
+            'the stay is yours.',
+            style: TextStyles(
+              context,
+            ).description().copyWith(fontSize: 14, height: 1.45),
           ),
-          const SizedBox(height: 22),
-          _Label('When'),
-          _Panel(
-            onTap: _pickDates,
-            child: Row(
-              children: [
-                _DateCol('Arrive', df.format(_in)),
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 10),
-                  child: Icon(
-                    Icons.arrow_forward,
-                    color: LuxColors.gold,
-                    size: 18,
-                  ),
+          const SizedBox(height: 24),
+          const StayLabel('When'),
+          Semantics(
+            button: true,
+            label:
+                'Dates: ${df.format(_in)} to ${df.format(draft.checkOut)}, '
+                '${nightsLabel(_nights)}. Change.',
+            child: ExcludeSemantics(
+              child: StayPanel(
+                onTap: _pickDates,
+                child: Row(
+                  children: [
+                    Expanded(child: _DateCol('Arrive', df.format(_in))),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      child: Icon(
+                        Icons.arrow_forward,
+                        color: b.textSecondary,
+                        size: 18,
+                      ),
+                    ),
+                    Expanded(
+                      child: _DateCol('Leave', df.format(draft.checkOut)),
+                    ),
+                    Icon(Icons.calendar_today_outlined, color: b.primary),
+                  ],
                 ),
-                _DateCol('Leave', df.format(out)),
-                const Spacer(),
-                Text(
-                  '$_nights night${_nights == 1 ? '' : 's'}',
-                  style: TextStyles(
-                    context,
-                  ).heading(fontSize: 20).copyWith(color: LuxColors.green),
-                ),
-              ],
+              ),
             ),
           ),
-          if (tooShort)
-            _Note('${s.name} asks for ${s.minNights} nights or more.'),
-          const SizedBox(height: 22),
-          _Label('Who is coming'),
-          _Panel(
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Container(
+                width: 8,
+                height: 8,
+                decoration: BoxDecoration(
+                  color: seasonColor(season),
+                  shape: BoxShape.circle,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  tooShort
+                      ? '${s.name} asks for ${nightsLabel(s.minNights)} or '
+                            'more.'
+                      : '${nightsLabel(_nights)} · arriving in '
+                            '${season.name.toLowerCase()} season',
+                  style: TextStyles(context).description().copyWith(
+                    fontSize: 13,
+                    color: tooShort ? b.error : null,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          if (more != null) ...[
+            const SizedBox(height: 12),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: LuxTonalButton(
+                icon: Icons.auto_awesome,
+                label: 'Add a night: ${more.offer!.title} applies',
+                onTap: () => setState(() => _nights += 1),
+              ),
+            ),
+          ],
+          const SizedBox(height: 24),
+          const StayLabel('Who is coming'),
+          StayPanel(
             child: Column(
               children: [
                 Row(
                   children: [
-                    Expanded(
-                      child: Text(
-                        'Adults',
-                        style: TextStyles(
-                          context,
-                        ).regular().copyWith(fontSize: 15.5),
-                      ),
-                    ),
-                    _Stepper(
+                    Expanded(child: _GuestLine('Adults', 'Aged 17 and over')),
+                    StayStepper(
+                      label: 'adult',
                       value: _party.adults,
                       min: 1,
-                      max: 8,
-                      onChanged: (v) => setState(() {
-                        _party = _party.copyWith(adults: v);
-                        if (v != 2) _honeymoon = false;
-                      }),
+                      max: _maxParty - _party.childAges.length,
+                      onChanged: (v) =>
+                          setState(() => _party = _party.copyWith(adults: v)),
                     ),
                   ],
                 ),
-                const Divider(height: 24),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
+                Divider(height: 26, color: b.divider),
+                SizedBox(
+                  width: double.infinity,
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 12,
+                    runSpacing: 10,
+                    children: [
+                      const _GuestLine(
                         'Children',
-                        style: TextStyles(
-                          context,
-                        ).regular().copyWith(fontSize: 15.5),
+                        'Under 6 stay free; 6 to 16 pay half',
                       ),
-                    ),
-                    TextButton.icon(
-                      onPressed: _party.size >= 8 ? null : _addChild,
-                      style: TextButton.styleFrom(
-                        foregroundColor: LuxColors.green,
+                      Opacity(
+                        opacity: _party.size >= _maxParty ? 0.45 : 1,
+                        child: LuxTonalButton(
+                          icon: Icons.add,
+                          label: 'Add a child',
+                          onTap: _party.size >= _maxParty ? () {} : _addChild,
+                        ),
                       ),
-                      icon: const Icon(Icons.add, size: 18),
-                      label: const Text('Add a child'),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-                if (_party.childAges.isNotEmpty)
+                if (_party.childAges.isNotEmpty) ...[
+                  const SizedBox(height: 12),
                   Align(
                     alignment: Alignment.centerLeft,
                     child: Wrap(
                       spacing: 8,
-                      runSpacing: 6,
+                      runSpacing: 8,
                       children: [
                         for (var i = 0; i < _party.childAges.length; i++)
-                          InputChip(
-                            label: Text(
-                              _party.childAges[i] == 0
-                                  ? 'Under 1'
-                                  : 'Age ${_party.childAges[i]}',
-                            ),
-                            onDeleted: () => setState(() {
+                          _AgeChip(
+                            age: _party.childAges[i],
+                            onRemove: () => setState(() {
                               final ages = [..._party.childAges]..removeAt(i);
                               _party = _party.copyWith(childAges: ages);
                             }),
@@ -245,189 +325,136 @@ class _LuxStayReserveScreenState extends State<LuxStayReserveScreen> {
                       ],
                     ),
                   ),
+                ],
               ],
             ),
           ),
-          if (_honeymoonFits &&
-              s.offers.any((o) => o.kind == OfferKind.honeymoon))
-            Padding(
-              padding: const EdgeInsets.only(top: 12),
-              child: _Panel(
-                child: Row(
-                  children: [
-                    const Icon(Icons.favorite_outline, color: LuxColors.gold),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Celebrating a honeymoon?',
-                            style: TextStyles(
-                              context,
-                            ).regular().copyWith(fontWeight: FontWeight.w600),
-                          ),
-                          Text(
-                            'Married in the last six months: one of you '
-                            'stays at half the rate.',
-                            style: TextStyles(
-                              context,
-                            ).description().copyWith(fontSize: 12.5),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Switch(
-                      value: _honeymoon,
-                      activeTrackColor: LuxColors.green,
-                      onChanged: (v) => setState(() => _honeymoon = v),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          const SizedBox(height: 26),
-          _Label('Choose your suite'),
-          for (final suite in s.suites) _suiteOption(suite, df),
-          const SizedBox(height: 18),
-          _Breakdown(stay: s, quote: q, suite: _suite, party: _party),
+          const SizedBox(height: 24),
+          const StayLabel('Your suite'),
+          for (final suite in s.suites) _suiteOption(suite),
+          const SizedBox(height: 10),
+          StayPriceCard(draft: draft),
         ],
       ),
-      bottomNavigationBar: _Footer(
-        total: ok ? usd(q.total) : '—',
+      bottomNavigationBar: StayBottomBar(
+        title: ok ? usd(q.total) : '—',
         sub: ok
-            ? '$_nights nights · ${_party.size} guest${_party.size == 1 ? '' : 's'} · all-inclusive'
+            ? '${nightsLabel(_nights)} · ${guestsLabel(_party)}'
             : tooShort
-            ? 'Choose at least ${s.minNights} nights'
+            ? 'Choose at least ${nightsLabel(s.minNights)}'
             : 'Choose a suite that fits your party',
-        label: 'Curate your stay',
+        label: 'Continue',
         enabled: ok,
-        onTap: () {
-          HapticFeedback.mediumImpact();
-          Get.to(
-            () => LuxStayCurateScreen(
-              stay: s,
-              suite: _suite,
-              checkIn: _in,
-              nights: _nights,
-              party: _party,
-              quote: q,
-            ),
-          );
-        },
+        onTap: () => Get.to(() => LuxStayOccasionScreen(draft: draft)),
       ),
     );
   }
 
-  Widget _suiteOption(Suite suite, DateFormat df) {
-    final q = StayQuote.of(
-      widget.stay,
-      suite,
-      _in,
-      _nights,
-      _party,
-      honeymoon: _honeymoon,
-    );
+  Widget _suiteOption(Suite suite) {
+    final b = context.brand;
+    final styles = TextStyles(context);
+    final q = _draft(suite).quote;
     final chosen = suite.id == _suite.id;
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
-      child: Opacity(
-        opacity: q.fits ? 1 : 0.5,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(16),
-          onTap: q.fits
-              ? () {
-                  HapticFeedback.selectionClick();
-                  setState(() {
-                    _suite = suite;
-                    if (suite.basis != RateBasis.perPerson) _honeymoon = false;
-                  });
-                }
-              : null,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 180),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: chosen ? LuxColors.gold : LuxColors.border,
-                width: chosen ? 2 : 1,
-              ),
-            ),
+      child: Semantics(
+        button: true,
+        selected: chosen,
+        enabled: q.fits,
+        label: q.fits
+            ? '${suite.name}, ${usd(q.total)} for your stay'
+            : '${suite.name}, too small for your party',
+        child: Opacity(
+          opacity: q.fits ? 1 : 0.5,
+          child: StayPanel(
+            selected: chosen && q.fits,
+            padding: const EdgeInsets.all(10),
+            onTap: q.fits
+                ? () {
+                    HapticFeedback.selectionClick();
+                    setState(() => _suite = suite);
+                  }
+                : null,
             child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 ClipRRect(
-                  borderRadius: const BorderRadius.horizontal(
-                    left: Radius.circular(14),
-                  ),
-                  child: Image.asset(
-                    suite.photo,
-                    width: 104,
-                    height: 112,
-                    fit: BoxFit.cover,
+                  borderRadius: BorderRadius.circular(LuxRadius.small + 2),
+                  child: SizedBox(
+                    width: 80,
+                    height: 96,
+                    child: StayPhoto(suite.photo),
                   ),
                 ),
-                const SizedBox(width: 14),
+                const SizedBox(width: 12),
                 Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 10),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          suite.name,
-                          style: TextStyles(context).heading(fontSize: 19),
-                        ),
-                        Text(
-                          q.fits
-                              ? 'Sleeps ${suite.sleeps} · ${suite.basis == RateBasis.perPerson ? 'per person sharing' : 'whole suite'}'
-                              : 'Sleeps ${suite.sleeps}: too small for your party',
-                          style: TextStyles(
-                            context,
-                          ).description().copyWith(fontSize: 12.5),
-                        ),
-                        const SizedBox(height: 6),
-                        Row(
-                          children: [
-                            Text(
-                              usd(q.total),
-                              style: TextStyles(context)
-                                  .heading(fontSize: 19)
-                                  .copyWith(color: LuxColors.green),
-                            ),
-                            const SizedBox(width: 6),
-                            Text(
-                              'for your stay',
-                              style: TextStyles(
-                                context,
-                              ).description().copyWith(fontSize: 12),
-                            ),
-                          ],
-                        ),
-                        GestureDetector(
-                          onTap: () =>
-                              showSuiteSheet(context, widget.stay, suite),
-                          child: const Padding(
-                            padding: EdgeInsets.only(top: 4),
-                            child: Text(
-                              'View suite',
-                              style: TextStyle(
-                                color: LuxColors.green,
-                                decoration: TextDecoration.underline,
-                                decorationColor: LuxColors.green,
-                                fontSize: 12.5,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: ExcludeSemantics(
+                              child: Text(
+                                suite.name,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: styles
+                                    .cardName(fontSize: 21)
+                                    .copyWith(height: 1.15),
                               ),
                             ),
                           ),
+                          const SizedBox(width: 6),
+                          Icon(
+                            chosen && q.fits
+                                ? Icons.check_circle
+                                : Icons.radio_button_unchecked,
+                            size: 22,
+                            color: chosen && q.fits ? b.primary : b.hairline,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 2),
+                      ExcludeSemantics(
+                        child: Text(
+                          q.fits
+                              ? 'Sleeps ${suite.sleeps} · '
+                                    '${suite.basis == RateBasis.perPerson ? 'per person sharing' : 'whole suite'}'
+                              : 'Sleeps ${suite.sleeps}: too small for '
+                                    'your party',
+                          style: styles.description().copyWith(fontSize: 12.5),
                         ),
-                      ],
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(right: 14),
-                  child: Icon(
-                    chosen ? Icons.check_circle : Icons.circle_outlined,
-                    color: chosen ? LuxColors.gold : LuxColors.border,
+                      ),
+                      const SizedBox(height: 6),
+                      Wrap(
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 12,
+                        children: [
+                          ExcludeSemantics(
+                            child: Text(
+                              usd(q.total),
+                              style: styles.price(fontSize: 20),
+                            ),
+                          ),
+                          InkWell(
+                            onTap: () => _viewSuite(suite),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 4),
+                              child: Text(
+                                'View suite',
+                                style: styles.regular().copyWith(
+                                  color: b.primary,
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 13,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
                 ),
               ],
@@ -437,159 +464,6 @@ class _LuxStayReserveScreenState extends State<LuxStayReserveScreen> {
       ),
     );
   }
-}
-
-/// Night by night, season by season, what comes off, what goes on.
-class _Breakdown extends StatelessWidget {
-  const _Breakdown({
-    required this.stay,
-    required this.quote,
-    required this.suite,
-    required this.party,
-  });
-
-  final LuxStay stay;
-  final StayQuote quote;
-  final Suite suite;
-  final StayParty party;
-
-  @override
-  Widget build(BuildContext context) {
-    final bySeason = <StaySeason, (int, double)>{};
-    for (final n in quote.nights) {
-      final (c, a) = bySeason[n.season] ?? (0, 0.0);
-      bySeason[n.season] = (c + 1, a + n.amount);
-    }
-    Widget line(String l, String r, {bool gold = false, bool bold = false}) =>
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 5),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  l,
-                  style: TextStyle(
-                    color: gold ? LuxColors.gold : Colors.white,
-                    fontSize: bold ? 15.5 : 14,
-                    fontWeight: bold ? FontWeight.w600 : FontWeight.w400,
-                  ),
-                ),
-              ),
-              Text(
-                r,
-                style: TextStyle(
-                  color: gold ? LuxColors.gold : Colors.white,
-                  fontSize: bold ? 15.5 : 14,
-                  fontWeight: bold ? FontWeight.w600 : FontWeight.w400,
-                ),
-              ),
-            ],
-          ),
-        );
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: luxDeep,
-        borderRadius: BorderRadius.circular(18),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const GoldTag('Your price'),
-          const SizedBox(height: 12),
-          for (final MapEntry(key: season, value: (c, a)) in bySeason.entries)
-            line(
-              '$c night${c == 1 ? '' : 's'} · ${season.name} season',
-              usd(a),
-            ),
-          if (quote.singleSupplement)
-            const Padding(
-              padding: EdgeInsets.only(bottom: 4),
-              child: Text(
-                'Includes the 50% single supplement',
-                style: TextStyle(color: Colors.white60, fontSize: 12),
-              ),
-            ),
-          if (party.childAges.any((a) => a < 6))
-            const Padding(
-              padding: EdgeInsets.only(bottom: 4),
-              child: Text(
-                'Children under 6 stay free',
-                style: TextStyle(color: Colors.white60, fontSize: 12),
-              ),
-            ),
-          if (quote.offer != null)
-            line(quote.offer!.title, '− ${usd(quote.offerSaving)}', gold: true),
-          if (quote.honeymoonSaving > 0)
-            line('Honeymoon', '− ${usd(quote.honeymoonSaving)}', gold: true),
-          line('Conservation contribution', usd(quote.levy)),
-          const Divider(color: Colors.white24, height: 22),
-          line('Total', usd(quote.total), bold: true),
-          const SizedBox(height: 6),
-          const Text(
-            'All meals, house drinks, activities, laundry and transfers '
-            'included.',
-            style: TextStyle(color: Colors.white60, fontSize: 12, height: 1.4),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Label extends StatelessWidget {
-  const _Label(this.text);
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 10),
-    child: Text(
-      text.toUpperCase(),
-      style: const TextStyle(
-        fontSize: 11.5,
-        letterSpacing: 1.8,
-        fontWeight: FontWeight.w700,
-        color: LuxColors.green,
-      ),
-    ),
-  );
-}
-
-class _Note extends StatelessWidget {
-  const _Note(this.text);
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 8),
-    child: Text(
-      text,
-      style: TextStyles(
-        context,
-      ).description().copyWith(fontSize: 12.5, color: Colors.red.shade700),
-    ),
-  );
-}
-
-class _Panel extends StatelessWidget {
-  const _Panel({required this.child, this.onTap});
-  final Widget child;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) => InkWell(
-    borderRadius: BorderRadius.circular(16),
-    onTap: onTap,
-    child: Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        border: Border.all(color: LuxColors.border),
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: child,
-    ),
-  );
 }
 
 class _DateCol extends StatelessWidget {
@@ -602,154 +476,86 @@ class _DateCol extends StatelessWidget {
     children: [
       Text(
         label.toUpperCase(),
-        style: const TextStyle(
-          fontSize: 10,
-          letterSpacing: 1.6,
-          color: LuxColors.muted,
+        style: TextStyle(
+          fontSize: 10.5,
+          letterSpacing: 1.3,
+          color: context.brand.accentText,
           fontWeight: FontWeight.w600,
         ),
       ),
       const SizedBox(height: 2),
-      Text(
-        value,
-        style: TextStyles(
-          context,
-        ).regular().copyWith(fontWeight: FontWeight.w600, fontSize: 15),
+      FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.centerLeft,
+        child: Text(value, style: TextStyles(context).heading(fontSize: 21)),
       ),
     ],
   );
 }
 
-class _Stepper extends StatelessWidget {
-  const _Stepper({
-    required this.value,
-    required this.min,
-    required this.max,
-    required this.onChanged,
-  });
+class _GuestLine extends StatelessWidget {
+  const _GuestLine(this.title, this.sub);
+  final String title, sub;
 
-  final int value, min, max;
-  final ValueChanged<int> onChanged;
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        title,
+        style: TextStyles(
+          context,
+        ).regular().copyWith(fontSize: 15.5, fontWeight: FontWeight.w600),
+      ),
+      Text(
+        sub,
+        style: TextStyles(context).description().copyWith(fontSize: 12.5),
+      ),
+    ],
+  );
+}
+
+class _AgeChip extends StatelessWidget {
+  const _AgeChip({required this.age, required this.onRemove});
+  final int age;
+  final VoidCallback onRemove;
 
   @override
   Widget build(BuildContext context) {
-    Widget b(IconData i, bool on, int v) => InkWell(
-      customBorder: const CircleBorder(),
-      onTap: on
-          ? () {
-              HapticFeedback.selectionClick();
-              onChanged(v);
-            }
-          : null,
-      child: Container(
-        width: 34,
-        height: 34,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          border: Border.all(color: on ? LuxColors.green : LuxColors.border),
-        ),
-        child: Icon(
-          i,
-          size: 18,
-          color: on ? LuxColors.green : LuxColors.border,
-        ),
+    final b = context.brand;
+    final label = age == 0 ? 'Under 1' : 'Age $age';
+    return Container(
+      height: 36,
+      padding: const EdgeInsets.only(left: 12),
+      decoration: BoxDecoration(
+        color: b.fill,
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            label,
+            style: TextStyles(
+              context,
+            ).regular().copyWith(fontSize: 13.5, fontWeight: FontWeight.w500),
+          ),
+          Semantics(
+            button: true,
+            label: 'Remove child, $label',
+            child: ExcludeSemantics(
+              child: InkResponse(
+                radius: 18,
+                onTap: onRemove,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  child: Icon(Icons.close, size: 16, color: b.textSecondary),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        b(Icons.remove, value > min, value - 1),
-        SizedBox(
-          width: 40,
-          child: Text(
-            '$value',
-            textAlign: TextAlign.center,
-            style: TextStyles(context).heading(fontSize: 20),
-          ),
-        ),
-        b(Icons.add, value < max, value + 1),
-      ],
-    );
   }
-}
-
-/// The deep-green bar at the foot of both steps: total, line, gold button.
-class _Footer extends StatelessWidget {
-  const _Footer({
-    required this.total,
-    required this.sub,
-    required this.label,
-    required this.enabled,
-    required this.onTap,
-  });
-
-  final String total, sub, label;
-  final bool enabled;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => LuxStayFooter(
-    total: total,
-    sub: sub,
-    label: label,
-    enabled: enabled,
-    onTap: onTap,
-  );
-}
-
-class LuxStayFooter extends StatelessWidget {
-  const LuxStayFooter({
-    super.key,
-    required this.total,
-    required this.sub,
-    required this.label,
-    required this.onTap,
-    this.enabled = true,
-  });
-
-  final String total, sub, label;
-  final bool enabled;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: EdgeInsets.fromLTRB(
-      24,
-      14,
-      16,
-      14 + MediaQuery.paddingOf(context).bottom,
-    ),
-    decoration: const BoxDecoration(
-      color: luxDeep,
-      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-    ),
-    child: Row(
-      children: [
-        Expanded(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                total,
-                style: TextStyles(
-                  context,
-                ).heading(fontSize: 24).copyWith(color: Colors.white),
-              ),
-              Text(
-                sub,
-                maxLines: 2,
-                style: const TextStyle(color: Colors.white70, fontSize: 12),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(width: 10),
-        SizedBox(
-          width: 170,
-          child: LuxGoldButton(label: label, onTap: onTap, enabled: enabled),
-        ),
-      ],
-    ),
-  );
 }

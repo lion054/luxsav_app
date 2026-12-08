@@ -1,59 +1,94 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:luxsav_companion/constants/luxsav_brand.dart';
-import 'package:luxsav_companion/constants/text_styles.dart';
+import 'package:luxsav_companion/data/catalogue.dart';
 import 'package:luxsav_companion/modules/luxstay/luxstay_model.dart';
 import 'package:luxsav_companion/modules/luxstay/luxstay_sample.dart';
 import 'package:luxsav_companion/modules/luxstay/luxstay_screen.dart';
 import 'package:luxsav_companion/modules/luxstay/luxstay_widgets.dart';
+import 'package:luxsav_companion/modules/luxstay/luxstays_screen.dart';
+import 'package:luxsav_companion/widgets/lux_ui.dart';
 
 /// LuxStays on Home and Discover: a deep-green band with the brand's gold,
-/// a line about full board, and a large card for each lodge.
+/// a line about full board, a row of lodges, and "View all".
 class LuxStaysFeature extends StatelessWidget {
   const LuxStaysFeature({super.key, this.bleed = 24});
 
   /// How far the band reaches past the parent's side padding.
   final double bleed;
 
-  static List<LuxStay> get stays => LuxStaySample.all;
+  /// Every lodge, in this run's random order like the rows around it.
+  static List<LuxStay> get stays => Catalogue.shuffled(LuxStaySample.all, 21);
 
   @override
   Widget build(BuildContext context) {
     final list = stays;
     if (list.isEmpty) return const SizedBox.shrink();
+    final rule = BorderSide(
+      color: LuxColors.gold.withValues(alpha: 0.4),
+      width: 0.8,
+    );
     return Bleed(
       amount: bleed,
       child: LayoutBuilder(
         builder: (context, box) => Container(
           width: double.infinity,
           margin: const EdgeInsets.only(top: 36),
-          padding: const EdgeInsets.fromLTRB(0, 30, 0, 30),
-          color: luxDeep,
+          padding: const EdgeInsets.symmetric(vertical: 30),
+          decoration: BoxDecoration(
+            color: luxDeep,
+            border: Border(top: rule, bottom: rule),
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 24),
-                child: LuxStayHeading(
-                  eyebrow: 'LuxStays · Fully inclusive',
-                  title: 'One price, nothing left to arrange',
-                  subtitle:
-                      'Lodges where every meal, the cellar, the game drives '
-                      'and the river are part of your stay.',
-                  onDark: true,
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Expanded(
+                      child: LuxStayHeading(
+                        eyebrow: 'LuxStays · Full board',
+                        title: 'Everything included, in one price',
+                        subtitle:
+                            'Lodges and retreats where your suite, every '
+                            'meal and drink, and the best of each place '
+                            'are already taken care of.',
+                        onDark: true,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    _ViewAllLink(onTap: LuxStaysScreen.open),
+                  ],
                 ),
               ),
               const SizedBox(height: 20),
-              SizedBox(
-                height: 360,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
-                  itemCount: list.length,
-                  separatorBuilder: (_, _) => const SizedBox(width: 14),
-                  itemBuilder: (context, i) => _LuxStayCard(
-                    stay: list[i],
-                    width: list.length == 1 ? box.maxWidth - 48 : 300,
+              LuxCarousel(
+                height: LuxCarousel.scaled(context, 436, text: 190),
+                bleed: 0,
+                gap: 14,
+                itemCount: list.length,
+                itemBuilder: (context, i) => Padding(
+                  padding: EdgeInsets.only(
+                    left: i == 0 ? 24 : 0,
+                    right: i == list.length - 1 ? 24 : 0,
                   ),
+                  child: LuxStayCard(
+                    stay: list[i],
+                    onDark: true,
+                    photoHeight: 172,
+                    width: list.length == 1 ? box.maxWidth - 48 : 286,
+                    onTap: () => LuxStayScreen.open(list[i]),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 22),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                child: _ViewAllButton(
+                  count: list.length,
+                  onTap: LuxStaysScreen.open,
                 ),
               ),
             ],
@@ -64,121 +99,79 @@ class LuxStaysFeature extends StatelessWidget {
   }
 }
 
-class _LuxStayCard extends StatelessWidget {
-  const _LuxStayCard({required this.stay, required this.width});
+/// "View all", beside the heading, the way every Home section has it.
+class _ViewAllLink extends StatelessWidget {
+  const _ViewAllLink({required this.onTap});
 
-  final LuxStay stay;
-  final double width;
+  final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => GestureDetector(
-    onTap: () => LuxStayScreen.open(stay),
-    child: SizedBox(
-      width: width,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(20),
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            Image.asset(stay.photos.first, fit: BoxFit.cover),
-            const DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Color(0x55000000), Colors.transparent, luxDeep],
-                  stops: [0, 0.35, 1],
+  Widget build(BuildContext context) => InkWell(
+    borderRadius: BorderRadius.circular(LuxRadius.small),
+    onTap: onTap,
+    child: const Padding(
+      padding: EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+      child: Text(
+        'View all',
+        style: TextStyle(
+          color: LuxColors.gold,
+          fontWeight: FontWeight.w600,
+          fontSize: 13.5,
+        ),
+      ),
+    ),
+  );
+}
+
+/// The band's call to action: every lodge, on its own page.
+class _ViewAllButton extends StatelessWidget {
+  const _ViewAllButton({required this.count, required this.onTap});
+
+  final int count;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: 'View all $count LuxStays',
+    child: ExcludeSemantics(
+      child: Material(
+        color: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(LuxRadius.control),
+          side: const BorderSide(color: LuxColors.gold),
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(LuxRadius.control),
+          onTap: () {
+            HapticFeedback.selectionClick();
+            onTap();
+          },
+          child: const SizedBox(
+            height: 48,
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 12),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'VIEW ALL LUXSTAYS',
+                      style: TextStyle(
+                        color: LuxColors.gold,
+                        fontWeight: FontWeight.w500,
+                        letterSpacing: 2.1,
+                        fontSize: 14,
+                      ),
+                    ),
+                    SizedBox(width: 10),
+                    Icon(Icons.arrow_forward, color: LuxColors.gold, size: 17),
+                  ],
                 ),
               ),
             ),
-            Positioned(
-              top: 16,
-              left: 16,
-              right: 16,
-              child: Row(
-                children: [
-                  const GoldTag('Full board'),
-                  const Spacer(),
-                  if (stay.sample) const GoldTag('Preview', filled: true),
-                ],
-              ),
-            ),
-            Positioned(
-              left: 20,
-              right: 20,
-              bottom: 20,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '${stay.place}, ${stay.country}'.toUpperCase(),
-                    style: const TextStyle(
-                      color: LuxColors.gold,
-                      fontSize: 11,
-                      letterSpacing: 2,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    stay.name,
-                    style: TextStyles(context)
-                        .heading(fontSize: 32)
-                        .copyWith(color: Colors.white, height: 1.05),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    stay.tagline,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.white70,
-                      fontSize: 13.5,
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text.rich(
-                          TextSpan(
-                            children: [
-                              TextSpan(
-                                text: 'From ${usd(stay.fromPrice)}',
-                                style: TextStyles(context)
-                                    .heading(fontSize: 22)
-                                    .copyWith(color: Colors.white),
-                              ),
-                              const TextSpan(
-                                text: '  per person, all-inclusive',
-                                style: TextStyle(
-                                  color: Colors.white60,
-                                  fontSize: 12,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      Container(
-                        width: 40,
-                        height: 40,
-                        decoration: const BoxDecoration(
-                          color: LuxColors.gold,
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(
-                          Icons.arrow_forward,
-                          color: luxDeep,
-                          size: 20,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     ),

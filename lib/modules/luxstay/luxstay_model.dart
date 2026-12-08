@@ -5,8 +5,9 @@ import 'package:flutter/material.dart';
 /// child policy, a conservation levy, what the rate includes, the
 /// experiences guests choose from each day, paid extras, and offers.
 ///
-/// Design preview only: one sample lives in the app ([LuxStaySample]); in
-/// phase 2 the portal sends these and this model reads them.
+/// Design preview only: the template lodges live in the app
+/// ([LuxStaySample]); in phase 2 the portal sends these and this model reads
+/// them.
 class LuxStay {
   const LuxStay({
     required this.id,
@@ -26,8 +27,15 @@ class LuxStay {
     required this.goodToKnow,
     required this.levyAdult,
     required this.levyChild,
+    required this.style,
+    required this.promise,
+    required this.storyTitle,
+    required this.rhythmTitle,
+    this.leisure = 'Pool, spa, your terrace',
+    this.deposit = 300,
     this.minNights = 2,
     this.offeredBy,
+    this.placePhoto,
     this.sample = false,
   });
 
@@ -35,8 +43,24 @@ class LuxStay {
   final String name;
   final String place;
   final String country;
+
+  /// A photograph of [place] itself, for where lodges are browsed by place.
+  final String? placePhoto;
   final String tagline;
+
+  /// What kind of place it is, in two or three words: "Safari lodge".
+  final String style;
+
+  /// One line on what full board means here, in this lodge's own terms.
+  final String promise;
+
+  /// The heading over [story], and over [dayRhythm].
+  final String storyTitle;
+  final String rhythmTitle;
   final String story;
+
+  /// What a free morning or afternoon looks like here.
+  final String leisure;
   final List<String> photos;
   final List<StaySeason> seasons;
   final List<Suite> suites;
@@ -50,6 +74,10 @@ class LuxStay {
   /// Conservation contribution per night, charged on top of the rate.
   final double levyAdult;
   final double levyChild;
+
+  /// The part payment that can go with a request instead of the whole
+  /// price; the balance is then due soon after the lodge confirms.
+  final double deposit;
   final int minNights;
   final String? offeredBy;
 
@@ -64,6 +92,18 @@ class LuxStay {
 
   StaySeason seasonOn(DateTime day) =>
       seasons.firstWhere((s) => s.covers(day), orElse: () => seasons.last);
+
+  /// Whether [query] names this lodge or where it is.
+  bool matches(String query) {
+    final q = query.trim().toLowerCase();
+    if (q.isEmpty) return true;
+    return [
+      name,
+      place,
+      country,
+      style,
+    ].any((t) => t.toLowerCase().contains(q));
+  }
 }
 
 /// Peak, High, Mid…: a name and the days of the year it covers, any year.
@@ -106,6 +146,8 @@ class Suite {
     this.maxAdults = 2,
     this.units,
     this.privileges = const [],
+    this.photos = const [],
+    this.amenities = const [],
   });
 
   final String id;
@@ -125,6 +167,21 @@ class Suite {
 
   /// What this suite adds to the lodge's inclusions (a private vehicle…).
   final List<String> privileges;
+
+  /// More photographs of the suite, after [photo].
+  final List<String> photos;
+
+  /// Everything in the suite, grouped: ("Bathroom", ["Rain shower", …]).
+  final List<(String, List<String>)> amenities;
+
+  List<String> get gallery => [
+    photo,
+    for (final p in photos)
+      if (p != photo) p,
+  ];
+
+  /// The lowest nightly rate of the year.
+  double get fromRate => rates.values.reduce((a, b) => a < b ? a : b);
 }
 
 class Inclusion {
@@ -347,12 +404,145 @@ class StayQuote {
   }
 }
 
+/// What the stay is for. A honeymoon can carry the lodge's offer; the others
+/// tell the lodge what to prepare.
+enum StayOccasion { none, honeymoon, anniversary, birthday, proposal, family }
+
+/// What goes with the request: the whole price, or a deposit with the
+/// balance due within [StayDraft.hoursToSettle] hours of the lodge
+/// confirming. Either way the lodge confirms the dates before the stay is
+/// the traveller's.
+enum StayPayment { full, deposit }
+
+/// A stay being put together, carried from one step of the booking path to
+/// the next: dates, party, suite, occasion, each day, extras, how to pay.
+class StayDraft {
+  StayDraft({
+    required this.stay,
+    required this.suite,
+    required this.checkIn,
+    required this.nights,
+    required this.party,
+    this.occasion = StayOccasion.none,
+    this.note = '',
+    this.payment = StayPayment.deposit,
+    StayPlan? plan,
+  }) : plan = plan ?? StayPlan();
+
+  final LuxStay stay;
+  final Suite suite;
+  final DateTime checkIn;
+  final int nights;
+  final StayParty party;
+  StayOccasion occasion;
+
+  /// Anything the lodge should know (a diet, a surprise).
+  String note;
+  StayPayment payment;
+  final StayPlan plan;
+
+  DateTime get checkOut =>
+      DateTime(checkIn.year, checkIn.month, checkIn.day + nights);
+
+  /// The lodge's honeymoon offer: two adults on their own, in a suite
+  /// priced per person.
+  bool get honeymoonEligible =>
+      stay.offers.any((o) => o.kind == OfferKind.honeymoon) &&
+      party.adults == 2 &&
+      party.childAges.isEmpty &&
+      suite.basis == RateBasis.perPerson &&
+      nights >= stay.minNights;
+
+  StayQuote get quote => StayQuote.of(
+    stay,
+    suite,
+    checkIn,
+    nights,
+    party,
+    honeymoon: occasion == StayOccasion.honeymoon,
+  );
+
+  double get extras => plan.extrasTotal(stay, party, nights);
+  double get total => quote.total + extras;
+
+  /// The parts of [day] there is time for: arrival has the afternoon and
+  /// evening, departure the morning, the days between all three.
+  List<DaySlot> slotsOn(int day) => day == 0
+      ? const [DaySlot.afternoon, DaySlot.evening]
+      : day == nights
+      ? const [DaySlot.morning]
+      : DaySlot.values;
+
+  /// Whether the party may do [e] at all (its youngest is old enough).
+  bool allows(StayExperience e) => e.minAge == 0 || party.youngest >= e.minAge;
+
+  /// Fills every part of the stay still at leisure with something the rate
+  /// includes, spread over the dates: nothing twice in a day, nothing
+  /// repeated while something else is untried, the once-per-stay ones once.
+  /// What the traveller chose by hand is kept; what an earlier touch placed
+  /// is dealt again, differently for each [turn]. Returns how many it placed.
+  int magicTouch({int turn = 0}) {
+    plan.placed
+      ..forEach(plan.picks.remove)
+      ..clear();
+    final used = <String, int>{};
+    for (final id in plan.picks.values) {
+      used[id] = (used[id] ?? 0) + 1;
+    }
+    final all = stay.experiences;
+    for (var day = 0; day <= nights; day++) {
+      for (final slot in slotsOn(day)) {
+        if (plan.picks.containsKey((day, slot))) continue;
+        final today = {for (final s in DaySlot.values) ?plan.picks[(day, s)]};
+        final options = [
+          for (var i = 0; i < all.length; i++)
+            if (all[i].slots.contains(slot) &&
+                allows(all[i]) &&
+                !today.contains(all[i].id) &&
+                !(all[i].oncePerStay && (used[all[i].id] ?? 0) > 0))
+              i,
+        ];
+        if (options.isEmpty) continue;
+        int rank(int i) => (i + turn) % all.length;
+        options.sort((a, b) {
+          final least = (used[all[a].id] ?? 0).compareTo(used[all[b].id] ?? 0);
+          if (least != 0) return least;
+          // The ones a stay has only once are what people come for.
+          final once =
+              (all[b].oncePerStay ? 1 : 0) - (all[a].oncePerStay ? 1 : 0);
+          return once != 0 ? once : rank(a).compareTo(rank(b));
+        });
+        final id = all[options.first].id;
+        plan.picks[(day, slot)] = id;
+        plan.placed.add((day, slot));
+        used[id] = (used[id] ?? 0) + 1;
+      }
+    }
+    return plan.placed.length;
+  }
+
+  /// How long there is to pay a deposit's balance once the lodge confirms.
+  static const hoursToSettle = 24;
+
+  /// What is paid with the request: everything, or the deposit.
+  double get dueWithRequest => payment == StayPayment.full
+      ? total
+      : (stay.deposit < total ? stay.deposit : total);
+
+  /// What a deposit leaves, due within [hoursToSettle] hours of the lodge
+  /// confirming; nothing when the request was paid in full.
+  double get balance => total - dueWithRequest;
+}
+
 /// What the traveller chose for each day, and the extras they added.
 class StayPlan {
   StayPlan();
 
   /// (day index, slot) → experience id; absent = at leisure.
   final Map<(int, DaySlot), String> picks = {};
+
+  /// The picks "Magic touch" made, as opposed to the traveller's own.
+  final Set<(int, DaySlot)> placed = {};
 
   /// Extra id → how many.
   final Map<String, int> extras = {};

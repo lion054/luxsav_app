@@ -110,6 +110,8 @@ class TsokaTripService {
     final itinerary = (pkg['itinerary'] as List?) ?? const [];
     final liveItems = <ServiceItem>[];
     final days = <PlanDay>[];
+    // The tables this trip already eats at, so none comes up twice.
+    final tables = <int>{};
 
     for (final rawDay in itinerary) {
       final day = rawDay as Map<String, dynamic>;
@@ -121,12 +123,25 @@ class TsokaTripService {
 
         // A meal is one of the vendor's own restaurants, from the catalogue.
         if (a['type'] == 'Restaurant') {
-          final restaurant = Catalogue.restaurantById(
+          var restaurant = Catalogue.restaurantById(
             (a['restaurant_id'] as num?)?.toInt(),
           );
           if (restaurant == null) continue;
+          final at =
+              _minutes(a['time'] as String?) ?? restaurant.asStop.startMinutes;
+          // The planner chose one the trip already has: another that is
+          // open then, LuxSav's own first, when the place has one.
+          if (tables.contains(restaurant.id)) {
+            final others = Catalogue.restaurantsFor(destination.id).where(
+              (r) => !tables.contains(r.id) && r.isOpenDuring(at, at + 90),
+            );
+            restaurant =
+                others.where((r) => !r.isOpenData).firstOrNull ??
+                others.firstOrNull ??
+                restaurant;
+          }
+          tables.add(restaurant.id);
           final stop = restaurant.asStop;
-          final at = _minutes(a['time'] as String?) ?? stop.startMinutes;
           items.add(
             PlanItem.of(
               stop,

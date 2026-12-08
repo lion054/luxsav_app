@@ -38,12 +38,20 @@ class LuxDatePicker {
   );
 
   /// A first and last day. Returns null when dismissed.
+  ///
+  /// [minNights] holds the confirm button until the range is long enough,
+  /// with [shortNote] saying why. [dayDot] marks each day with a small dot
+  /// (a season, say) and [legend] says what the dots mean.
   static Future<DateTimeRange?> pickRange(
     BuildContext context, {
     required DateTime first,
     required DateTime last,
     DateTimeRange? initial,
     String? title,
+    int minNights = 0,
+    String? shortNote,
+    Color? Function(DateTime day)? dayDot,
+    List<(Color, String)> legend = const [],
   }) => showModalBottomSheet<DateTimeRange>(
     context: context,
     isScrollControlled: true,
@@ -57,6 +65,10 @@ class LuxDatePicker {
       title: title ?? Loc.alized.choose_dates,
       initialStart: initial?.start,
       initialEnd: initial?.end,
+      minNights: minNights,
+      shortNote: shortNote,
+      dayDot: dayDot,
+      legend: legend,
     ),
   );
 }
@@ -69,6 +81,10 @@ class _CalendarSheet extends StatefulWidget {
     required this.title,
     this.initialStart,
     this.initialEnd,
+    this.minNights = 0,
+    this.shortNote,
+    this.dayDot,
+    this.legend = const [],
   });
 
   final DateTime first;
@@ -77,6 +93,10 @@ class _CalendarSheet extends StatefulWidget {
   final String title;
   final DateTime? initialStart;
   final DateTime? initialEnd;
+  final int minNights;
+  final String? shortNote;
+  final Color? Function(DateTime day)? dayDot;
+  final List<(Color, String)> legend;
 
   @override
   State<_CalendarSheet> createState() => _CalendarSheetState();
@@ -160,8 +180,16 @@ class _CalendarSheetState extends State<_CalendarSheet> {
     setState(() => _end = e);
   }
 
-  bool get _ready =>
-      widget.range ? _start != null && _end != null : _start != null;
+  /// A range was picked, but it is shorter than the place asks for.
+  bool get _tooShort =>
+      widget.range &&
+      _start != null &&
+      _end != null &&
+      _end!.difference(_start!).inDays < widget.minNights;
+
+  bool get _ready => widget.range
+      ? _start != null && _end != null && !_tooShort
+      : _start != null;
 
   void _confirm() {
     if (!_ready) return;
@@ -180,6 +208,7 @@ class _CalendarSheetState extends State<_CalendarSheet> {
     final e = _end;
     if (e == null) return Loc.alized.pick_end_day;
     final nights = e.difference(s).inDays;
+    if (_tooShort && widget.shortNote != null) return widget.shortNote!;
     return '${Loc.alized.n_days(nights + 1)} · ${Loc.alized.n_nights(nights)}';
   }
 
@@ -244,7 +273,10 @@ class _CalendarSheetState extends State<_CalendarSheet> {
                 const SizedBox(height: 4),
                 Text(
                   _summary,
-                  style: styles.description().copyWith(fontSize: 14),
+                  style: styles.description().copyWith(
+                    fontSize: 14,
+                    color: _tooShort ? b.error : null,
+                  ),
                 ),
                 const SizedBox(height: 14),
                 if (widget.range)
@@ -284,17 +316,18 @@ class _CalendarSheetState extends State<_CalendarSheet> {
                       scrollDirection: Axis.horizontal,
                       children: [
                         for (final n in const [2, 3, 5, 7, 10, 14])
-                          Padding(
-                            padding: const EdgeInsets.only(right: 8),
-                            child: _NightsChip(
-                              label: Loc.alized.n_nights(n),
-                              selected:
-                                  _start != null &&
-                                  _end != null &&
-                                  _end!.difference(_start!).inDays == n,
-                              onTap: _start == null ? null : () => _nights(n),
+                          if (n >= widget.minNights)
+                            Padding(
+                              padding: const EdgeInsets.only(right: 8),
+                              child: _NightsChip(
+                                label: Loc.alized.n_nights(n),
+                                selected:
+                                    _start != null &&
+                                    _end != null &&
+                                    _end!.difference(_start!).inDays == n,
+                                onTap: _start == null ? null : () => _nights(n),
+                              ),
                             ),
-                          ),
                       ],
                     ),
                   ),
@@ -302,6 +335,35 @@ class _CalendarSheetState extends State<_CalendarSheet> {
               ],
             ),
           ),
+          if (widget.legend.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 0, 24, 10),
+              child: Wrap(
+                spacing: 14,
+                runSpacing: 4,
+                children: [
+                  for (final (colour, label) in widget.legend)
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          width: 7,
+                          height: 7,
+                          decoration: BoxDecoration(
+                            color: colour,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          label,
+                          style: styles.description().copyWith(fontSize: 12.5),
+                        ),
+                      ],
+                    ),
+                ],
+              ),
+            ),
           const _WeekdayRow(),
           Divider(height: 1, color: b.hairline),
           Flexible(
@@ -406,6 +468,7 @@ class _CalendarSheetState extends State<_CalendarSheet> {
     final joinsRight =
         widget.range && _end != null && (isStart || inside) && _start != _end;
     final band = b.primary.withValues(alpha: 0.12);
+    final dot = enabled ? widget.dayDot?.call(d) : null;
 
     return Semantics(
       button: true,
@@ -465,6 +528,18 @@ class _CalendarSheetState extends State<_CalendarSheet> {
                   ),
                 ),
               ),
+              if (dot != null)
+                Positioned(
+                  bottom: 6,
+                  child: Container(
+                    width: 4,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: selected ? b.onPrimary : dot,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                ),
             ],
           ),
         ),

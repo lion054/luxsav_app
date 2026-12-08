@@ -41,6 +41,18 @@ import 'package:luxsav_companion/modules/discover/image_viewer_screen.dart';
 import 'package:luxsav_companion/modules/discover/search_screen.dart';
 import 'package:luxsav_companion/modules/discover/service_detail_screen.dart';
 import 'package:luxsav_companion/modules/discover/service_list_screen.dart';
+import 'package:luxsav_companion/modules/luxstay/luxstay_checkout_screen.dart';
+import 'package:luxsav_companion/modules/luxstay/luxstay_curate_screen.dart';
+import 'package:luxsav_companion/modules/luxstay/luxstay_model.dart'
+    show StayDraft, StayOccasion, StayParty;
+import 'package:luxsav_companion/modules/luxstay/luxstay_occasion_screen.dart';
+import 'package:luxsav_companion/modules/luxstay/luxstay_reserve_screen.dart';
+import 'package:luxsav_companion/modules/luxstay/luxstay_sample.dart';
+import 'package:luxsav_companion/modules/luxstay/luxstay_screen.dart';
+import 'package:luxsav_companion/modules/luxstay/luxstay_suite_screen.dart';
+import 'package:luxsav_companion/modules/luxstay/luxstay_widgets.dart'
+    show seasonColor;
+import 'package:luxsav_companion/modules/luxstay/luxstays_screen.dart';
 import 'package:luxsav_companion/modules/onboarding/personalise_screen.dart';
 import 'package:luxsav_companion/modules/onboarding/welcome_screen.dart';
 import 'package:luxsav_companion/modules/plan/day_context.dart';
@@ -57,6 +69,7 @@ import 'package:luxsav_companion/modules/profile/notification_settings_screen.da
 import 'package:luxsav_companion/modules/profile/notifications_screen.dart';
 import 'package:luxsav_companion/modules/profile/policy_screen.dart';
 import 'package:luxsav_companion/modules/trips/trip_import_screen.dart';
+import 'package:luxsav_companion/services/weather_service.dart';
 import 'package:luxsav_companion/widgets/lux_pickers.dart';
 import 'package:luxsav_companion/modules/profile/settings_screen.dart';
 import 'package:luxsav_companion/modules/profile/travel_companions_screen.dart';
@@ -130,6 +143,18 @@ class _SheetHostState extends State<_SheetHost> {
   @override
   Widget build(BuildContext context) => const Scaffold(body: SizedBox.expand());
 }
+
+/// The forecast the audit runs on, kept while one screen does without it.
+WeatherSnapshot? _forecast;
+
+/// A stay part-way through the LuxStays booking path.
+StayDraft _stay() => StayDraft(
+  stay: LuxStaySample.kalunda,
+  suite: LuxStaySample.kalunda.suites.first,
+  checkIn: DateTime(2027, 2, 12),
+  nights: 3,
+  party: const StayParty(),
+);
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -220,6 +245,61 @@ void main() {
     'tab: account': () {
       Get.find<ShellController>().tab = ShellTab.account;
       return const BottomTabScreen();
+    },
+    'luxstays: all lodges': () =>
+        const LuxStaysScreen(stays: LuxStaySample.all),
+    'luxstays: lodge': () => const LuxStayScreen(stay: LuxStaySample.kalunda),
+    'luxstays: lodge, long names': () =>
+        const LuxStayScreen(stay: LuxStaySample.silverkloof),
+    'luxstays: suite': () => LuxSuiteScreen(
+      stay: LuxStaySample.kalunda,
+      suite: LuxStaySample.kalunda.suites.last,
+    ),
+    'luxstays: reserve': () =>
+        const LuxStayReserveScreen(stay: LuxStaySample.kalunda),
+    'luxstays: occasion': () => LuxStayOccasionScreen(
+      draft: _stay()..occasion = StayOccasion.honeymoon,
+    ),
+    'luxstays: days': () => LuxStayCurateScreen(draft: _stay()..magicTouch()),
+    'luxstays: review': () => LuxStayCheckoutScreen(
+      draft: _stay()
+        ..occasion = StayOccasion.honeymoon
+        ..note = 'One of us is vegetarian, and we arrive late.'
+        ..magicTouch(),
+    ),
+    'luxstays: requested': () => LuxStayRequestedScreen(draft: _stay()),
+    'sheet: stay dates': () => _SheetHost(
+      (c) => LuxDatePicker.pickRange(
+        c,
+        first: DateTime(2026, 9, 20),
+        last: DateTime(2028, 3, 20),
+        initial: DateTimeRange(
+          start: DateTime(2026, 10, 1),
+          end: DateTime(2026, 10, 2),
+        ),
+        minNights: 2,
+        shortNote: 'Kalunda River Reserve asks for 2 nights or more.',
+        dayDot: (d) => seasonColor(LuxStaySample.kalunda.seasonOn(d)),
+        legend: [
+          for (final season in LuxStaySample.kalunda.seasons)
+            (seasonColor(season), '${season.name} US\$1,850'),
+        ],
+      ),
+    ),
+    'plan my day: no forecast': () {
+      // A place whose weather didn't arrive: the page says so and offers
+      // the way on, instead of one line and nothing to do.
+      final near = Get.find<NearYouController>();
+      _forecast ??= near.weather;
+      near
+        ..weather = null
+        ..status = NearYouStatus.weatherUnavailable;
+      addTearDown(
+        () => near
+          ..weather = _forecast
+          ..status = NearYouStatus.ready,
+      );
+      return const PlanMyDayScreen(whiteLabel: true);
     },
     'search': () => const SearchScreen(),
     'country (discover)': () =>

@@ -56,6 +56,9 @@ class _NearYouCardState extends State<NearYouCard> {
 
   late final NearYouController _c;
 
+  /// "Eat nearby" shows only the places known to be open right now.
+  bool _openOnly = false;
+
   @override
   void initState() {
     super.initState();
@@ -100,6 +103,7 @@ class _NearYouCardState extends State<NearYouCard> {
               c.suggestion?.picks ?? const <NearYouPick>[],
               c.suggestion?.tomorrow ?? false,
             ),
+            _tonight(context, c),
             _eatNearby(context, c),
           ],
           _footer(context),
@@ -452,11 +456,15 @@ class _NearYouCardState extends State<NearYouCard> {
     bool tomorrow,
   ) {
     final sunset = c.sunsetPick;
+    // With a table to follow, the golden-hour pick is in "Tonight" instead.
+    final paired = sunset != null && _dinner(c) != null;
     final slides = [
       if (sunset != null &&
+          !paired &&
           !picks.any((p) => p.service.id == sunset.service.id))
         sunset,
-      ...picks,
+      for (final p in picks)
+        if (!paired || p.service.id != sunset.service.id) p,
     ];
     if (slides.isEmpty) return const SizedBox.shrink();
     return Padding(
@@ -481,15 +489,72 @@ class _NearYouCardState extends State<NearYouCard> {
     );
   }
 
-  /// LuxSav's own restaurants for the place, the ones open now first.
+  /// Somewhere for dinner after the golden hour: one of LuxSav's own picks
+  /// first, open from seven to half past eight. Null when none is.
+  Restaurant? _dinner(NearYouController c) {
+    final d = c.destination;
+    if (d == null) return null;
+    final open = Catalogue.restaurantsFor(
+      d.id,
+    ).where((r) => r.isOpenDuring(19 * 60, 20 * 60 + 30));
+    return open.where((r) => !r.isOpenData).firstOrNull ?? open.firstOrNull;
+  }
+
+  /// Tonight: the golden-hour activity, then a table. Only in the evening
+  /// window, when there is both something to do and somewhere to eat.
+  Widget _tonight(BuildContext context, NearYouController c) {
+    final sunset = c.sunsetPick;
+    final dinner = _dinner(c);
+    if (sunset == null || dinner == null) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SectionHeader(
+            title: Loc.alized.home_tonight_title,
+            subtitle: Loc.alized.home_tonight_sub,
+            padding: const EdgeInsets.only(bottom: 12),
+          ),
+          LuxCarousel(
+            bleed: 24,
+            height: LuxCarousel.scaled(context, 238, text: 120),
+            itemCount: 2,
+            itemBuilder: (_, i) => i == 0
+                ? _pickCard(context, sunset)
+                : _restaurantCard(
+                    context,
+                    dinner,
+                    c.placeNow,
+                    kicker: Loc.alized.home_tonight_then,
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// LuxSav's own restaurants for the place, the ones open now first; with
+  /// [_openOnly], only the open ones.
   List<Restaurant> _curated(NearYouController c) {
     final d = c.destination;
     if (d == null) return const [];
     final now = c.placeNow.hour * 60 + c.placeNow.minute;
     final all = Catalogue.restaurantsFor(d.id);
     final open = all.where((r) => r.isOpenAt(now));
+    if (_openOnly) return open.take(12).toList();
     final closed = all.where((r) => !r.isOpenAt(now));
     return [...open, ...closed].take(6).toList();
+  }
+
+  /// Whether the place has restaurants whose hours are known, so "Open now"
+  /// has something to go on.
+  bool _hoursKnown(NearYouController c) {
+    final d = c.destination;
+    return d != null &&
+        Catalogue.restaurantsFor(
+          d.id,
+        ).any((r) => RestaurantText.isOpen(r, c.placeNow) != null);
   }
 
   /// Somewhere to eat, sliding sideways: LuxSav's own picks first, then the
@@ -498,8 +563,10 @@ class _NearYouCardState extends State<NearYouCard> {
     final height = LuxCarousel.scaled(context, 214, text: 120);
     final curated = _curated(c);
     final loading =
-        c.foodStatus == FoodStatus.idle || c.foodStatus == FoodStatus.loading;
-    final places = c.foodStatus == FoodStatus.ready
+        !_openOnly &&
+        (c.foodStatus == FoodStatus.idle || c.foodStatus == FoodStatus.loading);
+    // Nearby places come without hours, so "Open now" leaves them out.
+    final places = c.foodStatus == FoodStatus.ready && !_openOnly
         ? c.food
               .where(
                 (p) => !curated.any(
@@ -546,6 +613,8 @@ class _NearYouCardState extends State<NearYouCard> {
         itemCount: 3,
         itemBuilder: (_, _) => _skeletonCard(context),
       );
+    } else if (_openOnly) {
+      body = _body(context, Loc.alized.home_none_open);
     } else if (c.foodStatus == FoodStatus.failed) {
       body = Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -560,13 +629,68 @@ class _NearYouCardState extends State<NearYouCard> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SectionHeader(
-          title: Loc.alized.nu_eat_nearby,
-          padding: const EdgeInsets.only(bottom: 12),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Expanded(
+              child: SectionHeader(
+                title: Loc.alized.nu_eat_nearby,
+                padding: EdgeInsets.zero,
+              ),
+            ),
+            if (_hoursKnown(c)) _openNowPill(context),
+          ],
         ),
+        const SizedBox(height: 12),
         body,
         const SizedBox(height: 4),
       ],
+    );
+  }
+
+  /// "Open now": a pill beside the heading, filled while it is on.
+  Widget _openNowPill(BuildContext context) {
+    final b = context.brand;
+    final on = _openOnly;
+    return Semantics(
+      button: true,
+      selected: on,
+      label: Loc.alized.home_open_now,
+      child: ExcludeSemantics(
+        child: InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: () => setState(() => _openOnly = !_openOnly),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 160),
+            height: 34,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            decoration: BoxDecoration(
+              color: on ? b.primary : Colors.transparent,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: on ? b.primary : b.hairline),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  on ? Icons.check : Icons.schedule,
+                  size: 15,
+                  color: on ? b.onPrimary : b.textSecondary,
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  Loc.alized.home_open_now,
+                  style: TextStyles(context).regular().copyWith(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: on ? b.onPrimary : b.text,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 
@@ -671,11 +795,16 @@ class _NearYouCardState extends State<NearYouCard> {
 
   /// One of LuxSav's own restaurants: what it serves and costs, and whether it
   /// is open. Tap for details.
-  Widget _restaurantCard(BuildContext context, Restaurant r, DateTime now) {
+  Widget _restaurantCard(
+    BuildContext context,
+    Restaurant r,
+    DateTime now, {
+    String? kicker,
+  }) {
     final open = RestaurantText.openLine(r, now, use24: _use24(context));
     return DiningCard(
       color: context.brand.scaffold,
-      kicker: r.isOpenData ? null : Loc.alized.rest_pick,
+      kicker: kicker ?? (r.isOpenData ? null : Loc.alized.rest_pick),
       name: r.name,
       icon: DiningIcons.forCuisine(r.cuisine),
       image: r.cardImage(width: 500),
@@ -919,15 +1048,34 @@ class _NearYouCardState extends State<NearYouCard> {
               ),
             ],
           ),
-          for (final l in live.later) ...[
-            const SizedBox(height: 10),
-            Text(
-              Loc.alized.nu_later(_minutes(l.start, use24), l.service.name),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyles(context).description().copyWith(fontSize: 13),
+          if (live.later.isNotEmpty) const SizedBox(height: 6),
+          // Each later stop opens what it is.
+          for (final l in live.later)
+            InkWell(
+              borderRadius: BorderRadius.circular(LuxRadius.small),
+              onTap: () => ServiceDetailScreen.open(l.service),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 9),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        Loc.alized.nu_later(
+                          _minutes(l.start, use24),
+                          l.service.name,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyles(
+                          context,
+                        ).regular().copyWith(fontSize: 13.5),
+                      ),
+                    ),
+                    Icon(Icons.chevron_right, size: 18, color: b.textSecondary),
+                  ],
+                ),
+              ),
             ),
-          ],
         ],
       ),
     );
