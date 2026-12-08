@@ -191,6 +191,8 @@ class AppTheme {
     );
     return base.copyWith(
       colorScheme: scheme,
+      // Keep the Android title position without changing iOS navigation.
+      appBarTheme: base.appBarTheme.copyWith(centerTitle: false),
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith(
           (s) => pick(s, onPrimary, textSecondary),

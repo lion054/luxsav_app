@@ -86,6 +86,7 @@ class _DestinationScreenState extends State<DestinationScreen> {
               child: PhotoBackButton(),
             ),
             flexibleSpace: FlexibleSpaceBar(
+              centerTitle: false,
               stretchModes: const [StretchMode.zoomBackground],
               titlePadding: const EdgeInsetsDirectional.only(
                 start: 64,
