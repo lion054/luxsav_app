@@ -5,9 +5,15 @@ plugins {
     id("kotlin-android")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
-    id("com.google.gms.google-services")
-    // Crash reports (and readable stack traces from the shrunk release build).
-    id("com.google.firebase.crashlytics")
+}
+
+// Firebase's settings file is per build and kept out of git. With it the app
+// gets push, analytics and crash reports (and readable stack traces from the
+// shrunk release build). Without it the build still succeeds, and the app
+// runs with those switched off: every Firebase call in the app is guarded.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+    apply(plugin = "com.google.firebase.crashlytics")
 }
 
 // Release signing: android/key.properties (never committed) names the upload
