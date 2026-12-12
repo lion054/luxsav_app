@@ -9,6 +9,7 @@ import 'package:luxsav_companion/modules/luxstay/luxstay_model.dart';
 import 'package:luxsav_companion/modules/luxstay/luxstay_occasion_screen.dart';
 import 'package:luxsav_companion/modules/luxstay/luxstay_suite_screen.dart';
 import 'package:luxsav_companion/modules/luxstay/luxstay_widgets.dart';
+import 'package:luxsav_companion/services/customer_api.dart';
 import 'package:luxsav_companion/widgets/lux_pickers.dart';
 import 'package:luxsav_companion/widgets/lux_ui.dart';
 import 'package:luxsav_companion/widgets/morph_app_bar.dart';
@@ -33,6 +34,57 @@ class _LuxStayReserveScreenState extends State<LuxStayReserveScreen> {
   late int _nights = widget.stay.minNights + 1;
   StayParty _party = const StayParty();
   late Suite _suite = widget.suite ?? widget.stay.suites.first;
+
+  /// How many of each room are free for the dates, by room id; null until
+  /// known (or when it can't be checked), when every room is shown.
+  Map<int, int>? _free;
+  int _asked = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadFree();
+  }
+
+  /// Asks which rooms are free for the dates; a room already taken is not
+  /// shown, and a chosen one that is taken gives way to the next free one.
+  Future<void> _loadFree() async {
+    final hotel = widget.stay.hotelId;
+    if (hotel == null) return;
+    final ask = ++_asked;
+    final free = await CustomerApi.freeRooms(
+      hotel,
+      _in,
+      _in.add(Duration(days: _nights)),
+    );
+    if (!mounted || ask != _asked) return;
+    setState(() {
+      _free = free;
+      if (!_open(_suite)) {
+        final next = widget.stay.suites.where(_open).toList();
+        if (next.isNotEmpty) {
+          _suite = next.firstWhere(
+            (x) => x.roomName == _suite.roomName,
+            orElse: () => next.first,
+          );
+        }
+      }
+    });
+  }
+
+  /// Whether [suite] can be had for the dates (unknown counts as yes).
+  bool _open(Suite suite) {
+    final id = suite.roomId;
+    final free = _free;
+    if (free == null || id == null) return true;
+    return (free[id] ?? 1) > 0;
+  }
+
+  /// How many of [suite]'s rooms are left, when it is known.
+  int? _left(Suite suite) {
+    final id = suite.roomId;
+    return id == null ? null : _free?[id];
+  }
 
   static DateTime _defaultIn() {
     final d = DateTime.now().add(const Duration(days: 60));
@@ -73,6 +125,7 @@ class _LuxStayReserveScreenState extends State<LuxStayReserveScreen> {
       _in = r.start;
       _nights = r.duration.inDays.clamp(1, 30);
     });
+    _loadFree();
   }
 
   Future<void> _addChild() async {
@@ -94,8 +147,7 @@ class _LuxStayReserveScreenState extends State<LuxStayReserveScreen> {
               ),
               const SizedBox(height: 4),
               Text(
-                'Their age when you stay. Under 6 stay free; 6 to 16 pay '
-                'half.',
+                _childRule(widget.stay),
                 style: TextStyles(ctx).description().copyWith(fontSize: 13.5),
               ),
               const SizedBox(height: 16),
@@ -331,7 +383,7 @@ class _LuxStayReserveScreenState extends State<LuxStayReserveScreen> {
           ),
           const SizedBox(height: 24),
           const StayLabel('Your suite'),
-          for (final suite in s.suites) _suiteOption(suite),
+          ..._rooms(s),
           const SizedBox(height: 10),
           StayPriceCard(draft: draft),
         ],
@@ -350,54 +402,86 @@ class _LuxStayReserveScreenState extends State<LuxStayReserveScreen> {
     );
   }
 
-  Widget _suiteOption(Suite suite) {
+  /// The lodge's rooms that can be had for the dates, each once, with its
+  /// meal plans (room only, bed and breakfast, full board) as options.
+  List<Widget> _rooms(LuxStay s) {
+    final groups = <String, List<Suite>>{};
+    for (final suite in s.suites.where(_open)) {
+      (groups[suite.roomName] ??= []).add(suite);
+    }
+    if (groups.isEmpty) {
+      return [
+        StayPanel(
+          child: Text(
+            'Every room is taken for these dates. Try other dates, or ask '
+            'us and we will find the closest alternative.',
+            style: TextStyles(context).description(),
+          ),
+        ),
+      ];
+    }
+    return [for (final g in groups.values) _roomCard(g)];
+  }
+
+  /// One room: its photo, who it sleeps, what is left, the price a person
+  /// (or a room) a night and for the stay, and its plans to choose from.
+  Widget _roomCard(List<Suite> plans) {
     final b = context.brand;
     final styles = TextStyles(context);
-    final q = _draft(suite).quote;
-    final chosen = suite.id == _suite.id;
+    final chosenHere = plans.any((p) => p.id == _suite.id);
+    final shown = chosenHere ? _suite : plans.first;
+    final q = _draft(shown).quote;
+    final season = widget.stay.seasonOn(_in);
+    final left = plans
+        .map(_left)
+        .whereType<int>()
+        .fold<int?>(null, (a, v) => a == null || v > a ? v : a);
+    String nightly(Suite p) {
+      final r = p.rates[season.id];
+      if (r == null) return '';
+      return p.basis == RateBasis.perPerson
+          ? '${usd(r)} a person a night'
+          : '${usd(r)} a ${p.sleeps > 2 ? 'unit' : 'room'} a night';
+    }
+
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Semantics(
-        button: true,
-        selected: chosen,
-        enabled: q.fits,
-        label: q.fits
-            ? '${suite.name}, ${usd(q.total)} for your stay'
-            : '${suite.name}, too small for your party',
-        child: Opacity(
-          opacity: q.fits ? 1 : 0.5,
-          child: StayPanel(
-            selected: chosen && q.fits,
-            padding: const EdgeInsets.all(10),
-            onTap: q.fits
-                ? () {
-                    HapticFeedback.selectionClick();
-                    setState(() => _suite = suite);
-                  }
-                : null,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(LuxRadius.small + 2),
-                  child: SizedBox(
-                    width: 80,
-                    height: 96,
-                    child: StayPhoto(suite.photo),
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Opacity(
+        opacity: q.fits ? 1 : 0.55,
+        child: StayPanel(
+          selected: chosenHere && q.fits,
+          padding: const EdgeInsets.all(12),
+          onTap: q.fits && !chosenHere
+              ? () {
+                  HapticFeedback.selectionClick();
+                  setState(() => _suite = shown);
+                }
+              : null,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(LuxRadius.small + 2),
+                    child: SizedBox(
+                      width: 92,
+                      height: 104,
+                      child: StayPhoto(shown.photo),
+                    ),
                   ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: ExcludeSemantics(
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
                               child: Text(
-                                suite.name,
+                                shown.roomName,
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                                 style: styles
@@ -405,57 +489,151 @@ class _LuxStayReserveScreenState extends State<LuxStayReserveScreen> {
                                     .copyWith(height: 1.15),
                               ),
                             ),
-                          ),
-                          const SizedBox(width: 6),
-                          Icon(
-                            chosen && q.fits
-                                ? Icons.check_circle
-                                : Icons.radio_button_unchecked,
-                            size: 22,
-                            color: chosen && q.fits ? b.primary : b.hairline,
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 2),
-                      ExcludeSemantics(
-                        child: Text(
-                          q.fits
-                              ? 'Sleeps ${suite.sleeps} · '
-                                    '${suite.basis == RateBasis.perPerson ? 'per person sharing' : 'whole suite'}'
-                              : 'Sleeps ${suite.sleeps}: too small for '
-                                    'your party',
-                          style: styles.description().copyWith(fontSize: 12.5),
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Wrap(
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        spacing: 12,
-                        children: [
-                          ExcludeSemantics(
-                            child: Text(
-                              usd(q.total),
-                              style: styles.price(fontSize: 20),
+                            const SizedBox(width: 6),
+                            Icon(
+                              chosenHere && q.fits
+                                  ? Icons.check_circle
+                                  : Icons.radio_button_unchecked,
+                              size: 22,
+                              color: chosenHere && q.fits
+                                  ? b.primary
+                                  : b.hairline,
                             ),
+                          ],
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          q.fits
+                              ? 'Sleeps ${shown.sleeps}'
+                                    '${left != null && left <= 3 ? ' · only $left left' : ''}'
+                              : 'Sleeps ${shown.sleeps}: too small for your party',
+                          style: styles.description().copyWith(
+                            fontSize: 12.5,
+                            color: left != null && left <= 3 && q.fits
+                                ? b.accentText
+                                : null,
                           ),
-                          InkWell(
-                            onTap: () => _viewSuite(suite),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 4),
-                              child: Text(
-                                'View suite',
-                                style: styles.regular().copyWith(
-                                  color: b.primary,
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: 13,
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          nightly(shown),
+                          style: styles.regular().copyWith(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        if (shown.basis == RateBasis.perPerson &&
+                            _party.adults == 1 &&
+                            _party.childAges.isEmpty)
+                          Text(
+                            'Travelling alone: '
+                            '${usd(q.nights.isEmpty ? 0 : q.nights.first.amount)} a night',
+                            style: styles.description().copyWith(fontSize: 12),
+                          ),
+                        const SizedBox(height: 4),
+                        Wrap(
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          spacing: 12,
+                          children: [
+                            Text(
+                              '${usd(q.total)} your stay',
+                              style: styles.price(fontSize: 18),
+                            ),
+                            InkWell(
+                              onTap: () => _viewSuite(shown),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 4,
+                                ),
+                                child: Text(
+                                  'View room',
+                                  style: styles.regular().copyWith(
+                                    color: b.primary,
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 13,
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
-                        ],
-                      ),
-                    ],
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
+                ],
+              ),
+              // The meal plans this room comes with, as options.
+              if (plans.length > 1 ||
+                  (plans.first.plan?.isNotEmpty ?? false)) ...[
+                const SizedBox(height: 12),
+                Text(
+                  'MEAL PLAN',
+                  style: TextStyle(
+                    fontSize: 10.5,
+                    letterSpacing: 1.4,
+                    fontWeight: FontWeight.w600,
+                    color: b.accentText,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                for (final p in plans)
+                  _planRow(p, nightly(p), chosen: p.id == _suite.id),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _planRow(Suite p, String nightly, {required bool chosen}) {
+    final b = context.brand;
+    final styles = TextStyles(context);
+    final fits = _draft(p).quote.fits;
+    return Semantics(
+      button: true,
+      selected: chosen,
+      label: '${p.plan ?? p.name}, $nightly',
+      child: ExcludeSemantics(
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: fits
+              ? () {
+                  HapticFeedback.selectionClick();
+                  setState(() => _suite = p);
+                }
+              : null,
+          child: Container(
+            margin: const EdgeInsets.only(bottom: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              color: chosen ? b.primary.withValues(alpha: 0.06) : null,
+              border: Border.all(
+                color: chosen ? b.primary : b.hairline,
+                width: chosen ? 1.4 : 1,
+              ),
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  chosen ? Icons.radio_button_checked : Icons.radio_button_off,
+                  size: 18,
+                  color: chosen ? b.primary : b.hairline,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    p.plan ?? p.name,
+                    style: styles.regular().copyWith(
+                      fontSize: 14,
+                      fontWeight: chosen ? FontWeight.w600 : FontWeight.w500,
+                    ),
+                  ),
+                ),
+                Text(
+                  nightly,
+                  style: styles.description().copyWith(fontSize: 12.5),
                 ),
               ],
             ),
@@ -464,6 +642,17 @@ class _LuxStayReserveScreenState extends State<LuxStayReserveScreen> {
       ),
     );
   }
+}
+
+/// What children pay here, in the lodge's own terms.
+String _childRule(LuxStay s) {
+  if (s.childHalfTo < s.childFreeBelow) {
+    return 'Their age when you stay. Children are welcome from '
+        '${s.minChildAge > 0 ? s.minChildAge : s.childFreeBelow} and pay as '
+        'adults.';
+  }
+  return 'Their age when you stay. Under ${s.childFreeBelow} stay free; '
+      '${s.childFreeBelow} to ${s.childHalfTo} pay half.';
 }
 
 class _DateCol extends StatelessWidget {

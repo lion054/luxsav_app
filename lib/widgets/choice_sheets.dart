@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:luxsav_companion/modules/discover/transport_widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:luxsav_companion/constants/brand_tokens.dart';
 import 'package:luxsav_companion/constants/luxsav_brand.dart';
@@ -24,6 +25,7 @@ class RoomSheet {
     required ServiceItem stay,
     int count = 0,
     int nights = 0,
+    int? max,
     String? actionLabel,
   }) => _ChoiceSheet.open<RoomPick>(
     context,
@@ -38,6 +40,7 @@ class RoomSheet {
       photos: photos,
       count: count,
       nights: nights,
+      max: max,
       actionLabel: actionLabel,
     ),
   );
@@ -304,6 +307,7 @@ class _RoomBody extends StatefulWidget {
     required this.photos,
     required this.count,
     required this.nights,
+    this.max,
     this.actionLabel,
   });
 
@@ -311,6 +315,9 @@ class _RoomBody extends StatefulWidget {
   final Widget photos;
   final int count;
   final int nights;
+
+  /// Rooms of this kind still free on the dates; null when not known.
+  final int? max;
   final String? actionLabel;
 
   @override
@@ -318,7 +325,11 @@ class _RoomBody extends StatefulWidget {
 }
 
 class _RoomBodyState extends State<_RoomBody> {
-  late int _n = widget.count < 1 ? 1 : widget.count;
+  late final int _max = (widget.max ?? widget.room.maxUnits).clamp(
+    1,
+    widget.room.maxUnits,
+  );
+  late int _n = (widget.count < 1 ? 1 : widget.count).clamp(1, _max);
 
   @override
   Widget build(BuildContext context) {
@@ -381,7 +392,7 @@ class _RoomBodyState extends State<_RoomBody> {
             ).regular().copyWith(fontSize: 15, height: 1.55, color: b.text),
           ),
         ],
-        if (r.maxUnits > 1) ...[
+        if (_max > 1) ...[
           const SizedBox(height: 22),
           _Stepper(
             title: 'How many of this room?',
@@ -390,7 +401,7 @@ class _RoomBodyState extends State<_RoomBody> {
                 : '$_n rooms · sleep ${r.sleeps * _n}',
             value: _n,
             min: 1,
-            max: r.maxUnits,
+            max: _max,
             onChanged: (v) => setState(() => _n = v),
           ),
         ],
@@ -461,33 +472,52 @@ class _VehicleBody extends StatelessWidget {
             color: b.primary,
           ),
         ),
-        const SizedBox(height: 12),
-        Wrap(
-          spacing: 16,
-          runSpacing: 8,
-          children: [
-            if (v.capacity != null)
-              _fact(context, Icons.event_seat_outlined, '${v.capacity} seats'),
-            _fact(
-              context,
-              transport.subtype == 'chauffeured_car'
-                  ? Icons.person_pin_outlined
-                  : Icons.key_outlined,
-              transport.subtype == 'chauffeured_car'
-                  ? 'With a driver'
-                  : 'You drive',
-            ),
-          ],
+        const SizedBox(height: 18),
+        // What it seats and how it drives, as a showroom card would.
+        LayoutBuilder(
+          builder: (context, box) {
+            final w = (box.maxWidth - 10) / 2;
+            final chauffeured = transport.subtype == 'chauffeured_car';
+            final specs = [
+              (
+                chauffeured ? Icons.person_pin_outlined : Icons.key_outlined,
+                chauffeured ? 'Your own driver' : 'You drive',
+              ),
+              ...VehicleShowcaseCard.specs(v),
+            ];
+            return Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              children: [
+                for (final (icon, text) in specs)
+                  Container(
+                    width: w,
+                    padding: const EdgeInsets.fromLTRB(12, 12, 10, 12),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(LuxRadius.small + 4),
+                      border: Border.all(color: b.hairline, width: 0.9),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(icon, size: 18, color: LuxColors.gold),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            text,
+                            style: TextStyles(context).regular().copyWith(
+                              fontSize: 13.5,
+                              height: 1.3,
+                              color: b.text,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            );
+          },
         ),
-        if (v.details.isNotEmpty) ...[
-          const SizedBox(height: 14),
-          Text(
-            v.details,
-            style: TextStyles(
-              context,
-            ).regular().copyWith(fontSize: 15, height: 1.55, color: b.text),
-          ),
-        ],
         if (!fits) ...[
           const SizedBox(height: 14),
           Container(

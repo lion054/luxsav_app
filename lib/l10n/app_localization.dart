@@ -5121,7 +5121,7 @@ abstract class AppLocalizations {
   /// No description provided for @transport_group_transfers.
   ///
   /// In en, this message translates to:
-  /// **'Simple transfers'**
+  /// **'Airport & border transfers'**
   String get transport_group_transfers;
 
   /// No description provided for @transport_group_driver.

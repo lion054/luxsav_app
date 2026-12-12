@@ -12,6 +12,9 @@ import 'package:luxsav_companion/routes/route_names.dart';
 import 'package:luxsav_companion/widgets/morph_app_bar.dart';
 import 'package:luxsav_companion/widgets/common_card.dart';
 import 'package:luxsav_companion/widgets/remove_focuse.dart';
+import 'package:luxsav_companion/modules/profile/notification_settings_screen.dart';
+import 'package:luxsav_companion/modules/profile/policy_screen.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../models/setting_list_data.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -22,12 +25,23 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
-  var country = 'Australia';
-  int selectedradioTile = 0;
+  /// What LuxSav reads app feedback at.
+  static final _feedback = Uri(
+    scheme: 'mailto',
+    path: PolicyTexts.contact,
+    query: 'subject=${Uri.encodeComponent('LuxSav app feedback')}',
+  );
 
   @override
   Widget build(BuildContext context) {
-    List<SettingsListData> settingsList = SettingsListData.settingsList;
+    final signedIn = Get.find<AccountController>().signedIn;
+    // Country was never used by anything; signing out only when signed in.
+    final settingsList = [
+      for (final s in SettingsListData.settingsList)
+        if (s.titleTxt != Loc.alized.country &&
+            (signedIn || s.titleTxt != Loc.alized.log_out))
+          s,
+    ];
 
     return RemoveFocuse(
       onClick: () {
@@ -53,16 +67,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   onTap: () {
                     if (title == Loc.alized.currency) {
                       NavigationServices(context).gotoCurrencyScreen();
-                    } else if (title == Loc.alized.country) {
-                      NavigationServices(context).gotoCountryScreen().then((
-                        value,
-                      ) {
-                        if (value is String && value != "") {
-                          setState(() {
-                            country = value;
-                          });
-                        }
-                      });
+                    } else if (title == Loc.alized.notifications) {
+                      Get.to(() => const NotificationSettingsScreen());
+                    } else if (title == Loc.alized.terms_of_services) {
+                      Get.to(() => const PolicyScreen(kind: PolicyKind.terms));
+                    } else if (title == Loc.alized.privacy_policy) {
+                      Get.to(
+                        () => const PolicyScreen(kind: PolicyKind.privacy),
+                      );
+                    } else if (title == Loc.alized.give_us_feedbacks) {
+                      _sendFeedback();
                     } else if (title == Loc.alized.language) {
                       _getLanguageUI();
                     } else if (title == Loc.alized.log_out) {
@@ -84,12 +98,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                 ),
                               ),
                             ),
-                            title == Loc.alized.country
-                                ? Padding(
-                                    padding: const EdgeInsets.all(16),
-                                    child: getTextUi(country),
-                                  )
-                                : title == Loc.alized.currency
+                            title == Loc.alized.currency
                                 ? Padding(
                                     padding: const EdgeInsets.all(16),
                                     child: GetBuilder<CurrencyController>(
@@ -218,13 +227,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Future<dynamic> _getLanguageUI() {
     final List<Widget> languageArray = [];
-    final list = [
-      const Locale('en'), // English
-      const Locale('fr'), // French
-      const Locale('ja'), // Japanises
-      const Locale('ar'), // Arebic
-    ];
-    List<String> languageTexts = ["English", "French", "Japanese", "Arabic"];
+    final list = [const Locale('en'), const Locale('fr'), const Locale('ar')];
+    final languageTexts = ['English', 'Français', 'العربية'];
 
     for (var i = 0; i < list.length; i++) {
       final element = list[i];
@@ -295,8 +299,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   void _gotoSplashScreen() async {
     bool isOk = await Helper.showCommonPopup(
-      "Are you sure?",
-      "You want to Sign Out.",
+      'Sign out?',
+      'Your bookings stay with your account; sign in again to see them.',
       context,
       barrierDismissible: true,
       isYesOrNoPopup: true,
@@ -305,8 +309,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
       // signOut() awaits a SharedPreferences write — popping before it lands
       // risks the app relaunching still signed in if killed right after.
       await Get.find<AccountController>().signOut();
-      // ignore: use_build_context_synchronously
-      Navigator.pop(context);
+      if (!mounted) return;
+      setState(() {});
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('You are signed out.')));
     }
+  }
+
+  Future<void> _sendFeedback() async {
+    final opened = await launchUrl(_feedback);
+    if (opened || !mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Write to us at ${PolicyTexts.contact}')),
+    );
   }
 }

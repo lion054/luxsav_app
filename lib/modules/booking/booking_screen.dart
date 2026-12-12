@@ -6,6 +6,7 @@ import 'package:luxsav_companion/services/push_service.dart';
 import 'package:luxsav_companion/services/payment_page.dart';
 import 'package:luxsav_companion/widgets/morph_app_bar.dart';
 import 'package:flutter/material.dart';
+import 'package:luxsav_companion/modules/discover/transport_widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:luxsav_companion/logic/controllers/notifications_controller.dart';
 import 'package:get/get.dart';
@@ -178,8 +179,45 @@ class _BookingScreenState extends State<BookingScreen> {
   /// Rooms that can be booked (sample data has none with an id).
   List<RoomType> get _roomTypes => [
     for (final r in widget.item?.rooms ?? const <RoomType>[])
-      if (r.id != null || !TsokaTripService.isLive) r,
+      if ((r.id != null || !TsokaTripService.isLive) && _freeOf(r) != 0) r,
   ];
+
+  /// Rooms still free on the chosen dates, by room id; null until known (or
+  /// when it cannot be checked), and then every room shows.
+  Map<int, int>? _free;
+
+  /// How many of [r] are free on the dates; null when not known.
+  int? _freeOf(RoomType r) => r.id == null ? null : _free?[r.id];
+
+  /// The stay's portal id, from its catalogue id ("stay-12").
+  int? get _hotelId {
+    final id = widget.item?.id ?? '';
+    return id.startsWith('stay-') ? int.tryParse(id.substring(5)) : null;
+  }
+
+  /// Asks which rooms are still free on the dates, then drops any chosen
+  /// room that is taken and suggests again.
+  Future<void> _loadFree() async {
+    final range = _dateRange;
+    final hotel = _hotelId;
+    if (range == null || hotel == null || !TsokaTripService.isLive) return;
+    final free = await CustomerApi.freeRooms(hotel, range.start, range.end);
+    if (!mounted || free == null || range != _dateRange) return;
+    setState(() {
+      _free = free;
+      for (final r in _rooms.keys.toList()) {
+        final left = _freeOf(r);
+        if (left == null) continue;
+        if (left < 1) {
+          _rooms.remove(r);
+        } else if (_rooms[r]! > left) {
+          _rooms[r] = left;
+        }
+      }
+      if (_rooms.isEmpty) _roomsTouched = false;
+      _suggestRooms();
+    });
+  }
 
   /// Guests the chosen rooms sleep.
   int get _roomsSleep =>
@@ -202,7 +240,7 @@ class _BookingScreenState extends State<BookingScreen> {
     var bestCount = 0;
     for (final r in _roomTypes) {
       final n = (need / r.sleeps).ceil();
-      if (n > r.maxUnits) continue;
+      if (n > (_freeOf(r) ?? r.maxUnits).clamp(0, r.maxUnits)) continue;
       if (best == null || r.price * n < best.price * bestCount) {
         best = r;
         bestCount = n;
@@ -281,6 +319,7 @@ class _BookingScreenState extends State<BookingScreen> {
     _suggestRooms();
     _suggestVehicle();
     _firstEventDate();
+    if (widget.item?.category == ServiceCategory.stay) _loadFree();
     if (Get.isRegistered<AccountController>()) {
       final a = Get.find<AccountController>();
       if (a.signedIn) {
@@ -1296,7 +1335,10 @@ class _BookingScreenState extends State<BookingScreen> {
       last: now.add(const Duration(days: 540)),
       initial: _dateRange,
     );
-    if (picked != null) setState(() => _dateRange = picked);
+    if (picked != null) {
+      setState(() => _dateRange = picked);
+      _loadFree();
+    }
   }
 
   Future<void> _pickDate() async {
@@ -1410,12 +1452,12 @@ class _BookingScreenState extends State<BookingScreen> {
           // What is charged is not an estimate: say so when the price above
           // has been converted for display.
           if (TsokaTripService.isLive &&
-              Get.find<CurrencyController>().currency.code != 'USD')
+              !Get.find<CurrencyController>().billedAsShown)
             Padding(
               padding: const EdgeInsets.only(top: 10),
               child: Text(
                 Loc.alized.book_charged_usd_note(
-                  CurrencyController.charged(_displayTotal, 'USD'),
+                  CurrencyController.dollars(_displayTotal),
                 ),
                 style: TextStyles(
                   context,
@@ -1518,11 +1560,20 @@ class _BookingScreenState extends State<BookingScreen> {
               ],
             ),
             const SizedBox(height: 10),
+            if (_roomTypes.isEmpty && _free != null)
+              Text(
+                'Every room is taken on these dates. Try other dates.',
+                style: TextStyles(context).regular().copyWith(
+                  fontSize: 14,
+                  color: context.brand.textSecondary,
+                ),
+              ),
             for (final r in _roomTypes)
               ChoiceCard(
                 title: r.name,
                 subtitle: [
                   'Sleeps ${r.sleeps}',
+                  if ((_freeOf(r) ?? 99) <= 3) 'only ${_freeOf(r)} left',
                   if ((r.beds ?? 0) > 0)
                     '${r.beds} ${r.beds == 1 ? 'bed' : 'beds'}',
                   if ((r.size ?? 0) > 0) '${r.size} m²',
@@ -1620,17 +1671,9 @@ class _BookingScreenState extends State<BookingScreen> {
           _label(context, Loc.alized.route_label),
           const SizedBox(height: 10),
           for (final r in item.routes)
-            ChoiceCard(
-              title: r.name,
-              subtitle: [
-                Loc.alized.per_person_one_way,
-                if (r.childPrice != null)
-                  Loc.alized.child_fare(ServiceLabels.money(r.childPrice!)),
-                if (r.note.isNotEmpty) r.note,
-              ].join(' · '),
-              price: ServiceLabels.money(r.price),
-              image: item.image,
-              count: _route == r ? 1 : 0,
+            JourneyCard(
+              route: r,
+              selected: _route == r,
               onTap: () => setState(() => _route = r),
             ),
           const SizedBox(height: 22),
@@ -1686,19 +1729,15 @@ class _BookingScreenState extends State<BookingScreen> {
             _label(context, Loc.alized.vehicles),
             const SizedBox(height: 10),
             for (final v in item.vehicles)
-              ChoiceCard(
-                title: v.name,
-                subtitle: [
-                  if (v.capacity != null) Loc.alized.n_seats(v.capacity!),
-                  if (v.details.isNotEmpty) v.details,
-                ].join(' · '),
+              VehicleShowcaseCard(
+                vehicle: v,
                 // The car's whole day rate, as on the listing.
-                price: Loc.alized.car_day_rate(
-                  ServiceLabels.money(item.price + v.extra),
-                ),
-                image: v.photos.firstOrNull ?? item.image,
-                count: _vehicle == v ? 1 : 0,
+                perDay: item.price + v.extra,
+                fallbackImage: item.image,
+                selected: _vehicle == v,
                 dimmed: !v.fits(_partySize),
+                action: _vehicle == v ? 'Chosen' : 'View and choose',
+                compact: true,
                 onTap: () => _openVehicle(v),
               ),
           ],
@@ -1756,6 +1795,7 @@ class _BookingScreenState extends State<BookingScreen> {
       stay: widget.item!,
       count: _rooms[r] ?? 0,
       nights: _nights,
+      max: _freeOf(r),
     );
     if (pick == null || !mounted) return;
     setState(() {

@@ -22,12 +22,10 @@ import 'package:luxsav_companion/modules/tanova/tanova_day_trips_screen.dart';
 import 'package:luxsav_companion/modules/tanova/tanova_results_screen.dart';
 import 'package:luxsav_companion/widgets/bottom_top_move_animation_view.dart';
 import 'package:luxsav_companion/widgets/common_button.dart';
-import 'package:luxsav_companion/widgets/common_card.dart';
 import 'package:luxsav_companion/widgets/lux_pickers.dart';
 import 'package:luxsav_companion/widgets/morph_app_bar.dart';
 import 'package:luxsav_companion/widgets/party_sheet.dart';
 import 'package:luxsav_companion/widgets/tanova_brand.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 /// Tanova's planner. Ported from the `luxsav_app` scaffold and aligned to the
 /// luxsav.com planner (see [TanovaController]).
@@ -111,41 +109,67 @@ class _TanovaScreenState extends State<TanovaScreen> {
                     ),
                 ],
                 padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+                // Laid out like Plan my day: what is being planned in one
+                // line, then each choice under a short label, one button.
                 children: [
-                  const PlanMyDayCard(),
-                  const SizedBox(height: 30),
-                  Text(
-                    Loc.alized.hub_plan_trip,
-                    style: TextStyles(context).heading(fontSize: 26),
-                  ),
-                  const SizedBox(height: 14),
-                  _TripTypeToggle(value: c.tripType, onChanged: c.setTripType),
-                  const SizedBox(height: 22),
-                  _label(context, Loc.alized.trip_where),
-                  _destinationPicker(context, c),
-                  const SizedBox(height: 22),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  _summary(context, c),
+                  const SizedBox(height: 24),
+                  _label(context, 'What are you planning?'),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
                     children: [
-                      Expanded(child: _travellers(context, c)),
-                      const SizedBox(width: 12),
-                      Expanded(child: _dates(context, c)),
+                      _Chip(
+                        label: Loc.alized.multi_day,
+                        selected: c.tripType == TripType.multiDay,
+                        onTap: () => c.setTripType(TripType.multiDay),
+                      ),
+                      _Chip(
+                        label: Loc.alized.day_trip,
+                        selected: c.tripType == TripType.dayTrip,
+                        onTap: () => c.setTripType(TripType.dayTrip),
+                      ),
                     ],
                   ),
+                  const SizedBox(height: 22),
+                  _label(context, Loc.alized.trip_where),
+                  _hint(context, 'Pick a place, or search for one.'),
+                  const SizedBox(height: 10),
+                  _destinationPicker(context, c),
+                  const SizedBox(height: 22),
+                  _label(
+                    context,
+                    c.tripType == TripType.dayTrip ? 'Day' : 'Dates',
+                  ),
+                  _dates(context, c),
+                  const SizedBox(height: 22),
+                  _label(context, Loc.alized.dp_who_label),
+                  _travellers(context, c),
                   if (c.tripType == TripType.dayTrip) ...[
-                    const SizedBox(height: 18),
+                    const SizedBox(height: 22),
                     _label(context, Loc.alized.dp_occasion_label),
-                    OccasionChips(selected: c.theme, onPick: c.setTheme),
-                    const SizedBox(height: 18),
-                    _label(context, Loc.alized.time_of_day_label),
-                    _DayWindowPicker(
-                      selected: c.dayWindow,
-                      onSelect: c.setDayWindow,
-                      label: _windowLabel,
+                    _hint(context, Loc.alized.dp_occasion_hint),
+                    const SizedBox(height: 12),
+                    OccasionGrid(selected: c.theme, onPick: c.setTheme),
+                    const SizedBox(height: 22),
+                    _label(context, Loc.alized.dp_when_label),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final w in TanovaController.searchWindows)
+                          _Chip(
+                            label: _windowLabel(w),
+                            selected: c.dayWindow?.id == w.id,
+                            onTap: () => c.setDayWindow(w),
+                          ),
+                      ],
                     ),
                   ],
                   const SizedBox(height: 22),
                   _budget(context, c),
+                  const SizedBox(height: 36),
+                  const PlanMyDayCard(),
                   const RecentPlans(),
                   const SizedBox(height: 28),
                   const Center(child: TanovaEndorsement()),
@@ -204,6 +228,54 @@ class _TanovaScreenState extends State<TanovaScreen> {
     padding: const EdgeInsets.only(bottom: 8),
     child: Text(text, style: TextStyles(context).bold().copyWith(fontSize: 15)),
   );
+
+  Widget _hint(BuildContext context, String text) => Text(
+    text,
+    style: TextStyles(context).description().copyWith(fontSize: 13),
+  );
+
+  /// Place, dates and party in one line, filling in as they are chosen, so
+  /// it is always clear what is being planned.
+  Widget _summary(BuildContext context, TanovaController c) {
+    final fmt = DateFormat('d MMM');
+    final String when;
+    if (c.tripType == TripType.multiDay) {
+      when = c.dateRange == null
+          ? Loc.alized.choose_dates
+          : '${fmt.format(c.dateRange!.start)} – ${fmt.format(c.dateRange!.end)}';
+    } else {
+      when = c.day == null
+          ? Loc.alized.choose_day
+          : DateFormat('EEE d MMM').format(c.day!);
+    }
+    final p = c.party;
+    final who = [
+      '${p.adults} ${p.adults == 1 ? 'adult' : 'adults'}',
+      if (p.children > 0)
+        '${p.children} ${p.children == 1 ? 'child' : 'children'}',
+    ].join(', ');
+    return Semantics(
+      container: true,
+      child: Row(
+        children: [
+          Icon(
+            c.tripType == TripType.dayTrip
+                ? Icons.wb_sunny_outlined
+                : Icons.luggage_outlined,
+            size: 22,
+            color: context.brand.text,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              '${c.destination?.name ?? 'Where to?'} · $when · $who',
+              style: TextStyles(context).description().copyWith(fontSize: 14),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
   /// The places, as photos: pick one. People choose from what they see;
   /// with many to choose from, a name or a country typed above narrows them.
@@ -319,45 +391,37 @@ class _TanovaScreenState extends State<TanovaScreen> {
           ? Loc.alized.choose_day
           : DateFormat('EEE d MMM').format(c.day!);
     }
+    final b = context.brand;
     return InkWell(
       borderRadius: BorderRadius.circular(LuxRadius.card),
       onTap: () => _pickDates(context, c),
-      child: CommonCard(
-        color: context.brand.surface,
-        radius: LuxRadius.card,
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                Loc.alized.dates_label,
-                style: TextStyles(context).description().copyWith(fontSize: 13),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+        decoration: BoxDecoration(
+          color: b.surface,
+          borderRadius: BorderRadius.circular(LuxRadius.card),
+          border: b.hairlineBorder,
+        ),
+        child: Row(
+          children: [
+            Icon(
+              Icons.calendar_today_outlined,
+              size: 18,
+              color: b.textSecondary,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                text,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyles(
+                  context,
+                ).regular().copyWith(fontSize: 15.5, fontWeight: FontWeight.w500),
               ),
-              const SizedBox(height: 14),
-              Row(
-                children: [
-                  Icon(
-                    Icons.calendar_today_outlined,
-                    size: 16,
-                    color: context.brand.textSecondary,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      text,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyles(context).regular().copyWith(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
+            ),
+            Icon(Icons.chevron_right, color: b.textSecondary),
+          ],
         ),
       ),
     );
@@ -394,6 +458,8 @@ class _TanovaScreenState extends State<TanovaScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _label(context, Loc.alized.budget_label),
+        _hint(context, Loc.alized.budget_hint),
+        const SizedBox(height: 10),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
           decoration: BoxDecoration(
@@ -428,17 +494,6 @@ class _TanovaScreenState extends State<TanovaScreen> {
                   ),
                 ),
               ),
-              Flexible(
-                child: Text(
-                  Loc.alized.budget_hint,
-                  textAlign: TextAlign.end,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyles(
-                    context,
-                  ).description().copyWith(fontSize: 12),
-                ),
-              ),
             ],
           ),
         ),
@@ -459,24 +514,20 @@ class _TanovaScreenState extends State<TanovaScreen> {
             ),
           ),
         const SizedBox(height: 10),
-        SizedBox(
-          height: 40,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            itemCount: _quickBudgets.length,
-            separatorBuilder: (_, _) => const SizedBox(width: 8),
-            itemBuilder: (_, i) {
-              final v = _quickBudgets[i];
-              return _Chip(
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final v in _quickBudgets)
+              _Chip(
                 label: currency.format(v),
                 selected: c.budget == v,
                 onTap: () {
                   _budgetController.text = currency.number(v);
                   c.setBudget(v);
                 },
-              );
-            },
-          ),
+              ),
+          ],
         ),
       ],
     );
@@ -552,57 +603,6 @@ class _TanovaScreenState extends State<TanovaScreen> {
   void _unreachable(BuildContext context) => ScaffoldMessenger.of(
     context,
   ).showSnackBar(SnackBar(content: Text(Loc.alized.tanova_unreachable)));
-}
-
-class _TripTypeToggle extends StatelessWidget {
-  const _TripTypeToggle({required this.value, required this.onChanged});
-
-  final TripType value;
-  final ValueChanged<TripType> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    Widget option(TripType type, String label) {
-      final selected = value == type;
-      return Expanded(
-        child: InkWell(
-          borderRadius: BorderRadius.circular(22),
-          onTap: () => onChanged(type),
-          child: Container(
-            padding: const EdgeInsets.symmetric(vertical: 11),
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: selected ? context.brand.primary : Colors.transparent,
-              borderRadius: BorderRadius.circular(22),
-            ),
-            child: Text(
-              label.toUpperCase(),
-              style: TextStyles(context).regular().copyWith(
-                fontSize: 13,
-                fontWeight: FontWeight.w500,
-                letterSpacing: 1.6,
-                color: selected ? context.brand.onPrimary : context.brand.text,
-              ),
-            ),
-          ),
-        ),
-      );
-    }
-
-    return Container(
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: context.brand.fill,
-        borderRadius: BorderRadius.circular(LuxRadius.control + 2),
-      ),
-      child: Row(
-        children: [
-          option(TripType.multiDay, Loc.alized.multi_day),
-          option(TripType.dayTrip, Loc.alized.day_trip),
-        ],
-      ),
-    );
-  }
 }
 
 class _DestinationTile extends StatelessWidget {
@@ -726,128 +726,6 @@ class _Chip extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-/// Morning, afternoon or the whole day: three tall cards side by side, each
-/// with its own sun, its name and its hours, so the choice reads at a glance.
-class _DayWindowPicker extends StatelessWidget {
-  const _DayWindowPicker({
-    required this.selected,
-    required this.onSelect,
-    required this.label,
-  });
-
-  final DayWindow? selected;
-  final ValueChanged<DayWindow> onSelect;
-  final String Function(DayWindow) label;
-
-  static IconData _icon(DayWindow w) => switch (w.id) {
-    'morning' => PhosphorIconsLight.sunHorizon,
-    'afternoon' => PhosphorIconsLight.sun,
-    'evening' => PhosphorIconsLight.moonStars,
-    'any' => PhosphorIconsLight.clock,
-    _ => PhosphorIconsLight.sunDim,
-  };
-
-  @override
-  Widget build(BuildContext context) {
-    final b = context.brand;
-    // Equal-height cards in a list: the row is as tall as its tallest card.
-    Widget card(DayWindow w) => Semantics(
-      button: true,
-      selected: selected?.id == w.id,
-      label: '${label(w)}, ${w.start} to ${w.end}',
-      child: ExcludeSemantics(
-        child: InkWell(
-          borderRadius: BorderRadius.circular(LuxRadius.card),
-          onTap: () => onSelect(w),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 180),
-            curve: Curves.easeOut,
-            padding: const EdgeInsets.fromLTRB(12, 14, 12, 14),
-            decoration: BoxDecoration(
-              color: selected?.id == w.id ? b.primary : b.surface,
-              borderRadius: BorderRadius.circular(LuxRadius.card),
-              border: Border.all(
-                color: selected?.id == w.id ? b.primary : b.hairline,
-              ),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(
-                  _icon(w),
-                  size: 26,
-                  color: selected?.id == w.id ? b.onPrimary : b.text,
-                ),
-                const SizedBox(height: 14),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    label(w),
-                    maxLines: 1,
-                    style: TextStyles(context).regular().copyWith(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                      color: selected?.id == w.id ? b.onPrimary : b.text,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 2),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    w.id == 'any'
-                        ? 'Every trip that day, at its own time'
-                        : '${w.start} – ${w.end}',
-                    maxLines: 1,
-                    style: TextStyles(context).description().copyWith(
-                      fontSize: 12.5,
-                      color: selected?.id == w.id
-                          ? b.onPrimary.withValues(alpha: 0.8)
-                          : b.textSecondary,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-
-    // "Any time" across the top, then two to a row, so the windows still
-    // read well on a phone.
-    final windows = [
-      for (final w in TanovaController.searchWindows)
-        if (w.id != 'any') w,
-    ];
-    return Column(
-      children: [
-        card(TanovaController.anyTime),
-        const SizedBox(height: 10),
-        for (var i = 0; i < windows.length; i += 2) ...[
-          if (i > 0) const SizedBox(height: 10),
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(child: card(windows[i])),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: i + 1 < windows.length
-                      ? card(windows[i + 1])
-                      : const SizedBox.shrink(),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ],
     );
   }
 }

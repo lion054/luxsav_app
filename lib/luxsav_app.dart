@@ -12,6 +12,8 @@ import 'package:luxsav_companion/logic/controllers/theme_provider.dart';
 import 'package:luxsav_companion/modules/startup/catalogue_gate.dart';
 import 'package:luxsav_companion/modules/onboarding/launch_gate.dart';
 import 'package:luxsav_companion/routes/routes.dart';
+// Fleet rental is not wired in yet: its screens don't compile.
+// import 'package:luxsav_companion/routes/fleet_routes.dart';
 import 'package:luxsav_companion/widgets/home_return.dart';
 
 import 'l10n/app_localization.dart';
@@ -36,8 +38,7 @@ class _LuxSavAppState extends State<LuxSavApp> {
               supportedLocales: const [
                 Locale('en'), // English
                 Locale('fr'), // French
-                Locale('ja'), // Japanises
-                Locale('ar'), // Arebic
+                Locale('ar'), // Arabic
               ],
               navigatorKey: navigatorKey,
               navigatorObservers: [
@@ -114,6 +115,7 @@ class _LuxSavAppState extends State<LuxSavApp> {
 
   Map<String, WidgetBuilder> _buildRoutes() {
     return {
+      // ...fleetRentalRoutes,
       RoutesName.splash: (BuildContext context) => const LaunchGate(),
       RoutesName.home: (BuildContext context) => const CatalogueGate(),
     };

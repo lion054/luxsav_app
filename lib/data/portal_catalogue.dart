@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import 'package:luxsav_companion/data/catalogue.dart';
 import 'package:luxsav_companion/models/geo.dart';
 import 'package:luxsav_companion/models/restaurant.dart';
+import 'package:luxsav_companion/modules/luxstay/luxstay_model.dart' show LuxStay;
 import 'package:luxsav_companion/services/tsoka_trip_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -61,12 +62,16 @@ class PortalData {
     required this.countries,
     required this.services,
     required this.restaurants,
+    this.luxStays = const [],
   });
 
   final List<Destination> destinations;
   final Map<String, Country> countries;
   final List<ServiceItem> services;
   final List<Restaurant> restaurants;
+
+  /// Full board lodges sold by their rate sheet (a stay with `luxstay`).
+  final List<LuxStay> luxStays;
 }
 
 /// Turns the portal's JSON into the app's own models. Nothing is invented: a
@@ -102,6 +107,7 @@ class PortalParser {
 
     final services = <ServiceItem>[];
     final restaurants = <Restaurant>[];
+    final luxStays = <LuxStay>[];
     for (final d in destinations) {
       final catalogue = snapshot.catalogues[d.id];
       if (catalogue == null) continue;
@@ -123,11 +129,29 @@ class PortalParser {
           rows.sort((a, b) => transportOrder(a) - transportOrder(b));
         }
         for (final j in rows) {
+          // A LuxStay is shown and booked as one, not as an ordinary stay.
+          if (key == 'stays' && j['luxstay'] is Map) {
+            try {
+              luxStays.add(
+                LuxStay.fromJson(
+                  Map<String, dynamic>.from(j['luxstay'] as Map),
+                ),
+              );
+            } catch (_) {
+              // One lodge the app cannot read does not stop the rest.
+            }
+            // Some lodges (Gwango) are also listed as an ordinary stay, with
+            // their accommodation-only rooms; the rest are LuxStays only.
+            if (j['also_stay'] != true) continue;
+          }
           services.add(service(j, d));
         }
       }
       for (final j in (catalogue['restaurants'] as List? ?? const [])) {
-        restaurants.add(Restaurant.fromJson(j as Map<String, dynamic>, d.id));
+        // Only the restaurants an admin added to the destination in the
+        // portal; never the ones the portal pulls from OpenStreetMap.
+        if ((j as Map<String, dynamic>)['source'] == 'openstreetmap') continue;
+        restaurants.add(Restaurant.fromJson(j, d.id));
       }
     }
 
@@ -136,6 +160,10 @@ class PortalParser {
       countries: countries,
       services: services,
       restaurants: restaurants,
+      luxStays: [
+        for (final l in luxStays)
+          if (l.suites.isNotEmpty && l.seasons.isNotEmpty) l,
+      ],
     );
   }
 

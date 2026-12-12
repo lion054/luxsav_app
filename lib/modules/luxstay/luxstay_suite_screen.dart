@@ -36,7 +36,7 @@ class SuiteCard extends StatelessWidget {
     return Semantics(
       button: true,
       label:
-          '${suite.name}. Sleeps ${suite.sleeps}. From '
+          '${suite.roomName}. Sleeps ${suite.sleeps}. From '
           '${usd(suite.fromRate)} ${basisLabel(suite.basis)}. View suite.',
       child: ExcludeSemantics(
         child: Material(
@@ -74,7 +74,10 @@ class SuiteCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(suite.name, style: styles.cardName(fontSize: 25)),
+                      Text(
+                        suite.roomName,
+                        style: styles.cardName(fontSize: 25),
+                      ),
                       const SizedBox(height: 4),
                       Text(
                         suite.summary,

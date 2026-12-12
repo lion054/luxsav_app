@@ -4,18 +4,18 @@ import 'package:luxsav_companion/constants/localfiles.dart';
 import 'package:luxsav_companion/constants/text_styles.dart';
 import 'package:luxsav_companion/constants/themes.dart';
 
-/// Wrap a screen (or a whole flow) in Tanova's black and white. Everything
-/// below reads colours from `context.brand` and the theme, and sheets and
-/// dialogs opened from inside inherit it too. From the booking hand-off on,
-/// screens are pushed outside the scope, so LuxSav's green returns.
+/// Marks a screen (or a whole flow) as Tanova's. Inside the LuxSav app,
+/// Tanova now wears LuxSav's green and gold like every other page (the
+/// user's choice, 2026-12-11), so the scope keeps the surrounding theme; the
+/// Tanova wordmark still says whose planner it is. [AppTheme.tanovaTheme]
+/// is kept for Tanova's own black-and-white apps.
 class TanovaScope extends StatelessWidget {
   const TanovaScope({super.key, required this.child});
 
   final Widget child;
 
   @override
-  Widget build(BuildContext context) =>
-      Theme(data: AppTheme.tanovaTheme, child: child);
+  Widget build(BuildContext context) => child;
 }
 
 /// The brush-stroke "N". It is drawn in ink (white or black to suit the

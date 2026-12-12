@@ -3008,7 +3008,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get board_bnb => 'Bed and breakfast';
 
   @override
-  String get transport_group_transfers => 'Simple transfers';
+  String get transport_group_transfers => 'Airport & border transfers';
 
   @override
   String get transport_group_driver => 'Car hire with driver';

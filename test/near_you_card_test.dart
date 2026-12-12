@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
-import 'package:luxsav_companion/widgets/dining_card.dart';
 import 'package:luxsav_companion/constants/themes.dart';
 import 'package:luxsav_companion/data/catalogue.dart';
 import 'package:luxsav_companion/language/app_localizations.dart';
@@ -11,10 +10,8 @@ import 'package:luxsav_companion/logic/controllers/saved_controller.dart';
 import 'package:luxsav_companion/logic/controllers/shell_controller.dart';
 import 'package:luxsav_companion/logic/controllers/theme_provider.dart';
 import 'package:luxsav_companion/models/geo.dart';
-import 'package:luxsav_companion/models/restaurant.dart';
 import 'package:luxsav_companion/modules/today/near_you_card.dart';
 import 'package:luxsav_companion/services/location_service.dart';
-import 'package:luxsav_companion/services/nearby_places_service.dart';
 import 'package:luxsav_companion/services/weather_service.dart';
 import 'package:luxsav_companion/widgets/tanova_brand.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -331,18 +328,12 @@ void main() {
 
     for (final scale in [1.0, 1.8]) {
       testWidgets(
-        'Suggested and Eat nearby are stacked side-slides that never overflow (${scale}x)',
+        'Suggested is a side-slide that never overflows, and no Eat nearby (${scale}x)',
         (tester) async {
           await bootAt(tester, width: 340, scale: scale);
-          final things = find.text('Suggested for today');
-          final food = find.text('Eat nearby');
-          expect(things, findsOneWidget);
-          expect(food, findsOneWidget);
-          expect(
-            tester.getTopLeft(food).dy,
-            greaterThan(tester.getBottomLeft(things).dy),
-            reason: 'one section under the other',
-          );
+          expect(find.text('Suggested for today'), findsOneWidget);
+          // Restaurants are on Home already, and come only from LuxSav.
+          expect(find.text('Eat nearby'), findsNothing);
           expect(find.text('Things to do'), findsNothing, reason: 'no tabs');
           expect(tester.takeException(), isNull);
         },
@@ -427,187 +418,6 @@ void main() {
       expect(find.text('PACKAGES'), findsNothing);
       expect(find.text('1 Night Vicfalls'), findsNothing);
       expect(find.text('FULL BOARD'), findsNothing);
-    });
-  });
-
-  group('eating nearby', () {
-    int harareId() =>
-        Catalogue.destinations.firstWhere((d) => d.name == 'Harare').id;
-    late List<Restaurant> curated;
-    setUp(() => curated = Catalogue.restaurantsFor(harareId()));
-    tearDown(() => Catalogue.replaceRestaurantsFor(harareId(), curated));
-
-    /// Nearby places from OpenStreetMap only, with no LuxSav restaurants.
-    void withoutCurated() => Catalogue.replaceRestaurantsFor(harareId(), []);
-
-    NearbyPlace place(
-      String name,
-      double km, {
-      PlaceKind kind = PlaceKind.restaurant,
-      String? cuisine,
-    }) => NearbyPlace(
-      id: name,
-      name: name,
-      kind: kind,
-      location: const GeoPoint(-17.83, 31.05),
-      distanceKm: km,
-      cuisine: cuisine,
-    );
-
-    Future<NearYouController> bootFood(
-      WidgetTester tester, {
-      required FakeNearbyPlacesService places,
-      required DateTime phone,
-    }) async {
-      SharedPreferences.setMockInitialValues({});
-      final c = NearYouController(
-        location: inHarare(),
-        weather: FakeWeatherService(
-          fakeWeather(placeNow: phone.add(const Duration(hours: 2))),
-        ),
-        places: places,
-        clock: () => phone,
-      );
-      Get.put(c, permanent: true);
-      await tester.runAsync(c.ensureLoaded);
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 50)),
-      );
-      tester.view.physicalSize = const Size(1000, 4000);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      await tester.pumpWidget(
-        GetMaterialApp(
-          theme: AppTheme.getThemeData,
-          home: const Scaffold(
-            body: SingleChildScrollView(child: NearYouCard()),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-      return c;
-    }
-
-    testWidgets('shows somewhere to eat as a side-slide, at any hour', (
-      tester,
-    ) async {
-      withoutCurated();
-      final places = FakeNearbyPlacesService([
-        place('Victoria Grill', 0.4, cuisine: 'Steak house'),
-        place('Bean There', 0.9, kind: PlaceKind.cafe),
-      ]);
-      // 08:10 in Harare: not a mealtime, and it still shows.
-      await bootFood(
-        tester,
-        places: places,
-        phone: DateTime.utc(2026, 9, 20, 6, 10),
-      );
-      expect(places.calls, 1);
-      expect(find.text('Eat nearby'), findsOneWidget);
-      expect(find.text('Victoria Grill'), findsOneWidget);
-      expect(find.text('Steak house · 400 m'), findsOneWidget);
-      expect(find.text('Café · 900 m'), findsOneWidget);
-      expect(
-        find.text(
-          'LuxSav’s own places come first. The others are not listed by LuxSav. Places © OpenStreetMap contributors',
-        ),
-        findsOneWidget,
-      );
-      // The cards sit side by side; each sets its words over its own foot.
-      final a = tester.getTopLeft(
-        find.widgetWithText(DiningCard, 'Victoria Grill'),
-      );
-      final b = tester.getTopLeft(
-        find.widgetWithText(DiningCard, 'Bean There'),
-      );
-      expect(b.dy, a.dy, reason: 'side by side');
-      expect(b.dx, greaterThan(a.dx));
-    });
-
-    testWidgets('says so when the places cannot be loaded, and can try again', (
-      tester,
-    ) async {
-      withoutCurated();
-      final places = FakeNearbyPlacesService(const [], fail: true);
-      await bootFood(
-        tester,
-        places: places,
-        phone: DateTime.utc(2026, 9, 20, 10, 30),
-      );
-      expect(
-        find.text('Couldn’t load places. Check your connection.'),
-        findsOneWidget,
-      );
-
-      places
-        ..fail = false
-        ..places = [place('Garden Bistro', 0.3)];
-      await tester.tap(find.text('Try again'));
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 50)),
-      );
-      await tester.pumpAndSettle();
-      expect(find.text('Garden Bistro'), findsOneWidget);
-    });
-
-    testWidgets('says when nothing is close', (tester) async {
-      withoutCurated();
-      await bootFood(
-        tester,
-        places: FakeNearbyPlacesService(const []),
-        phone: DateTime.utc(2026, 9, 20, 10, 30),
-      );
-      expect(find.text('No restaurants found close by.'), findsOneWidget);
-    });
-
-    testWidgets('leads with LuxSav restaurants, the ones open now first', (
-      tester,
-    ) async {
-      final places = FakeNearbyPlacesService([place('Victoria Grill', 0.4)]);
-      // 14:30 in Harare.
-      await bootFood(
-        tester,
-        places: places,
-        phone: DateTime.utc(2026, 9, 20, 10, 30),
-      );
-      expect(curated, isNotEmpty);
-      expect(find.text('LUXSAV PICK'), findsWidgets);
-      final now = 14 * 60 + 30;
-      final firstOpen = curated.firstWhere((r) => r.isOpenAt(now));
-      expect(find.text(firstOpen.name), findsOneWidget);
-      expect(find.textContaining('Open until'), findsWidgets);
-    });
-
-    testWidgets('a LuxSav restaurant opens its details', (tester) async {
-      await bootFood(
-        tester,
-        places: FakeNearbyPlacesService(const []),
-        phone: DateTime.utc(2026, 9, 20, 10, 30),
-      );
-      final r = curated.firstWhere((r) => r.isOpenAt(14 * 60 + 30));
-      await tester.tap(find.text(r.name).first);
-      await tester.pumpAndSettle();
-      expect(find.text(r.name), findsWidgets);
-      expect(find.text('DIRECTIONS'), findsOneWidget);
-      if (r.url != null) expect(find.text('WEBSITE'), findsOneWidget);
-      if (r.hours != null) {
-        expect(find.textContaining(r.hours!), findsOneWidget);
-      }
-    });
-
-    testWidgets('keeps LuxSav restaurants when nearby places cannot load', (
-      tester,
-    ) async {
-      await bootFood(
-        tester,
-        places: FakeNearbyPlacesService(const [], fail: true),
-        phone: DateTime.utc(2026, 9, 20, 10, 30),
-      );
-      expect(find.text('LUXSAV PICK'), findsWidgets);
-      expect(
-        find.text('Couldn’t load places. Check your connection.'),
-        findsNothing,
-      );
     });
   });
 }

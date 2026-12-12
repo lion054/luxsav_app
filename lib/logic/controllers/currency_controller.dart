@@ -23,13 +23,21 @@ class Currency {
 }
 
 class CurrencyController extends GetxController {
+  /// The currencies LuxSav shows prices in. EUR and GBP are at par with the
+  /// dollar (100 USD = 100 EUR = 100 GBP); the rest come from LuxSav's rates
+  /// on Tanova (a daily feed, with LuxSav's 3% markup). The figures here are
+  /// only used before those rates have been fetched once.
   static const List<Currency> currencies = [
     Currency('USD', 'US\$', 'US Dollar', 1.0),
-    Currency('EUR', '€', 'Euro', 0.92),
-    Currency('GBP', '£', 'British Pound', 0.79),
-    Currency('ZAR', 'R', 'South African Rand', 18.0),
-    Currency('AED', 'AED', 'UAE Dirham', 3.67),
-    Currency('ZMW', 'ZK', 'Zambian Kwacha', 26.0),
+    Currency('EUR', '€', 'Euro', 1.0),
+    Currency('GBP', '£', 'British Pound', 1.0),
+    Currency('CNY', 'CN¥', 'Chinese Yuan', 7.42),
+    Currency('ZAR', 'R', 'South African Rand', 18.54),
+    Currency('BWP', 'P', 'Botswana Pula', 14.0),
+    Currency('AED', 'AED', 'UAE Dirham', 3.78),
+    Currency('SAR', 'SAR', 'Saudi Riyal', 3.86),
+    Currency('QAR', 'QAR', 'Qatari Riyal', 3.75),
+    Currency('KWD', 'KWD', 'Kuwaiti Dinar', 0.316),
   ];
 
   Currency _currency = currencies.first;
@@ -98,6 +106,15 @@ class CurrencyController extends GetxController {
     update();
   }
 
+  /// Whether bookings are billed in the selected currency itself: US
+  /// dollars, or one LuxSav keeps at par with them (EUR, GBP). Any other is
+  /// a guide, and the charge is in US dollars.
+  bool get billedAsShown => _perUsd(_currency) == 1.0;
+
+  /// An amount in US dollars, as charged: "US$ 1,854".
+  static String dollars(double amount) =>
+      'US\$ ${NumberFormat('#,##0.##').format(amount)}';
+
   /// A USD amount in the selected currency.
   double convert(double usd) => usd * _perUsd(_currency);
 
@@ -107,14 +124,38 @@ class CurrencyController extends GetxController {
   /// "US$ 2,000" — the converted amount with its symbol.
   String format(double usd) => '${_currency.symbol} ${number(usd)}';
 
-  /// An amount exactly as the portal holds it, in the currency it was charged
-  /// in: no conversion, because what is charged is not an estimate.
+  /// The code of the currency the traveller reads prices in, sent with a
+  /// booking; null before the app has set it up.
+  static String? get preferredCode => _shared?.currency.code;
+
+  static CurrencyController? get _shared =>
+      Get.isRegistered<CurrencyController>()
+      ? Get.find<CurrencyController>()
+      : null;
+
+  /// An amount the portal holds (a booking's total, what was paid), shown in
+  /// the traveller's own currency like every other price. The charge itself
+  /// happens behind the scenes; a booking held in another currency is shown
+  /// as it is.
   static String charged(double amount, String code) {
-    final known = currencies.where((c) => c.code == code.toUpperCase());
+    final c = _shared;
+    final usd = code.isEmpty || code.toUpperCase() == 'USD';
+    if (usd && c != null) {
+      return '${c.symbol} ${NumberFormat('#,##0.##').format(c.convert(amount))}';
+    }
+    final known = currencies.where((x) => x.code == code.toUpperCase());
     final symbol = known.isEmpty
         ? (code.isEmpty ? 'US\$' : code.toUpperCase())
         : known.first.symbol;
     return '$symbol ${NumberFormat('#,##0.##').format(amount)}';
+  }
+
+  /// A US-dollar price, whole units, in the traveller's currency: "€1,670".
+  static String whole(num usd) {
+    final c = _shared;
+    if (c == null) return 'US\$${NumberFormat('#,##0').format(usd.round())}';
+    final gap = c.symbol.length > 1 ? ' ' : '';
+    return '${c.symbol}$gap${c.number(usd.toDouble())}';
   }
 
   /// Just the converted number, for embedding in a text field.

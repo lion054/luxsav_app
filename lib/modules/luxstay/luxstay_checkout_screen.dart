@@ -10,31 +10,45 @@ import 'package:luxsav_companion/modules/luxstay/luxstay_widgets.dart';
 import 'package:luxsav_companion/modules/luxstay/luxstays_screen.dart';
 import 'package:luxsav_companion/widgets/common_button.dart';
 import 'package:luxsav_companion/widgets/morph_app_bar.dart';
+import 'package:luxsav_companion/language/app_localizations.dart';
+import 'package:luxsav_companion/logic/controllers/account_controller.dart';
+import 'package:luxsav_companion/modules/auth/auth_sheet.dart';
+import 'package:luxsav_companion/modules/booking/payment_wait_sheet.dart';
+import 'package:luxsav_companion/modules/booking/portal_checkout.dart';
+import 'package:luxsav_companion/services/customer_api.dart';
+import 'package:luxsav_companion/services/payment_page.dart';
 
 const _hours = '${StayDraft.hoursToSettle} hours';
 
-/// "US$300 deposit" or "US$14,000 in full": what goes with the request.
+bool _hold(StayDraft d) => d.payment == StayPayment.hold && d.canHold;
+
+/// "US$200 hold fee" or "Nothing yet": what is paid now.
 String _paidLabel(StayDraft d) =>
-    '${usd(d.dueWithRequest)} '
-    '${d.payment == StayPayment.full ? 'in full' : 'deposit'}';
+    _hold(d) ? '${usd(d.dueWithRequest)} hold fee' : 'Nothing yet';
 
-/// "With your deposit of US$300." or "With your payment in full of …".
-String _withLabel(StayDraft d) => d.payment == StayPayment.full
-    ? 'With your payment in full of ${usd(d.dueWithRequest)}.'
-    : 'With your deposit of ${usd(d.dueWithRequest)}.';
+/// The first step of the path, in words.
+String _withLabel(StayDraft d) => _hold(d)
+    ? 'With your hold fee of ${usd(d.dueWithRequest)}, credited to the stay.'
+    : 'Your full booking goes through, with nothing paid yet.';
 
-/// The last step of a request's path: a deposit's balance, due within a day
-/// of the lodge confirming; or, paid in full, nothing more.
-(String, String) _lastStep(StayDraft d, {required bool sent}) => d.balance > 0
+/// The middle step: what LuxSav does with it.
+(String, String) _middleStep(StayDraft d, {required bool sent}) => _hold(d)
     ? (
-        sent ? 'Balance within $_hours' : 'You pay the balance within $_hours',
-        '${usd(d.balance)} is due within $_hours of the lodge confirming, '
-            'and your stay is secured.',
+        sent ? 'We are securing it' : 'We secure it for you',
+        'We go to every length for these dates and this suite, and if the '
+            'lodge is full we come back with the closest alternatives.',
       )
     : (
-        sent ? 'Stay secured' : 'Your stay is secured',
-        'Nothing more to pay once the lodge confirms.',
+        sent ? 'Awaiting confirmation' : 'The lodge confirms your dates',
+        'We let you know the moment ${d.stay.name} confirms.',
       );
+
+/// The last step: paying what is left once the stay is confirmed.
+(String, String) _lastStep(StayDraft d, {required bool sent}) => (
+  sent ? 'Pay within $_hours' : 'You pay within $_hours',
+  '${usd(d.balance)} ${_hold(d) ? 'balance ' : ''}is due within $_hours '
+      'of confirmation, and the stay is yours.',
+);
 
 /// Step 4: the whole stay on one page, how to pay for it, and what happens
 /// once it is sent. A LuxStay is requested, not bought outright: a payment
@@ -57,10 +71,110 @@ class _LuxStayCheckoutScreenState extends State<LuxStayCheckoutScreen> {
     setState(() => _d.payment = p);
   }
 
-  void _send() {
-    // Phase 2: send [_d] to the portal here, and open the next page with
-    // the request it returns. The template lodges only show what follows.
-    Get.to(() => LuxStayRequestedScreen(draft: _d));
+  bool _busy = false;
+  String _attempt = PortalCheckout.newAttemptKey();
+
+  void _snack(String text) => ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(text)));
+
+  /// What the lodge reads with the booking: each day as chosen, and the note.
+  List<String> _planLines() {
+    final byId = {for (final e in _d.stay.experiences) e.id: e.title};
+    return [
+      for (var day = 0; day <= _d.nights; day++)
+        for (final slot in DaySlot.values)
+          if (_d.plan.picks[(day, slot)] case final id?)
+            '${stayDayName(_d, day)}, ${slotName(slot).toLowerCase()}: '
+                '${byId[id] ?? id}',
+    ];
+  }
+
+  /// Books the stay on the portal (priced there by the same rate sheet),
+  /// then, for a hold, takes the hold fee. A full request is sent as it is.
+  Future<void> _send() async {
+    final d = _d;
+    final hotel = d.stay.hotelId, room = d.suite.roomId;
+    if (d.stay.sample || hotel == null || room == null) {
+      Get.to(() => LuxStayRequestedScreen(draft: d));
+      return;
+    }
+    final account = Get.find<AccountController>();
+    if (!account.signedIn) {
+      final ok = await AuthSheet.show(
+        context,
+        reason: Loc.alized.book_signin_reason,
+      );
+      if (!ok || !mounted) return;
+    }
+    final token = account.token;
+    if (token == null) return;
+    setState(() => _busy = true);
+    PortalBooking booking;
+    try {
+      booking = await CustomerApi.createBooking(
+        token,
+        serviceType: 'hotel',
+        serviceId: hotel,
+        start: d.checkIn,
+        end: d.checkOut,
+        adults: d.party.adults,
+        children: d.party.childAges.length,
+        notes: d.note,
+        returnUrl: 'luxsav://booking',
+        idempotencyKey: _attempt,
+        more: {
+          'rooms': [
+            {'id': room, 'number_selected': 1},
+          ],
+          'child_ages': d.party.childAges,
+          if (d.occasion != StayOccasion.none) 'occasion': d.occasion.name,
+          'stay_extras': {
+            for (final e in d.plan.extras.entries)
+              if (e.value > 0) e.key: e.value,
+          },
+          'stay_plan': _planLines(),
+          'stay_payment': _hold(d) ? 'hold' : 'full',
+        },
+      );
+    } on CustomerApiException catch (e) {
+      HapticFeedback.heavyImpact();
+      if (!mounted) return;
+      setState(() => _busy = false);
+      if (!e.isOffline) _attempt = PortalCheckout.newAttemptKey();
+      if (e.isSignedOut) await account.signOut();
+      return _snack(
+        e.message.isEmpty ? Loc.alized.book_not_bookable : e.message,
+      );
+    }
+    if (!mounted) return;
+    if (!_hold(d)) {
+      setState(() => _busy = false);
+      Get.to(() => LuxStayRequestedScreen(draft: d, code: booking.code));
+      return;
+    }
+    try {
+      final steps = await PortalCheckout.startPayment(token, [booking]);
+      if (!mounted) return;
+      final opened = await PaymentPage.open(steps.first.url);
+      if (!mounted) return;
+      setState(() => _busy = false);
+      if (!opened) return _snack(Loc.alized.payment_open_failed);
+      final paid = await PaymentWaitSheet.show(
+        context,
+        token: token,
+        steps: steps,
+        bookings: [booking],
+        partOk: true,
+      );
+      if (!mounted || paid == null) return;
+      Get.to(() => LuxStayRequestedScreen(draft: d, code: booking.code));
+    } on CustomerApiException catch (e) {
+      if (!mounted) return;
+      setState(() => _busy = false);
+      _attempt = PortalCheckout.newAttemptKey();
+      _snack(e.message.isEmpty ? Loc.alized.payment_open_failed : e.message);
+    }
   }
 
   @override
@@ -78,8 +192,8 @@ class _LuxStayCheckoutScreenState extends State<LuxStayCheckoutScreen> {
       for (final e in s.extras)
         if ((d.plan.extras[e.id] ?? 0) > 0) e,
     ];
-    final canDeposit = s.deposit < d.total;
-    if (!canDeposit) d.payment = StayPayment.full;
+    final canHold = d.canHold;
+    if (!canHold) d.payment = StayPayment.full;
 
     return Scaffold(
       backgroundColor: b.scaffold,
@@ -156,33 +270,36 @@ class _LuxStayCheckoutScreenState extends State<LuxStayCheckoutScreen> {
           Padding(
             padding: const EdgeInsets.only(bottom: 14),
             child: Text(
-              'These lodges are often fully booked, so the lodge confirms '
-              'your dates before the stay is yours, whichever you choose.',
+              'These lodges are often fully booked, so every stay is '
+              'confirmed with the lodge before it is yours.',
               style: styles.description().copyWith(
                 fontSize: 13.5,
                 height: 1.45,
               ),
             ),
           ),
-          if (canDeposit) ...[
+          if (canHold) ...[
             _PayOption(
-              title: 'Pay a deposit',
-              amount: usd(s.deposit),
+              title: 'Hold it for ${usd(d.hold)}',
+              amount: usd(d.hold),
               detail:
-                  'Sent with your request. The balance of '
-                  '${usd(d.total - s.deposit)} is due within $_hours of the '
-                  'lodge confirming.',
-              selected: d.payment == StayPayment.deposit,
-              onTap: () => _pay(StayPayment.deposit),
+                  'Paid now and credited to your stay. We fight for these '
+                  'dates and this suite, and if the lodge is full we come '
+                  'back with the closest alternatives. The balance of '
+                  '${usd(d.total - d.hold)} is due within $_hours of '
+                  'confirmation.',
+              selected: d.payment == StayPayment.hold,
+              onTap: () => _pay(StayPayment.hold),
             ),
             const SizedBox(height: 12),
           ],
           _PayOption(
-            title: 'Pay in full',
+            title: 'Book in full',
             amount: usd(d.total),
             detail:
-                'Sent with your request. Nothing more to pay once the '
-                'lodge confirms.',
+                'Your booking goes straight through, with nothing paid '
+                'now. Once it is confirmed you have $_hours to pay the '
+                'whole stay.',
             selected: d.payment == StayPayment.full,
             onTap: () => _pay(StayPayment.full),
           ),
@@ -192,18 +309,14 @@ class _LuxStayCheckoutScreenState extends State<LuxStayCheckoutScreen> {
             current: 0,
             steps: [
               ('You send this request', _withLabel(d)),
-              (
-                'The lodge confirms your dates',
-                'Every request is checked first, paid in full or not. We '
-                    'let you know as soon as they confirm.',
-              ),
+              _middleStep(d, sent: false),
               _lastStep(d, sent: false),
             ],
           ),
           const SizedBox(height: 14),
           Text(
-            'If the lodge cannot confirm your dates, what you paid is '
-            'returned in full.',
+            'If we cannot secure the stay or an alternative you accept, '
+            'the hold fee is returned in full.',
             style: styles.description().copyWith(fontSize: 13, height: 1.45),
           ),
           if (s.sample) ...[
@@ -216,12 +329,15 @@ class _LuxStayCheckoutScreenState extends State<LuxStayCheckoutScreen> {
         ],
       ),
       bottomNavigationBar: StayBottomBar(
-        title: usd(d.dueWithRequest),
-        sub: d.balance > 0
-            ? 'deposit now · ${usd(d.balance)} after confirmation'
-            : 'in full, with your request',
-        label: 'Send request',
+        title: _hold(d) ? usd(d.dueWithRequest) : usd(d.total),
+        sub: _hold(d)
+            ? 'hold now · ${usd(d.balance)} after confirmation'
+            : 'nothing now · within $_hours of confirmation',
+        label: _busy
+            ? 'Sending…'
+            : (_hold(d) ? 'Pay hold fee' : 'Send booking'),
         buttonWidth: 176,
+        enabled: !_busy,
         onTap: _send,
       ),
     );
@@ -527,9 +643,12 @@ class StayTimeline extends StatelessWidget {
 /// After the request is sent: where it stands and what comes next. Going
 /// back from here leaves the booking path altogether.
 class LuxStayRequestedScreen extends StatelessWidget {
-  const LuxStayRequestedScreen({super.key, required this.draft});
+  const LuxStayRequestedScreen({super.key, required this.draft, this.code});
 
   final StayDraft draft;
+
+  /// The booking's reference on the portal; null for a design sample.
+  final String? code;
 
   void _done(BuildContext context) =>
       Navigator.of(context).popUntil((r) => r.isFirst);
@@ -580,13 +699,11 @@ class LuxStayRequestedScreen extends StatelessWidget {
                 child: StayTimeline(
                   current: 1,
                   steps: [
-                    ('Request sent', _withLabel(d)),
                     (
-                      'Awaiting confirmation',
-                      '${s.name} is checking your dates, as it does for '
-                          'every stay, paid in full or not. We let you '
-                          'know as soon as they confirm.',
+                      _hold(d) ? 'Hold fee paid' : 'Booking sent',
+                      _withLabel(d),
                     ),
+                    _middleStep(d, sent: true),
                     _lastStep(d, sent: true),
                   ],
                 ),
@@ -600,6 +717,7 @@ class LuxStayRequestedScreen extends StatelessWidget {
                 ),
                 child: Column(
                   children: [
+                    if (code != null) _line(context, 'Reference', code!),
                     _line(context, 'Suite', d.suite.name),
                     _line(
                       context,
@@ -609,13 +727,12 @@ class LuxStayRequestedScreen extends StatelessWidget {
                     if (d.occasion != StayOccasion.none)
                       _line(context, 'Occasion', d.occasion.label),
                     _line(context, 'Total', usd(d.total)),
-                    _line(context, 'With your request', _paidLabel(d)),
-                    if (d.balance > 0)
-                      _line(
-                        context,
-                        'Balance',
-                        '${usd(d.balance)} within $_hours of confirmation',
-                      ),
+                    _line(context, 'Paid now', _paidLabel(d)),
+                    _line(
+                      context,
+                      'Due after confirmation',
+                      '${usd(d.balance)} within $_hours',
+                    ),
                   ],
                 ),
               ),

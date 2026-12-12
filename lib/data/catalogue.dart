@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:math';
 
+import 'package:luxsav_companion/modules/luxstay/luxstay_model.dart' show LuxStay;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -243,6 +244,10 @@ class ServiceAddon {
   /// takes only one of those marked so.
   final bool chooseOne;
 
+  /// A pick-one set the guest must take one of (park entry by residency):
+  /// its first option is chosen to begin with and one always stays chosen.
+  final bool required;
+
   /// What it is, in a line or two (the boat, the meal, what the longer
   /// flight shows); empty when the vendor wrote none.
   final String desc;
@@ -256,6 +261,7 @@ class ServiceAddon {
     this.price, {
     this.perPerson = false,
     this.chooseOne = false,
+    this.required = false,
     this.desc = '',
     this.image,
     this.imageSizes,
@@ -267,6 +273,7 @@ class ServiceAddon {
     'price': price,
     'per_person': perPerson,
     if (chooseOne) 'choose_one': true,
+    if (required) 'required': true,
     if (desc.isNotEmpty) 'desc': desc,
     if (image != null) 'image': image,
     if (imageSizes != null) 'image_sizes': imageSizes!.toJson(),
@@ -281,6 +288,7 @@ class ServiceAddon {
           (a['price'] as num?)?.toDouble() ?? 0,
           perPerson: a['per_person'] == true,
           chooseOne: a['choose_one'] == true,
+          required: a['choose_one'] == true && a['required'] == true,
           desc: (a['desc'] as String? ?? '').trim(),
           image: a['image'] is String && (a['image'] as String).isNotEmpty
               ? a['image'] as String
@@ -667,6 +675,11 @@ class Catalogue {
   static final List<ServiceItem> _services = [];
   static final List<Restaurant> _restaurants = [];
   static final Map<String, Country> _countries = {};
+  static final List<LuxStay> _luxStays = [];
+
+  /// LuxSav's full board lodges, from the portal; none without it (the
+  /// bundled sample data has no lodges to sell).
+  static List<LuxStay> get luxStays => List.unmodifiable(_luxStays);
 
   /// True once the catalogue comes from the portal. False for design builds and
   /// tests, which run on the bundled sample data in `assets/fixtures/` (dummy
@@ -688,8 +701,11 @@ class Catalogue {
       ..addAll(data.countries);
     // Services made for trips generated earlier keep resolving; everything
     // else in the list is the portal's.
+    // Only those the portal no longer lists: one it still lists is taken
+    // from the portal, never kept twice (a stay planned once showed twice).
+    final fresh = {for (final s in data.services) s.id};
     final trips = _services
-        .where((s) => _liveServiceIds.contains(s.id))
+        .where((s) => _liveServiceIds.contains(s.id) && !fresh.contains(s.id))
         .toList();
     // In a new order every time the app opens: no listing (or restaurant)
     // is always first, and every list in the app follows this order.
@@ -701,6 +717,9 @@ class Catalogue {
     _restaurants
       ..clear()
       ..addAll(_uniqueRestaurants(data.restaurants)..shuffle(random));
+    _luxStays
+      ..clear()
+      ..addAll([...data.luxStays]..shuffle(random));
     usesPortal = true;
     revision.value++;
   }
@@ -1064,28 +1083,29 @@ class Catalogue {
       .toList();
 
   /// Listings like [item] to offer under it: the same kind of thing in the
-  /// same place first, then elsewhere in the same country; the same type and
-  /// a near price rank higher, photographed ones before the rest. Never the
-  /// item itself, restaurant stops or transport.
+  /// same destination only (more places to stay in Victoria Falls, never in
+  /// Hwange); the same type and a near price rank higher, photographed ones
+  /// before the rest. Never the item itself (nor a copy of it), restaurant
+  /// stops or transport.
   static List<ServiceItem> similarTo(ServiceItem item, {int limit = 8}) {
     if (item.category == ServiceCategory.transport) return const [];
-    final country = destination(item.destinationId).country;
     double score(ServiceItem s) {
       final gap = item.price > 0
           ? (s.price - item.price).abs() / item.price
           : 0.0;
-      return (s.destinationId == item.destinationId ? 4 : 0) +
-          (s.type.isNotEmpty && s.type == item.type ? 2 : 0) +
+      return (s.type.isNotEmpty && s.type == item.type ? 2 : 0) +
           ((s.image ?? '').isNotEmpty ? 1 : 0) -
           gap.clamp(0.0, 1.5);
     }
 
+    final seen = <String>{item.id, item.name.trim().toLowerCase()};
     final out = [
       for (final s in _services)
-        if (s.id != item.id &&
-            s.category == item.category &&
+        if (s.category == item.category &&
+            s.destinationId == item.destinationId &&
             restaurantOf(s) == null &&
-            destination(s.destinationId).country == country)
+            seen.add(s.id) &&
+            seen.add(s.name.trim().toLowerCase()))
           s,
     ]..sort((a, b) => score(b).compareTo(score(a)));
     return out.take(limit).toList();

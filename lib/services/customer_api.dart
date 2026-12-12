@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
+import 'package:luxsav_companion/logic/controllers/currency_controller.dart';
 import 'package:luxsav_companion/services/tsoka_trip_service.dart';
 
 /// Someone signed in: who they are on the portal.
@@ -618,6 +619,35 @@ class CustomerApi {
   }
 
   /// Which one-tap sign-ins LuxSav has set up (`google`, `apple`).
+  /// How many of each room of stay [hotelId] are free for every night from
+  /// [checkIn] to [checkOut], by room id, every rate of the same rooms counted
+  /// once. Null when it can't be checked (offline): then every room is shown
+  /// and the booking itself has the last word.
+  static Future<Map<int, int>?> freeRooms(
+    int hotelId,
+    DateTime checkIn,
+    DateTime checkOut,
+  ) async {
+    String day(DateTime d) =>
+        '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+    try {
+      final data = await _send(
+        'GET',
+        '/api/stays/$hotelId/free-rooms?check_in=${day(checkIn)}&check_out=${day(checkOut)}',
+        null,
+      );
+      final rows = (data as Map?)?['rooms'] as List?;
+      if (rows == null) return null;
+      return {
+        for (final r in rows)
+          if (r is Map && r['room_id'] is num)
+            (r['room_id'] as num).toInt(): (r['free'] as num?)?.toInt() ?? 0,
+      };
+    } catch (_) {
+      return null;
+    }
+  }
+
   static Future<Set<String>> signInOptions() async {
     final data = await _send('GET', '/api/account/sign-in-options', null);
     return {
@@ -786,7 +816,7 @@ class CustomerApi {
   // Bookings ------------------------------------------------------------------
 
   /// Books [serviceId] (the portal's own id for the tour or hotel) for the
-  /// party. [idempotencyKey] makes a retry after a dropped connection return the
+  /// party; [more] carries the fields a kind of booking adds. [idempotencyKey] makes a retry after a dropped connection return the
   /// same booking instead of a second one.
   static Future<PortalBooking> createBooking(
     String token, {
@@ -800,6 +830,7 @@ class CustomerApi {
     Map<int, int> extraQty = const {},
     String notes = '',
     String? returnUrl,
+    Map<String, Object?> more = const {},
     required String idempotencyKey,
   }) async => PortalBooking.fromJson(
     (await _send(
@@ -820,6 +851,12 @@ class CustomerApi {
               },
             if (notes.isNotEmpty) 'notes': notes,
             'return_url': ?returnUrl,
+            // The currency the traveller reads prices in: LuxSav bills one it
+            // keeps at par with the dollar in it (£100, not \$100).
+            'currency': ?CurrencyController.preferredCode,
+            // What a kind of booking needs besides (a stay's rooms, a
+            // LuxStay's child ages and extras…).
+            ...more,
           },
           token: token,
           idempotencyKey: idempotencyKey,
@@ -839,7 +876,7 @@ class CustomerApi {
     (await _send(
           'POST',
           '/api/customer/trip/checkout',
-          body,
+          {'currency': ?CurrencyController.preferredCode, ...body},
           token: token,
           idempotencyKey: idempotencyKey,
         ))

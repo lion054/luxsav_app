@@ -1,0 +1,1327 @@
+[
+    {
+        "id": "luxstay-162",
+        "hotel_id": 162,
+        "destination_id": 35,
+        "name": "The Hide",
+        "place": "Hwange National Park",
+        "country": "Zimbabwe",
+        "place_photo": "http://127.0.0.1:8124/uploads/luxstays/the-hide/place_hwange.jpg",
+        "offered_by": "The Hide",
+        "style": "Tented safari camp",
+        "tagline": "Ten tents on a private concession, facing the waterhole",
+        "promise": "Your tent, every meal and drink, and as many drives and walks as you like: one price, chosen once.",
+        "story_title": "Where the elephants come to drink",
+        "story": "The Hide stands on a private five-square-kilometre concession on the eastern edge of Hwange National Park, and its waterhole is the only permanent water for a long way around. Elephant, giraffe, zebra, kudu and waterbuck come down to it all day; lion come in from time to time, and wild dog have made kills in full view of camp. Long voted Zimbabwe’s best tented safari camp, it is still family owned.\n\nCoffee arrives at your veranda with the first hornbills. Days are yours to shape: a walk at dawn, a drive after breakfast, the pool at noon, and after dinner a drive by spotlight. Under the deck, a tunnel past the wine cellar leads to a hide at the water’s edge, so the elephants are never far away.",
+        "rhythm_title": "Shaped around you",
+        "leisure": "The Waterhole Hide, plunge pool, fire pit",
+        "photos": [
+            "http://127.0.0.1:8124/uploads/luxstays/the-hide/hide_main_deck.jpg",
+            "http://127.0.0.1:8124/uploads/luxstays/the-hide/hide_main_hero.jpg",
+            "http://127.0.0.1:8124/uploads/luxstays/the-hide/hide_main_firepit.jpg",
+            "http://127.0.0.1:8124/uploads/luxstays/the-hide/hide_main_tent.jpg",
+            "http://127.0.0.1:8124/uploads/luxstays/the-hide/hide_main_pool.jpg",
+            "http://127.0.0.1:8124/uploads/luxstays/the-hide/hide_main_dining.jpg",
+            "http://127.0.0.1:8124/uploads/luxstays/the-hide/hide_main_lounge.jpg"
+        ],
+        "seasons": [
+            {
+                "id": "peak",
+                "name": "High",
+                "green": false,
+                "ranges": [
+                    [
+                        6,
+                        1,
+                        10,
+                        31
+                    ]
+                ]
+            },
+            {
+                "id": "mid",
+                "name": "Mid",
+                "green": false,
+                "ranges": [
+                    [
+                        4,
+                        1,
+                        5,
+                        31
+                    ]
+                ]
+            },
+            {
+                "id": "green",
+                "name": "Green",
+                "green": true,
+                "ranges": [
+                    [
+                        11,
+                        1,
+                        3,
+                        31
+                    ]
+                ]
+            }
+        ],
+        "suites": [
+            {
+                "id": 262,
+                "name": "Deluxe Tent",
+                "summary": "A spacious tent with a private veranda over the waterhole, twin or double beds, and an indoor or outdoor bath.",
+                "photo": "http://127.0.0.1:8124/uploads/luxstays/the-hide/hide_main_tent.jpg",
+                "photos": [
+                    "http://127.0.0.1:8124/uploads/luxstays/the-hide/hide_main_firepit.jpg",
+                    "http://127.0.0.1:8124/uploads/luxstays/the-hide/hide_main_deck.jpg"
+                ],
+                "basis": "per_person",
+                "rates": {
+                    "mid": 595,
+                    "peak": 835,
+                    "green": 467
+                },
+                "child_rates": null,
+                "extra_adults": null,
+                "sleeps": 2,
+                "max_adults": 2,
+                "size": null,
+                "bed": "Twin or double",
+                "units": null,
+                "features": [
+                    "Private veranda with waterhole views",
+                    "Indoor and outdoor bath or shower",
+                    "Morning tea or coffee to your tent",
+                    "Fan-cooled in summer, hot water bottles in winter"
+                ],
+                "privileges": [],
+                "amenities": [
+                    [
+                        "Sleep",
+                        [
+                            "Twin or double beds",
+                            "Warm blankets in winter"
+                        ]
+                    ],
+                    [
+                        "Bathroom",
+                        [
+                            "Bath and shower, inside or out"
+                        ]
+                    ],
+                    [
+                        "Outdoors",
+                        [
+                            "Private veranda",
+                            "Waterhole views"
+                        ]
+                    ]
+                ]
+            },
+            {
+                "id": 263,
+                "name": "Honeymoon Deluxe Tent",
+                "summary": "The deluxe tent for two, with an outdoor bath and the waterhole in front of you.",
+                "photo": "http://127.0.0.1:8124/uploads/luxstays/the-hide/hide_main_firepit.jpg",
+                "photos": [
+                    "http://127.0.0.1:8124/uploads/luxstays/the-hide/hide_doves_bath.jpg",
+                    "http://127.0.0.1:8124/uploads/luxstays/the-hide/hide_main_deck.jpg"
+                ],
+                "basis": "per_person",
+                "rates": {
+                    "mid": 595,
+                    "peak": 835,
+                    "green": 467
+                },
+                "child_rates": null,
+                "extra_adults": null,
+                "sleeps": 2,
+                "max_adults": 2,
+                "size": null,
+                "bed": "Double",
+                "units": null,
+                "features": [
+                    "Outdoor bath",
+                    "Private veranda with waterhole views",
+                    "A night in The Dove’s Nest with three nights or more"
+                ],
+                "privileges": [],
+                "amenities": []
+            },
+            {
+                "id": 264,
+                "name": "Family Deluxe Tent",
+                "summary": "A larger deluxe tent for two adults and two children aged 10 or over.",
+                "photo": "http://127.0.0.1:8124/uploads/luxstays/the-hide/hide_main_deck.jpg",
+                "photos": [
+                    "http://127.0.0.1:8124/uploads/luxstays/the-hide/hide_main_pool.jpg"
+                ],
+                "basis": "per_person",
+                "rates": {
+                    "mid": 595,
+                    "peak": 835,
+                    "green": 467
+                },
+                "child_rates": null,
+                "extra_adults": null,
+                "sleeps": 4,
+                "max_adults": 2,
+                "size": null,
+                "bed": "Double and two singles",
+                "units": null,
+                "features": [
+                    "Room for two children aged 10 and over",
+                    "Private veranda with waterhole views"
+                ],
+                "privileges": [],
+                "amenities": []
+            }
+        ],
+        "included": [
+            {
+                "icon": "restaurant",
+                "title": "All meals and snacks",
+                "detail": "Breakfast, lunch, afternoon tea, dinner and bush breakfasts"
+            },
+            {
+                "icon": "wine",
+                "title": "All drinks",
+                "detail": "Wines from the cellar, spirits, beers, teas and coffee"
+            },
+            {
+                "icon": "landscape",
+                "title": "All activities",
+                "detail": "Game drives, walks, night drives and birding, as many as you like"
+            },
+            {
+                "icon": "visibility",
+                "title": "The Waterhole Hide",
+                "detail": "An underground hide at eye level with the elephants"
+            },
+            {
+                "icon": "laundry",
+                "title": "Laundry",
+                "detail": "Washed and returned during your stay"
+            },
+            {
+                "icon": "wifi",
+                "title": "Wi-Fi",
+                "detail": "In the main areas"
+            },
+            {
+                "icon": "receipt",
+                "title": "Taxes",
+                "detail": "15.5% VAT and the 2% tourism levy"
+            }
+        ],
+        "day_rhythm": [
+            [
+                "05:30",
+                "Tea or coffee brought to your veranda"
+            ],
+            [
+                "06:00",
+                "Out on foot or by vehicle, when the animals are moving"
+            ],
+            [
+                "10:30",
+                "Brunch, or a picnic breakfast in the bush"
+            ],
+            [
+                "12:00",
+                "The pool, a siesta or the Waterhole Hide"
+            ],
+            [
+                "15:30",
+                "Afternoon tea"
+            ],
+            [
+                "16:00",
+                "Afternoon drive, with sundowners"
+            ],
+            [
+                "19:30",
+                "Dinner, then a night drive if you like"
+            ]
+        ],
+        "experiences": [
+            {
+                "id": "drive",
+                "slots": [
+                    "morning",
+                    "afternoon"
+                ],
+                "title": "Game drives",
+                "detail": "In open vehicles across Zimbabwe’s largest national park, in search of lion, wild dog, cheetah and the great herds of elephant.",
+                "min_age": 0,
+                "duration": "3 to 4 hours",
+                "once_per_stay": false,
+                "photo": "http://127.0.0.1:8124/uploads/luxstays/the-hide/hide_drive.jpg"
+            },
+            {
+                "id": "walk",
+                "slots": [
+                    "morning"
+                ],
+                "title": "Walking safari",
+                "detail": "On foot with an armed, professional guide: tracks, termite cities, dung beetles and the toothbrush tree, and big game when it comes.",
+                "min_age": 0,
+                "duration": "3 hours",
+                "once_per_stay": false,
+                "photo": "http://127.0.0.1:8124/uploads/luxstays/the-hide/hide_walk.jpg"
+            },
+            {
+                "id": "waterhole",
+                "slots": [
+                    "morning",
+                    "afternoon",
+                    "evening"
+                ],
+                "title": "The Waterhole Hide",
+                "detail": "Down the steps from the deck, past the wine cellar and along a ten-metre tunnel to a window at the water’s edge. No guide needed.",
+                "min_age": 0,
+                "duration": "Any time",
+                "once_per_stay": false,
+                "photo": "http://127.0.0.1:8124/uploads/luxstays/the-hide/hide_waterhole.jpg"
+            },
+            {
+                "id": "birding",
+                "slots": [
+                    "morning",
+                    "afternoon"
+                ],
+                "title": "Birding",
+                "detail": "More than 400 species are recorded in Hwange, from lilac-breasted rollers to raptors on the open vlei.",
+                "min_age": 0,
+                "duration": "2 to 3 hours",
+                "once_per_stay": false,
+                "photo": "http://127.0.0.1:8124/uploads/luxstays/the-hide/hide_birding.jpg"
+            },
+            {
+                "id": "night",
+                "slots": [
+                    "evening"
+                ],
+                "title": "Night drive",
+                "detail": "After dinner, with a spotlight: the nocturnal life you rarely see elsewhere, as the concession is private.",
+                "min_age": 0,
+                "duration": "1½ hours",
+                "once_per_stay": false,
+                "photo": "http://127.0.0.1:8124/uploads/luxstays/the-hide/hide_lions.jpg"
+            },
+            {
+                "id": "doves",
+                "slots": [
+                    "evening"
+                ],
+                "title": "A night in The Dove’s Nest",
+                "detail": "A treehouse on the plain ten minutes from camp, for two: dinner and drinks on the lookout, an outdoor bath, a radio, and your guide back at dawn. Free with a stay of three nights or more.",
+                "min_age": 0,
+                "duration": "Overnight",
+                "once_per_stay": true,
+                "photo": "http://127.0.0.1:8124/uploads/luxstays/the-hide/hide_doves_bed.jpg"
+            }
+        ],
+        "extras": [
+            {
+                "id": "vehicle",
+                "max": 1,
+                "icon": "car",
+                "unit": "per_night",
+                "price": 460,
+                "title": "Private vehicle and guide",
+                "detail": "Your own vehicle and guide for every activity, a night.",
+                "photo": "http://127.0.0.1:8124/uploads/luxstays/the-hide/hide_drive.jpg"
+            },
+            {
+                "id": "transfer",
+                "max": 1,
+                "icon": "transfer",
+                "unit": "per_person",
+                "price": 260,
+                "title": "Road transfer from Victoria Falls",
+                "detail": "Victoria Falls to Hwange Main Camp and back, two or three guests. The Hide collects you there.",
+                "photo": null
+            }
+        ],
+        "offers": [],
+        "good_to_know": [
+            [
+                "Children",
+                "Children 10 and over are welcome in the main camp: 10 to 12 pay half the adult rate sharing with adults, and from 13 the full rate. Families with younger children stay at Tom’s Little Hide or The Private Hide."
+            ],
+            [
+                "Travelling alone",
+                "A 25% single supplement in the high season. In the green and mid seasons the first single room is free, then 25%."
+            ],
+            [
+                "The Dove’s Nest",
+                "A free night in the treehouse for two, with a stay of three nights or more. Book it ahead: there is one."
+            ],
+            [
+                "Park and conservation fees",
+                "Paid on top: US$24 national park fees and US$20 conservation fund an adult a night; US$12 and US$10 a child aged 6 to 12. They can change without notice."
+            ],
+            [
+                "Getting there",
+                "Fly into Victoria Falls, then two and a half to three hours by road to Hwange Main Camp, where The Hide meets you for a game drive of a little over an hour into camp. Or a 35-minute light-aircraft flight to Umtshibi airfield, 40 minutes from camp."
+            ],
+            [
+                "Weather",
+                "May to August is dry, with warm days around 26°C and nights near 7°C. October is the hottest month, past 40°C. The rains run from late November into March, with the green season’s lower rates."
+            ]
+        ],
+        "levy_adult": 44,
+        "levy_child": 22,
+        "deposit": 200,
+        "min_nights": 2,
+        "min_child_age": 10,
+        "child_free_below": 10,
+        "child_half_to": 12,
+        "single_supplement": 0.25,
+        "check_in": "14:00",
+        "check_out": "10:00"
+    },
+    {
+        "id": "luxstay-163",
+        "hotel_id": 163,
+        "destination_id": 35,
+        "name": "The Private Hide",
+        "place": "Hwange National Park",
+        "country": "Zimbabwe",
+        "place_photo": "http://127.0.0.1:8124/uploads/luxstays/the-hide/place_hwange.jpg",
+        "offered_by": "The Hide",
+        "style": "Private safari camp",
+        "tagline": "Your own camp at The Hide, with a pool deck and 360° views",
+        "promise": "A camp of your own: private dining, lounge and pool, your own guide and vehicle, every meal, drink and activity.",
+        "story_title": "Where time stands still",
+        "story": "The Private Hide turns a corner of The Hide into a camp of your own. Up to four of the deluxe tents, numbers 4 to 7, are set aside for you around a private dining and lounge area, a splash pool and a sun deck with views all the way round, and the waterhole close by.\n\nIt suits couples who want the place to themselves, and families and friends gathering for a celebration. Children are welcome. Your guide and vehicle are yours alone, up to four outings a day, and dinner is served where and when you choose.",
+        "rhythm_title": "Your camp’s day, your way",
+        "leisure": "Splash pool, sun deck, fire pit",
+        "photos": [
+            "http://127.0.0.1:8124/uploads/luxstays/the-hide/hide_private_deck.jpg",
+            "http://127.0.0.1:8124/uploads/luxstays/the-hide/hide_private_sunset.jpg",
+            "http://127.0.0.1:8124/uploads/luxstays/the-hide/hide_private_lounge.jpg",
+            "http://127.0.0.1:8124/uploads/luxstays/the-hide/hide_private_viewing.jpg",
+            "http://127.0.0.1:8124/uploads/luxstays/the-hide/hide_private_elephants.jpg",
+            "http://127.0.0.1:8124/uploads/luxstays/the-hide/hide_private_food.jpg"
+        ],
+        "seasons": [
+            {
+                "id": "peak",
+                "name": "High",
+                "green": false,
+                "ranges": [
+                    [
+                        6,
+                        1,
+                        10,
+                        31
+                    ]
+                ]
+            },
+            {
+                "id": "mid",
+                "name": "Mid",
+                "green": false,
+                "ranges": [
+                    [
+                        4,
+                        1,
+                        5,
+                        31
+                    ]
+                ]
+            },
+            {
+                "id": "green",
+                "name": "Green",
+                "green": true,
+                "ranges": [
+                    [
+                        11,
+                        1,
+                        3,
+                        31
+                    ]
+                ]
+            }
+        ],
+        "suites": [
+            {
+                "id": 265,
+                "name": "The private camp",
+                "summary": "Deluxe tents 4 to 7 with your own dining, lounge and pool, for up to six adults and four children, or eight adults.",
+                "photo": "http://127.0.0.1:8124/uploads/luxstays/the-hide/hide_private_lounge.jpg",
+                "photos": [
+                    "http://127.0.0.1:8124/uploads/luxstays/the-hide/hide_main_tent.jpg",
+                    "http://127.0.0.1:8124/uploads/luxstays/the-hide/hide_private_deck.jpg",
+                    "http://127.0.0.1:8124/uploads/luxstays/the-hide/hide_private_bar.jpg"
+                ],
+                "basis": "per_person",
+                "rates": {
+                    "mid": 756,
+                    "peak": 1008,
+                    "green": 650
+                },
+                "child_rates": {
+                    "mid": 300,
+                    "peak": 425,
+                    "green": 252
+                },
+                "extra_adults": {
+                    "after": 2,
+                    "rates": {
+                        "mid": 600,
+                        "peak": 850,
+                        "green": 500
+                    }
+                },
+                "sleeps": 10,
+                "max_adults": 8,
+                "size": null,
+                "bed": "Deluxe and family tents",
+                "units": 1,
+                "features": [
+                    "Private dining and lounge area",
+                    "Splash pool, sun loungers and deck",
+                    "360-degree views, waterhole nearby",
+                    "Fans in every tent, mosquito-proofed"
+                ],
+                "privileges": [
+                    "Private guide and vehicle",
+                    "Exclusive dining and drinks"
+                ],
+                "amenities": []
+            }
+        ],
+        "included": [
+            {
+                "icon": "car",
+                "title": "Private guide and vehicle",
+                "detail": "Up to four outings a day"
+            },
+            {
+                "icon": "restaurant",
+                "title": "All meals and snacks",
+                "detail": "Breakfast, lunch, afternoon tea, dinner and bush breakfasts"
+            },
+            {
+                "icon": "wine",
+                "title": "All drinks",
+                "detail": "Wines from the cellar, spirits, beers, teas and coffee"
+            },
+            {
+                "icon": "landscape",
+                "title": "All activities",
+                "detail": "Game drives, walks, night drives and birding, as many as you like"
+            },
+            {
+                "icon": "visibility",
+                "title": "The Waterhole Hide",
+                "detail": "An underground hide at eye level with the elephants"
+            },
+            {
+                "icon": "laundry",
+                "title": "Laundry",
+                "detail": "Washed and returned during your stay"
+            },
+            {
+                "icon": "wifi",
+                "title": "Wi-Fi",
+                "detail": "In the main areas"
+            },
+            {
+                "icon": "receipt",
+                "title": "Taxes",
+                "detail": "15.5% VAT and the 2% tourism levy"
+            }
+        ],
+        "day_rhythm": [
+            [
+                "05:30",
+                "Tea or coffee brought to your veranda"
+            ],
+            [
+                "06:00",
+                "Out on foot or by vehicle, when the animals are moving"
+            ],
+            [
+                "10:30",
+                "Brunch, or a picnic breakfast in the bush"
+            ],
+            [
+                "12:00",
+                "The pool, a siesta or the Waterhole Hide"
+            ],
+            [
+                "15:30",
+                "Afternoon tea"
+            ],
+            [
+                "16:00",
+                "Afternoon drive, with sundowners"
+            ],
+            [
+                "19:30",
+                "Dinner, then a night drive if you like"
+            ]
+        ],
+        "experiences": [
+            {
+                "id": "drive",
+                "slots": [
+                    "morning",
+                    "afternoon"
+                ],
+                "title": "Game drives",
+                "detail": "In open vehicles across Zimbabwe’s largest national park, in search of lion, wild dog, cheetah and the great herds of elephant.",
+                "min_age": 0,
+                "duration": "3 to 4 hours",
+                "once_per_stay": false,
+                "photo": "http://127.0.0.1:8124/uploads/luxstays/the-hide/hide_drive.jpg"
+            },
+            {
+                "id": "walk",
+                "slots": [
+                    "morning"
+                ],
+                "title": "Walking safari",
+                "detail": "On foot with an armed, professional guide: tracks, termite cities, dung beetles and the toothbrush tree, and big game when it comes.",
+                "min_age": 0,
+                "duration": "3 hours",
+                "once_per_stay": false,
+                "photo": "http://127.0.0.1:8124/uploads/luxstays/the-hide/hide_walk.jpg"
+            },
+            {
+                "id": "waterhole",
+                "slots": [
+                    "morning",
+                    "afternoon",
+                    "evening"
+                ],
+                "title": "The Waterhole Hide",
+                "detail": "Down the steps from the deck, past the wine cellar and along a ten-metre tunnel to a window at the water’s edge. No guide needed.",
+                "min_age": 0,
+                "duration": "Any time",
+                "once_per_stay": false,
+                "photo": "http://127.0.0.1:8124/uploads/luxstays/the-hide/hide_waterhole.jpg"
+            },
+            {
+                "id": "night",
+                "slots": [
+                    "evening"
+                ],
+                "title": "Night drive",
+                "detail": "After dinner, with a spotlight: the nocturnal life you rarely see elsewhere, as the concession is private.",
+                "min_age": 0,
+                "duration": "1½ hours",
+                "once_per_stay": false,
+                "photo": "http://127.0.0.1:8124/uploads/luxstays/the-hide/hide_lions.jpg"
+            },
+            {
+                "id": "birding",
+                "slots": [
+                    "morning",
+                    "afternoon"
+                ],
+                "title": "Birding",
+                "detail": "More than 400 species are recorded in Hwange, from lilac-breasted rollers to raptors on the open vlei.",
+                "min_age": 0,
+                "duration": "2 to 3 hours",
+                "once_per_stay": false,
+                "photo": "http://127.0.0.1:8124/uploads/luxstays/the-hide/hide_birding.jpg"
+            },
+            {
+                "id": "doves",
+                "slots": [
+                    "evening"
+                ],
+                "title": "A night in The Dove’s Nest",
+                "detail": "A treehouse on the plain ten minutes from camp, for two: dinner and drinks on the lookout, an outdoor bath, a radio, and your guide back at dawn. Free with a stay of three nights or more.",
+                "min_age": 0,
+                "duration": "Overnight",
+                "once_per_stay": true,
+                "photo": "http://127.0.0.1:8124/uploads/luxstays/the-hide/hide_doves_bed.jpg"
+            }
+        ],
+        "extras": [
+            {
+                "id": "transfer",
+                "max": 1,
+                "icon": "transfer",
+                "unit": "per_person",
+                "price": 260,
+                "title": "Road transfer from Victoria Falls",
+                "detail": "Victoria Falls to Hwange Main Camp and back. The Hide collects you there.",
+                "photo": null
+            }
+        ],
+        "offers": [],
+        "good_to_know": [
+            [
+                "Rates",
+                "US$650, 756 or 1,008 an adult a night for the first two adults (green, mid, high); US$500, 600 or 850 for each adult after. Children US$252, 300 or 425; under 5 stay free. At least two paying adults."
+            ],
+            [
+                "Children",
+                "Welcome at every age: the camp is yours alone."
+            ],
+            [
+                "Park and conservation fees",
+                "Paid on top: US$24 national park fees and US$20 conservation fund an adult a night; US$12 and US$10 a child aged 6 to 12. They can change without notice."
+            ],
+            [
+                "Getting there",
+                "Fly into Victoria Falls, then two and a half to three hours by road to Hwange Main Camp, where The Hide meets you for a game drive of a little over an hour into camp. Or a 35-minute light-aircraft flight to Umtshibi airfield, 40 minutes from camp."
+            ],
+            [
+                "Weather",
+                "May to August is dry, with warm days around 26°C and nights near 7°C. October is the hottest month, past 40°C. The rains run from late November into March, with the green season’s lower rates."
+            ]
+        ],
+        "levy_adult": 44,
+        "levy_child": 22,
+        "deposit": 200,
+        "min_nights": 2,
+        "min_child_age": 0,
+        "child_free_below": 5,
+        "child_half_to": 16,
+        "single_supplement": 0.25,
+        "check_in": "14:00",
+        "check_out": "10:00"
+    },
+    {
+        "id": "luxstay-164",
+        "hotel_id": 164,
+        "destination_id": 35,
+        "name": "Tom’s Little Hide",
+        "place": "Hwange National Park",
+        "country": "Zimbabwe",
+        "place_photo": "http://127.0.0.1:8124/uploads/luxstays/the-hide/place_hwange.jpg",
+        "offered_by": "The Hide",
+        "style": "Exclusive safari house",
+        "tagline": "A safari house for one family, with its own guide and pool",
+        "promise": "The whole house, your own guide and vehicle, every meal and drink and every activity, for your family alone.",
+        "story_title": "A house of your own in the wild",
+        "story": "Built as a tribute to Tom Preston, Tom’s Little Hide is a safari house just along from The Hide, and only ever booked by one party at a time. Four en-suite rooms open onto a central dining room, a veranda, a splash pool and a fire pit, all looking out over the waterhole.\n\nChildren of every age are welcome. Your own guide and vehicle go where you want, when you want, and the house keeps your hours: a night drive for the children to find bushbabies and the stars, and a quiet drink for the grown-ups when they set out with the guides.",
+        "rhythm_title": "Your family’s day, on your time",
+        "leisure": "Splash pool, fire pit, waterhole views",
+        "photos": [
+            "http://127.0.0.1:8124/uploads/luxstays/the-hide/hide_toms_pool.jpg",
+            "http://127.0.0.1:8124/uploads/luxstays/the-hide/hide_toms_firepit.jpg",
+            "http://127.0.0.1:8124/uploads/luxstays/the-hide/hide_toms_bedroom.jpg",
+            "http://127.0.0.1:8124/uploads/luxstays/the-hide/hide_toms_dining.jpg",
+            "http://127.0.0.1:8124/uploads/luxstays/the-hide/hide_toms_lounge.jpg",
+            "http://127.0.0.1:8124/uploads/luxstays/the-hide/hide_toms_bath.jpg"
+        ],
+        "seasons": [
+            {
+                "id": "peak",
+                "name": "High",
+                "green": false,
+                "ranges": [
+                    [
+                        6,
+                        1,
+                        10,
+                        31
+                    ]
+                ]
+            },
+            {
+                "id": "mid",
+                "name": "Mid",
+                "green": false,
+                "ranges": [
+                    [
+                        4,
+                        1,
+                        5,
+                        31
+                    ]
+                ]
+            },
+            {
+                "id": "green",
+                "name": "Green",
+                "green": true,
+                "ranges": [
+                    [
+                        11,
+                        1,
+                        3,
+                        31
+                    ]
+                ]
+            }
+        ],
+        "suites": [
+            {
+                "id": 266,
+                "name": "The whole house",
+                "summary": "Four en-suite rooms for up to six adults and four children, or eight adults. Booked by one party only.",
+                "photo": "http://127.0.0.1:8124/uploads/luxstays/the-hide/hide_toms_pool.jpg",
+                "photos": [
+                    "http://127.0.0.1:8124/uploads/luxstays/the-hide/hide_toms_bedroom.jpg",
+                    "http://127.0.0.1:8124/uploads/luxstays/the-hide/hide_toms_twin.jpg",
+                    "http://127.0.0.1:8124/uploads/luxstays/the-hide/hide_toms_bath.jpg"
+                ],
+                "basis": "per_person",
+                "rates": {
+                    "mid": 662,
+                    "peak": 910,
+                    "green": 562
+                },
+                "child_rates": {
+                    "mid": 300,
+                    "peak": 425,
+                    "green": 252
+                },
+                "extra_adults": {
+                    "after": 4,
+                    "rates": {
+                        "mid": 600,
+                        "peak": 850,
+                        "green": 500
+                    }
+                },
+                "sleeps": 10,
+                "max_adults": 8,
+                "size": null,
+                "bed": "Four rooms, double or twin",
+                "units": 1,
+                "features": [
+                    "Four en-suite, mosquito-proofed rooms",
+                    "Central dining room and veranda",
+                    "Splash pool and fire pit",
+                    "Waterhole views"
+                ],
+                "privileges": [
+                    "Private guide and vehicle",
+                    "Private dining and drinks"
+                ],
+                "amenities": [
+                    [
+                        "Sleep",
+                        [
+                            "Double or twin rooms",
+                            "Fans in summer"
+                        ]
+                    ],
+                    [
+                        "Living",
+                        [
+                            "Dining room",
+                            "Veranda",
+                            "Fire pit"
+                        ]
+                    ],
+                    [
+                        "Outdoors",
+                        [
+                            "Splash pool",
+                            "Waterhole views"
+                        ]
+                    ]
+                ]
+            }
+        ],
+        "included": [
+            {
+                "icon": "car",
+                "title": "Private guide and vehicle",
+                "detail": "For every activity, on your own timetable"
+            },
+            {
+                "icon": "restaurant",
+                "title": "All meals and snacks",
+                "detail": "Breakfast, lunch, afternoon tea, dinner and bush breakfasts"
+            },
+            {
+                "icon": "wine",
+                "title": "All drinks",
+                "detail": "Wines from the cellar, spirits, beers, teas and coffee"
+            },
+            {
+                "icon": "landscape",
+                "title": "All activities",
+                "detail": "Game drives, walks, night drives and birding, as many as you like"
+            },
+            {
+                "icon": "visibility",
+                "title": "The Waterhole Hide",
+                "detail": "An underground hide at eye level with the elephants"
+            },
+            {
+                "icon": "laundry",
+                "title": "Laundry",
+                "detail": "Washed and returned during your stay"
+            },
+            {
+                "icon": "wifi",
+                "title": "Wi-Fi",
+                "detail": "In the main areas"
+            },
+            {
+                "icon": "receipt",
+                "title": "Taxes",
+                "detail": "15.5% VAT and the 2% tourism levy"
+            }
+        ],
+        "day_rhythm": [
+            [
+                "05:30",
+                "Tea or coffee brought to your veranda"
+            ],
+            [
+                "06:00",
+                "Out on foot or by vehicle, when the animals are moving"
+            ],
+            [
+                "10:30",
+                "Brunch, or a picnic breakfast in the bush"
+            ],
+            [
+                "12:00",
+                "The pool, a siesta or the Waterhole Hide"
+            ],
+            [
+                "15:30",
+                "Afternoon tea"
+            ],
+            [
+                "16:00",
+                "Afternoon drive, with sundowners"
+            ],
+            [
+                "19:30",
+                "Dinner, then a night drive if you like"
+            ]
+        ],
+        "experiences": [
+            {
+                "id": "drive",
+                "slots": [
+                    "morning",
+                    "afternoon"
+                ],
+                "title": "Game drives",
+                "detail": "In open vehicles across Zimbabwe’s largest national park, in search of lion, wild dog, cheetah and the great herds of elephant.",
+                "min_age": 0,
+                "duration": "3 to 4 hours",
+                "once_per_stay": false,
+                "photo": "http://127.0.0.1:8124/uploads/luxstays/the-hide/hide_drive.jpg"
+            },
+            {
+                "id": "walk",
+                "slots": [
+                    "morning"
+                ],
+                "title": "Walking safari",
+                "detail": "On foot with an armed, professional guide: tracks, termite cities, dung beetles and the toothbrush tree, and big game when it comes.",
+                "min_age": 0,
+                "duration": "3 hours",
+                "once_per_stay": false,
+                "photo": "http://127.0.0.1:8124/uploads/luxstays/the-hide/hide_walk.jpg"
+            },
+            {
+                "id": "waterhole",
+                "slots": [
+                    "morning",
+                    "afternoon",
+                    "evening"
+                ],
+                "title": "The Waterhole Hide",
+                "detail": "Down the steps from the deck, past the wine cellar and along a ten-metre tunnel to a window at the water’s edge. No guide needed.",
+                "min_age": 0,
+                "duration": "Any time",
+                "once_per_stay": false,
+                "photo": "http://127.0.0.1:8124/uploads/luxstays/the-hide/hide_waterhole.jpg"
+            },
+            {
+                "id": "night",
+                "slots": [
+                    "evening"
+                ],
+                "title": "Night drive",
+                "detail": "After dinner, with a spotlight: the nocturnal life you rarely see elsewhere, as the concession is private.",
+                "min_age": 0,
+                "duration": "1½ hours",
+                "once_per_stay": false,
+                "photo": "http://127.0.0.1:8124/uploads/luxstays/the-hide/hide_lions.jpg"
+            },
+            {
+                "id": "birding",
+                "slots": [
+                    "morning",
+                    "afternoon"
+                ],
+                "title": "Birding",
+                "detail": "More than 400 species are recorded in Hwange, from lilac-breasted rollers to raptors on the open vlei.",
+                "min_age": 0,
+                "duration": "2 to 3 hours",
+                "once_per_stay": false,
+                "photo": "http://127.0.0.1:8124/uploads/luxstays/the-hide/hide_birding.jpg"
+            },
+            {
+                "id": "doves",
+                "slots": [
+                    "evening"
+                ],
+                "title": "A night in The Dove’s Nest",
+                "detail": "A treehouse on the plain ten minutes from camp, for two: dinner and drinks on the lookout, an outdoor bath, a radio, and your guide back at dawn. Free with a stay of three nights or more.",
+                "min_age": 0,
+                "duration": "Overnight",
+                "once_per_stay": true,
+                "photo": "http://127.0.0.1:8124/uploads/luxstays/the-hide/hide_doves_bed.jpg"
+            }
+        ],
+        "extras": [
+            {
+                "id": "transfer",
+                "max": 1,
+                "icon": "transfer",
+                "unit": "per_person",
+                "price": 260,
+                "title": "Road transfer from Victoria Falls",
+                "detail": "Victoria Falls to Hwange Main Camp and back. The Hide collects you there.",
+                "photo": null
+            }
+        ],
+        "offers": [],
+        "good_to_know": [
+            [
+                "Rates",
+                "US$562, 662 or 910 an adult a night for the first four adults (green, mid, high); US$500, 600 or 850 for each adult after. Children US$252, 300 or 425; under 5 stay free. At least four paying adults."
+            ],
+            [
+                "Children",
+                "Welcome at every age: the house is yours alone."
+            ],
+            [
+                "Park and conservation fees",
+                "Paid on top: US$24 national park fees and US$20 conservation fund an adult a night; US$12 and US$10 a child aged 6 to 12. They can change without notice."
+            ],
+            [
+                "Getting there",
+                "Fly into Victoria Falls, then two and a half to three hours by road to Hwange Main Camp, where The Hide meets you for a game drive of a little over an hour into camp. Or a 35-minute light-aircraft flight to Umtshibi airfield, 40 minutes from camp."
+            ],
+            [
+                "Weather",
+                "May to August is dry, with warm days around 26°C and nights near 7°C. October is the hottest month, past 40°C. The rains run from late November into March, with the green season’s lower rates."
+            ]
+        ],
+        "levy_adult": 44,
+        "levy_child": 22,
+        "deposit": 200,
+        "min_nights": 2,
+        "min_child_age": 0,
+        "child_free_below": 5,
+        "child_half_to": 16,
+        "single_supplement": 0.25,
+        "check_in": "14:00",
+        "check_out": "10:00"
+    },
+    {
+        "id": "luxstay-165",
+        "hotel_id": 165,
+        "destination_id": 35,
+        "name": "The Dove’s Nest",
+        "place": "Hwange National Park",
+        "country": "Zimbabwe",
+        "place_photo": "http://127.0.0.1:8124/uploads/luxstays/the-hide/place_hwange.jpg",
+        "offered_by": "The Hide",
+        "style": "Treehouse sleep-out",
+        "tagline": "A treehouse on the plain, one night of your stay at The Hide",
+        "promise": "Three nights or more at The Hide, every meal, drink and activity, and one night of them in the treehouse, for two.",
+        "story_title": "A night with only the stars for company",
+        "story": "The Dove’s Nest is a treehouse in a great tree ten minutes from The Hide, looking over an open, tree-lined vlei and pan. It is The Hide’s gift to guests who stay three nights or more: one of those nights, for two, away from everything.\n\nAfter the afternoon game drive your guide brings you out, gives you a safety briefing and a radio, and leaves you to dinner and drinks on the lookout platform as the animals come to the pan. There is an outdoor bath and shower, and a canvas bedroom with gauze windows onto the night. At first light your guide collects you for breakfast back in camp. Your tent at The Hide stays yours throughout.",
+        "rhythm_title": "Your night in the treehouse",
+        "leisure": "Lookout platform, outdoor bath, private dinner",
+        "photos": [
+            "http://127.0.0.1:8124/uploads/luxstays/the-hide/hide_doves_bed.jpg",
+            "http://127.0.0.1:8124/uploads/luxstays/the-hide/hide_doves_tree.jpg",
+            "http://127.0.0.1:8124/uploads/luxstays/the-hide/hide_doves_deck.jpg",
+            "http://127.0.0.1:8124/uploads/luxstays/the-hide/hide_doves_room.jpg",
+            "http://127.0.0.1:8124/uploads/luxstays/the-hide/hide_doves_bath.jpg",
+            "http://127.0.0.1:8124/uploads/luxstays/the-hide/hide_doves_dinner.jpg"
+        ],
+        "seasons": [
+            {
+                "id": "peak",
+                "name": "High",
+                "green": false,
+                "ranges": [
+                    [
+                        6,
+                        1,
+                        10,
+                        31
+                    ]
+                ]
+            },
+            {
+                "id": "mid",
+                "name": "Mid",
+                "green": false,
+                "ranges": [
+                    [
+                        4,
+                        1,
+                        5,
+                        31
+                    ]
+                ]
+            },
+            {
+                "id": "green",
+                "name": "Green",
+                "green": true,
+                "ranges": [
+                    [
+                        11,
+                        1,
+                        3,
+                        31
+                    ]
+                ]
+            }
+        ],
+        "suites": [
+            {
+                "id": 267,
+                "name": "Deluxe Tent with a night in The Dove’s Nest",
+                "summary": "Your deluxe tent at The Hide for the whole stay, and one night of it in the treehouse. Three nights or more, for two.",
+                "photo": "http://127.0.0.1:8124/uploads/luxstays/the-hide/hide_doves_bed.jpg",
+                "photos": [
+                    "http://127.0.0.1:8124/uploads/luxstays/the-hide/hide_doves_tree.jpg",
+                    "http://127.0.0.1:8124/uploads/luxstays/the-hide/hide_doves_bath.jpg",
+                    "http://127.0.0.1:8124/uploads/luxstays/the-hide/hide_main_tent.jpg"
+                ],
+                "basis": "per_person",
+                "rates": {
+                    "mid": 595,
+                    "peak": 835,
+                    "green": 467
+                },
+                "child_rates": null,
+                "extra_adults": null,
+                "sleeps": 2,
+                "max_adults": 2,
+                "size": null,
+                "bed": "Double",
+                "units": null,
+                "features": [
+                    "One night in the treehouse, at no extra cost",
+                    "Private dinner and drinks on the lookout",
+                    "Outdoor bath and shower",
+                    "Canvas bedroom with gauze windows",
+                    "Radio to camp, and a dawn pick-up for breakfast"
+                ],
+                "privileges": [],
+                "amenities": [
+                    [
+                        "The treehouse",
+                        [
+                            "Lookout platform",
+                            "Canvas bedroom"
+                        ]
+                    ],
+                    [
+                        "Bathroom",
+                        [
+                            "Outdoor bath",
+                            "Outdoor shower"
+                        ]
+                    ],
+                    [
+                        "At The Hide",
+                        [
+                            "Your deluxe tent for the whole stay"
+                        ]
+                    ]
+                ]
+            }
+        ],
+        "included": [
+            {
+                "icon": "nights",
+                "title": "A night in The Dove’s Nest",
+                "detail": "With dinner and drinks on the lookout"
+            },
+            {
+                "icon": "restaurant",
+                "title": "All meals and snacks",
+                "detail": "Breakfast, lunch, afternoon tea, dinner and bush breakfasts"
+            },
+            {
+                "icon": "wine",
+                "title": "All drinks",
+                "detail": "Wines from the cellar, spirits, beers, teas and coffee"
+            },
+            {
+                "icon": "landscape",
+                "title": "All activities",
+                "detail": "Game drives, walks, night drives and birding, as many as you like"
+            },
+            {
+                "icon": "visibility",
+                "title": "The Waterhole Hide",
+                "detail": "An underground hide at eye level with the elephants"
+            },
+            {
+                "icon": "laundry",
+                "title": "Laundry",
+                "detail": "Washed and returned during your stay"
+            },
+            {
+                "icon": "wifi",
+                "title": "Wi-Fi",
+                "detail": "In the main areas"
+            },
+            {
+                "icon": "receipt",
+                "title": "Taxes",
+                "detail": "15.5% VAT and the 2% tourism levy"
+            }
+        ],
+        "day_rhythm": [
+            [
+                "16:00",
+                "Afternoon game drive"
+            ],
+            [
+                "18:00",
+                "To the treehouse: a briefing and a radio"
+            ],
+            [
+                "18:30",
+                "Sundowners on the lookout as the pan comes alive"
+            ],
+            [
+                "19:30",
+                "A private dinner, then the outdoor bath"
+            ],
+            [
+                "05:30",
+                "Your guide collects you at first light"
+            ],
+            [
+                "07:00",
+                "Breakfast back at The Hide"
+            ]
+        ],
+        "experiences": [
+            {
+                "id": "drive",
+                "slots": [
+                    "morning",
+                    "afternoon"
+                ],
+                "title": "Game drives",
+                "detail": "In open vehicles across Zimbabwe’s largest national park, in search of lion, wild dog, cheetah and the great herds of elephant.",
+                "min_age": 0,
+                "duration": "3 to 4 hours",
+                "once_per_stay": false,
+                "photo": "http://127.0.0.1:8124/uploads/luxstays/the-hide/hide_drive.jpg"
+            },
+            {
+                "id": "walk",
+                "slots": [
+                    "morning"
+                ],
+                "title": "Walking safari",
+                "detail": "On foot with an armed, professional guide: tracks, termite cities, dung beetles and the toothbrush tree, and big game when it comes.",
+                "min_age": 0,
+                "duration": "3 hours",
+                "once_per_stay": false,
+                "photo": "http://127.0.0.1:8124/uploads/luxstays/the-hide/hide_walk.jpg"
+            },
+            {
+                "id": "waterhole",
+                "slots": [
+                    "morning",
+                    "afternoon",
+                    "evening"
+                ],
+                "title": "The Waterhole Hide",
+                "detail": "Down the steps from the deck, past the wine cellar and along a ten-metre tunnel to a window at the water’s edge. No guide needed.",
+                "min_age": 0,
+                "duration": "Any time",
+                "once_per_stay": false,
+                "photo": "http://127.0.0.1:8124/uploads/luxstays/the-hide/hide_waterhole.jpg"
+            },
+            {
+                "id": "night",
+                "slots": [
+                    "evening"
+                ],
+                "title": "Night drive",
+                "detail": "After dinner, with a spotlight: the nocturnal life you rarely see elsewhere, as the concession is private.",
+                "min_age": 0,
+                "duration": "1½ hours",
+                "once_per_stay": false,
+                "photo": "http://127.0.0.1:8124/uploads/luxstays/the-hide/hide_lions.jpg"
+            },
+            {
+                "id": "birding",
+                "slots": [
+                    "morning",
+                    "afternoon"
+                ],
+                "title": "Birding",
+                "detail": "More than 400 species are recorded in Hwange, from lilac-breasted rollers to raptors on the open vlei.",
+                "min_age": 0,
+                "duration": "2 to 3 hours",
+                "once_per_stay": false,
+                "photo": "http://127.0.0.1:8124/uploads/luxstays/the-hide/hide_birding.jpg"
+            }
+        ],
+        "extras": [
+            {
+                "id": "transfer",
+                "max": 1,
+                "icon": "transfer",
+                "unit": "per_person",
+                "price": 260,
+                "title": "Road transfer from Victoria Falls",
+                "detail": "Victoria Falls to Hwange Main Camp and back, two or three guests. The Hide collects you there.",
+                "photo": null
+            }
+        ],
+        "offers": [],
+        "good_to_know": [
+            [
+                "How it works",
+                "The Dove’s Nest is free with a stay of three nights or more at The Hide: you pay for your deluxe tent only. There is one treehouse, so the night depends on availability; we book it with your stay."
+            ],
+            [
+                "Who it suits",
+                "Couples on honeymoon or an anniversary, and travellers alone. Two adults at most."
+            ],
+            [
+                "Park and conservation fees",
+                "Paid on top: US$24 national park fees and US$20 conservation fund an adult a night; US$12 and US$10 a child aged 6 to 12. They can change without notice."
+            ],
+            [
+                "Getting there",
+                "Fly into Victoria Falls, then two and a half to three hours by road to Hwange Main Camp, where The Hide meets you for a game drive of a little over an hour into camp. Or a 35-minute light-aircraft flight to Umtshibi airfield, 40 minutes from camp."
+            ],
+            [
+                "Weather",
+                "May to August is dry, with warm days around 26°C and nights near 7°C. October is the hottest month, past 40°C. The rains run from late November into March, with the green season’s lower rates."
+            ]
+        ],
+        "levy_adult": 44,
+        "levy_child": 22,
+        "deposit": 200,
+        "min_nights": 3,
+        "min_child_age": 0,
+        "child_free_below": 10,
+        "child_half_to": 12,
+        "single_supplement": 0.25,
+        "check_in": "14:00",
+        "check_out": "10:00"
+    }
+]

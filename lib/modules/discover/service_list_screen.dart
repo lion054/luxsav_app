@@ -8,6 +8,7 @@ import 'package:luxsav_companion/data/catalogue.dart';
 import 'package:luxsav_companion/language/app_localizations.dart';
 import 'package:luxsav_companion/modules/discover/discover_widgets.dart';
 import 'package:luxsav_companion/modules/discover/listing_card.dart';
+import 'package:luxsav_companion/modules/discover/transport_widgets.dart';
 import 'package:luxsav_companion/modules/discover/search_screen.dart';
 import 'package:luxsav_companion/widgets/adaptive_image.dart';
 import 'package:luxsav_companion/widgets/morph_app_bar.dart';
@@ -387,54 +388,53 @@ class _ServiceListScreenState extends State<ServiceListScreen> {
     );
   }
 
-  /// Transport grouped by how it gets the traveller around.
+  /// Transport grouped by how it gets the traveller around, under a
+  /// deep-green welcome that names what is on offer.
   List<Widget> _transport(List<ServiceItem> items, double pad, bool wide) {
-    final out = <Widget>[];
-    for (final mode in TransportMode.values) {
-      final group = [
-        for (final s in items)
-          if (s.transportMode == mode) s,
-      ];
-      if (group.isEmpty) continue;
+    final groups = [
+      for (final mode in TransportMode.values)
+        (
+          mode: mode,
+          items: [
+            for (final s in items)
+              if (s.transportMode == mode) s,
+          ],
+        ),
+    ].where((g) => g.items.isNotEmpty).toList();
+    final out = <Widget>[
+      SliverToBoxAdapter(
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(pad, 0, pad, 8),
+          child: TransportBand(
+            modes: [
+              for (final g in groups)
+                (
+                  icon: _modeIcon(g.mode),
+                  label: _modeLabel(g.mode),
+                  count: g.items.length,
+                ),
+            ],
+          ),
+        ),
+      ),
+    ];
+    for (final g in groups) {
       out
         ..add(
           SliverToBoxAdapter(
             child: Padding(
-              padding: EdgeInsets.fromLTRB(pad, out.isEmpty ? 0 : 18, pad, 12),
-              child: Row(
-                children: [
-                  Container(
-                    width: 34,
-                    height: 34,
-                    decoration: BoxDecoration(
-                      color: LuxColors.tint,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Icon(
-                      _modeIcon(mode),
-                      size: 19,
-                      color: LuxColors.green,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      _modeLabel(mode),
-                      style: TextStyles(context).heading(fontSize: 22),
-                    ),
-                  ),
-                  Text(
-                    '${group.length}',
-                    style: TextStyles(
-                      context,
-                    ).description().copyWith(fontSize: 13),
-                  ),
-                ],
+              padding: EdgeInsets.fromLTRB(pad, 22, pad, 12),
+              child: TransportGroupHeader(
+                icon: _modeIcon(g.mode),
+                title: _modeLabel(g.mode),
+                count: g.items.length,
               ),
             ),
           ),
         )
-        ..add(_grid(group, pad, wide, showDestination: _destinationId == null));
+        ..add(
+          _grid(g.items, pad, wide, showDestination: _destinationId == null),
+        );
     }
     return out;
   }

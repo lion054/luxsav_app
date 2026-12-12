@@ -151,7 +151,8 @@ class _HubCard extends StatelessWidget {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                const ColoredBox(color: Colors.black),
+                // LuxSav's deep green under the weather tint.
+                const ColoredBox(color: Color(0xFF14352A)),
                 if (background != null) background!,
                 const DecoratedBox(
                   decoration: BoxDecoration(

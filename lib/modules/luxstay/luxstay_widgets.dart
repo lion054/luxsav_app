@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:luxsav_companion/logic/controllers/currency_controller.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
@@ -16,7 +17,8 @@ const luxDeep = Color(0xFF14352A);
 /// A card sitting on [luxDeep]: a step back up, so it reads as raised.
 const luxDeepRaised = Color(0xFF1C4636);
 
-String usd(num v) => 'US\$${NumberFormat('#,##0').format(v.round())}';
+/// A price in the traveller's currency (LuxStays are priced in US dollars).
+String usd(num v) => CurrencyController.whole(v);
 
 /// "Fri 12 Feb – Mon 15 Feb 2027".
 String stayDates(DateTime from, DateTime to) =>
@@ -241,6 +243,7 @@ class LuxStayHeading extends StatelessWidget {
     this.subtitle,
     this.onDark = false,
     this.size = 28,
+    this.trailing,
   });
 
   final String eyebrow;
@@ -249,22 +252,32 @@ class LuxStayHeading extends StatelessWidget {
   final bool onDark;
   final double size;
 
+  /// Sits on the eyebrow's line, at the right: a "View all", say.
+  final Widget? trailing;
+
   @override
   Widget build(BuildContext context) {
     final b = context.brand;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          eyebrow.toUpperCase(),
-          style: TextStyle(
-            color: onDark ? LuxColors.gold : b.accentText,
-            fontSize: 11.5,
-            fontWeight: FontWeight.w600,
-            letterSpacing: 1.6,
-          ),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                eyebrow.toUpperCase(),
+                style: TextStyle(
+                  color: onDark ? LuxColors.gold : b.accentText,
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 1.6,
+                ),
+              ),
+            ),
+            if (trailing != null) ...[const SizedBox(width: 12), trailing!],
+          ],
         ),
-        const SizedBox(height: 6),
+        SizedBox(height: trailing == null ? 6 : 10),
         Semantics(
           header: true,
           child: Text(
@@ -1138,4 +1151,75 @@ class _RenderBleed extends RenderProxyBox {
   @override
   void applyPaintTransform(RenderBox child, Matrix4 transform) =>
       transform.translateByDouble(-_amount, 0, 0, 1);
+}
+
+/// "View all", in the brand's gold on deep green: a hairline pill with the
+/// count and an arrow, for the top right of a LuxStays band.
+class LuxViewAll extends StatelessWidget {
+  const LuxViewAll({super.key, required this.onTap, this.count});
+
+  final VoidCallback onTap;
+
+  /// How many there are to see; left out when there are only a few.
+  final int? count;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = count != null && count! > 3 ? 'View all $count' : 'View all';
+    return Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      child: Material(
+        color: Colors.transparent,
+        shape: const StadiumBorder(),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          splashColor: LuxColors.gold.withValues(alpha: 0.18),
+          highlightColor: LuxColors.gold.withValues(alpha: 0.08),
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 36),
+            padding: const EdgeInsets.fromLTRB(16, 7, 8, 7),
+            decoration: ShapeDecoration(
+              shape: StadiumBorder(
+                side: BorderSide(
+                  color: LuxColors.gold.withValues(alpha: 0.75),
+                  width: 0.9,
+                ),
+              ),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  label,
+                  style: const TextStyle(
+                    color: LuxColors.gold,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 0.3,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Container(
+                  width: 22,
+                  height: 22,
+                  decoration: const BoxDecoration(
+                    color: LuxColors.gold,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.arrow_forward_rounded,
+                    size: 14,
+                    color: luxDeep,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

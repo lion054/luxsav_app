@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:luxsav_companion/services/analytics_service.dart';
 import 'package:flutter/material.dart';
+import 'package:luxsav_companion/modules/discover/transport_widgets.dart';
 import 'package:luxsav_companion/widgets/pill_button.dart';
 import 'package:luxsav_companion/config/app_config.dart';
 import 'package:share_plus/share_plus.dart';
@@ -324,25 +325,13 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                   // Each opens in full (its photos, seats, day rate); "Hire
                   // this" goes straight to booking it, no trip needed.
                   for (final v in item.vehicles)
-                    if (v.photos.isNotEmpty)
-                      GestureDetector(
-                        onTap: () => _openVehicle(item, v),
-                        child: _vehicleCard(context, item, v),
-                      )
-                    else
-                      ChoiceCard(
-                        title: v.name,
-                        subtitle: [
-                          if (v.capacity != null)
-                            Loc.alized.n_seats(v.capacity!),
-                          if (v.details.isNotEmpty) v.details,
-                        ].join(' · '),
-                        price: Loc.alized.car_day_rate(
-                          ServiceLabels.money(item.price + v.extra),
-                        ),
-                        image: item.image,
-                        onTap: () => _openVehicle(item, v),
-                      ),
+                    VehicleShowcaseCard(
+                      vehicle: v,
+                      perDay: item.price + v.extra,
+                      fallbackImage: item.image,
+                      action: _hireable(item) ? 'View and hire' : 'View',
+                      onTap: () => _openVehicle(item, v),
+                    ),
                 ],
                 if (item.routes.isNotEmpty) ...[
                   const SizedBox(height: 26),
@@ -350,9 +339,10 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                     title: Loc.alized.route_fares,
                     padding: const EdgeInsets.only(bottom: 10),
                   ),
-                  // Each route is an option: tapping one books it.
+                  // Each route is a journey: tapping one books it.
                   for (final r in item.routes)
-                    InkWell(
+                    JourneyCard(
+                      route: r,
                       onTap: () => Get.to(
                         () => BookingScreen(
                           title: item.name,
@@ -361,20 +351,6 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                           item: item,
                           route: r,
                         ),
-                      ),
-                      child: _row(
-                        context,
-                        Icons.route_outlined,
-                        r.name,
-                        [
-                          Loc.alized.per_person_one_way,
-                          if (r.childPrice != null)
-                            Loc.alized.child_fare(
-                              ServiceLabels.money(r.childPrice!),
-                            ),
-                          if (r.note.isNotEmpty) r.note,
-                        ].join(' · '),
-                        ServiceLabels.money(r.price),
                       ),
                     ),
                 ],
@@ -938,105 +914,6 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
       ],
     ),
   );
-
-  /// A hire car as a photo card: its photo (tap for the gallery), what it is
-  /// and what it costs a day, the transport's day rate included.
-  Widget _vehicleCard(BuildContext context, ServiceItem item, Vehicle v) {
-    final perDay = item.price + v.extra;
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        color: AppTheme.backgroundColor,
-        borderRadius: BorderRadius.circular(LuxRadius.card),
-        border: AppTheme.hairlineBorder,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          GestureDetector(
-            onTap: () => Get.to(() => ImageViewerScreen(images: v.photos)),
-            child: Stack(
-              children: [
-                AdaptiveImage(v.photos.first, height: 180),
-                if (v.photos.length > 1)
-                  Positioned(
-                    right: 10,
-                    bottom: 10,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.black54,
-                        borderRadius: BorderRadius.circular(LuxRadius.small),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.photo_library_outlined,
-                            size: 14,
-                            color: Colors.white,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            '${v.photos.length}',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 12,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        v.name,
-                        style: TextStyles(context).regular().copyWith(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      if (v.details.isNotEmpty || v.capacity != null)
-                        Text(
-                          v.details.isNotEmpty
-                              ? v.details
-                              : Loc.alized.n_seats(v.capacity!),
-                          style: TextStyles(
-                            context,
-                          ).description().copyWith(fontSize: 12.5),
-                        ),
-                    ],
-                  ),
-                ),
-                Text(
-                  Loc.alized.car_day_rate(ServiceLabels.money(perDay)),
-                  style: TextStyles(context).regular().copyWith(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: AppTheme.primaryColor,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 
   Widget _row(
     BuildContext context,

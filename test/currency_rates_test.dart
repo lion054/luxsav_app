@@ -43,7 +43,11 @@ void main() {
     expect(asked.last.path, '/api/customer/rates');
     expect(asked.last.query, contains('ZAR'));
     expect(c.liveRates, isTrue);
-    expect(c.convert(100), 2000, reason: 'LuxSav\'s rate, not the built-in 18');
+    expect(
+      c.convert(100),
+      2000,
+      reason: 'LuxSav\'s rate, not the built-in one',
+    );
   });
 
   test(
@@ -57,7 +61,11 @@ void main() {
       );
       await c.refreshRates();
       expect(c.liveRates, isFalse);
-      expect(c.convert(100), 1800);
+      expect(
+        c.convert(100),
+        1854,
+        reason: 'the built-in rate, with the 3% markup',
+      );
     },
   );
 }

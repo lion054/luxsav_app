@@ -1,1738 +1,650 @@
 import 'package:flutter/material.dart';
 import 'package:luxsav_companion/modules/luxstay/luxstay_model.dart';
 
-/// Made-up lodges to design LuxStays around, laid out like the full-board
-/// contracts in hand (seasons, suites, child policy, levy, inclusions, extras,
-/// offers). Their names and prices are invented; each is marked as a preview
-/// and can't be booked. Real lodges come from the portal in phase 2.
+/// Design samples for tests and the screenshot harness, never shown to a
+/// traveller: the live lodges come from the portal (TheHideSeeder holds the
+/// same words and rates). The Hide, Hwange National Park, Zimbabwe, from
+/// thehide.com and The Hide's International Rack Rates 2026/2027.
 ///
-/// They are deliberately different kinds of place (a safari lodge, a desert
-/// resort, an island retreat, a wine estate, a mountain lodge), so the pages
-/// are designed for full board in general and not for one of them.
+/// Rates are per person per night in US dollars and include every meal and
+/// drink, laundry, Wi-Fi, all activities, 15.5% VAT and the 2% tourism levy.
+/// National park fees and the conservation fund are paid on top (the levy).
 class LuxStaySample {
   LuxStaySample._();
 
-  static const _p = 'assets/images/catalogue/';
+  static const _p = 'assets/images/luxstays/';
 
-  static const kalunda = LuxStay(
-    id: 'sample-kalunda',
-    sample: true,
-    name: 'Kalunda River Reserve',
-    place: 'Victoria Falls',
-    placePhoto: '${_p}dest_victoria_falls.jpg',
-    country: 'Zimbabwe',
-    style: 'Safari lodge',
-    offeredBy: 'LuxSav',
-    tagline: 'Sixteen suites on the Zambezi, 25 minutes from the Falls',
-    promise:
-        'Your suite, every meal, the house cellar, game drives, the river '
-        'and the Falls: chosen once, settled once.',
-    storyTitle: 'Where the river slows',
-    rhythmTitle: 'The rhythm of the reserve',
-    leisure: 'Pool, spa, your deck',
-    story:
-        'A private reserve on a quiet stretch of the Zambezi. Mornings begin '
-        'with coffee on your deck as elephants cross the river, days unfold '
-        'between game drives, the pool and long lunches, and evenings end '
-        'with a sundowner on the water and dinner under the stars. Every '
-        'meal, every drink from the house cellar and every activity on the '
-        'reserve is part of your stay.',
-    photos: [
-      '${_p}stay_4_palm_river_lodge.jpg',
-      '${_p}activity_8_sundowner_cruise_upper_zambezi.jpg',
-      '${_p}stay_74_skydeck.jpg',
-      '${_p}activity_9_elephant_encounter.jpg',
-      '${_p}day_trip_16_hwange_national_park_full_day_safari.jpg',
-    ],
-    seasons: [
-      StaySeason('peak', 'Peak', [(7, 1, 8, 31)]),
-      StaySeason('high', 'High', [
-        (4, 1, 6, 30),
-        (9, 1, 9, 30),
-        (12, 16, 1, 7),
-      ]),
-      StaySeason('mid', 'Mid', [
-        (10, 1, 11, 30),
-        (12, 1, 12, 15),
-        (1, 8, 3, 31),
-      ], green: true),
-    ],
-    levyAdult: 50,
-    levyChild: 20,
-    suites: [
-      Suite(
-        id: 'river',
-        name: 'River Suite',
-        summary:
-            'Open-plan, on stilts over the riverbank, with a plunge pool and '
-            'an outdoor shower.',
-        photo: '${_p}stay_74_skydeck.jpg',
-        photos: [
-          '${_p}stay_2_victoria_falls_safari_lodge.jpg',
-          '${_p}activity_8_sundowner_cruise_upper_zambezi.jpg',
-        ],
-        basis: RateBasis.perPerson,
-        rates: {'peak': 1850, 'high': 1650, 'mid': 1250},
-        sleeps: 3,
-        maxAdults: 2,
-        size: '120 m²',
-        bed: 'King or twin',
-        units: 16,
-        features: [
-          'Private plunge pool',
-          'River-facing deck',
-          'Indoor and outdoor shower',
-          'Air-conditioning',
-          'Stocked mini-bar',
-        ],
-        amenities: [
-          ('Sleep', ['King or twin beds', 'Mosquito netting', 'Ceiling fan']),
-          (
-            'Bathroom',
-            ['Freestanding bath', 'Twin basins', 'Robes and slippers'],
-          ),
-          ('Outdoors', ['Day bed on the deck', 'Outdoor dining table']),
-          ('Comforts', ['Coffee machine', 'Wi-Fi', 'In-room safe']),
-        ],
-      ),
-      Suite(
-        id: 'family',
-        name: 'River Family Suite',
-        summary:
-            'A River Suite with an adjoining children’s room, both en suite, '
-            'and your own safari vehicle for the stay.',
-        photo: '${_p}stay_4_palm_river_lodge.jpg',
-        photos: [
-          '${_p}stay_3_lokuthula_lodge.jpg',
-          '${_p}activity_9_elephant_encounter.jpg',
-        ],
-        basis: RateBasis.perUnit,
-        rates: {'peak': 6900, 'high': 6200, 'mid': 4600},
-        sleeps: 4,
-        maxAdults: 2,
-        size: '190 m²',
-        bed: 'King + two twins',
-        units: 2,
-        features: [
-          'Two en-suite bedrooms',
-          'Private plunge pool',
-          'Children’s welcome pack',
-          'Baby-sitting on request',
-        ],
-        amenities: [
-          ('Sleep', ['King bed', 'Two twin beds', 'Cots on request']),
-          (
-            'Bathroom',
-            ['Two bathrooms', 'Bath and shower', 'Children’s robes'],
-          ),
-          ('Outdoors', ['Fenced deck', 'Shaded sala']),
-          ('Comforts', ['Games and books', 'Wi-Fi', 'Stocked mini-bar']),
-        ],
-        privileges: ['Private 4×4 safari vehicle', 'One private boat cruise'],
-      ),
-      Suite(
-        id: 'villa',
-        name: 'The River House',
-        summary:
-            'Four en-suite bedrooms, a private pool and your own host and '
-            'chef. The reserve’s most private address.',
-        photo: '${_p}stay_73_pamushana_cottage.jpg',
-        photos: [
-          '${_p}stay_5_victoria_falls_hotel.jpg',
-          '${_p}stay_7_gerties_lodge.jpg',
-        ],
-        basis: RateBasis.perUnit,
-        rates: {'peak': 13200, 'high': 11800, 'mid': 8500},
-        sleeps: 8,
-        maxAdults: 8,
-        size: '640 m²',
-        bed: 'Four bedrooms',
-        units: 1,
-        features: [
-          'Four en-suite bedrooms',
-          'Private pool and boma',
-          'Dedicated host and chef',
-          'Private dining anywhere on the reserve',
-        ],
-        amenities: [
-          ('Sleep', ['Four king or twin rooms', 'Air-conditioning']),
-          ('Living', ['Sitting room and library', 'Dining room', 'Fire pit']),
-          ('Outdoors', ['Private pool', 'Boma', 'River lawn']),
-          ('Service', ['Host', 'Chef', 'Daily housekeeping']),
-        ],
-        privileges: [
-          'Private 4×4 safari vehicle',
-          'Private transfers',
-          'Private Tour of the Falls',
-          'One private boat cruise',
-        ],
-      ),
-    ],
-    included: [
-      Inclusion(
-        Icons.restaurant_outlined,
-        'All meals',
-        'Breakfast, lunch, high tea and dinner',
-      ),
-      Inclusion(
-        Icons.wine_bar_outlined,
-        'House drinks',
-        'Wines, spirits, beers and soft drinks',
-      ),
-      Inclusion(
-        Icons.landscape_outlined,
-        'Safari activities',
-        'Game drives, walks and birding',
-      ),
-      Inclusion(
-        Icons.sailing_outlined,
-        'River cruise',
-        'A sunrise or sunset cruise on the Zambezi',
-      ),
-      Inclusion(
-        Icons.water_outlined,
-        'Tour of the Falls',
-        'Guided, park fees included',
-      ),
-      Inclusion(
-        Icons.airport_shuttle_outlined,
-        'Transfers',
-        'From Victoria Falls airport, town and borders',
-      ),
-      Inclusion(
-        Icons.local_laundry_service_outlined,
-        'Laundry',
-        'Returned the same day',
-      ),
-      Inclusion(
-        Icons.health_and_safety_outlined,
-        'Evacuation cover',
-        'Emergency medical evacuation',
-      ),
-    ],
-    dayRhythm: [
-      ('05:45', 'Coffee and rusks on your deck'),
-      ('06:15', 'Morning game drive or walk'),
-      ('10:30', 'Brunch on the river terrace'),
-      ('12:00', 'Pool, spa or a siesta'),
-      ('15:30', 'High tea'),
-      ('16:00', 'Afternoon drive or river cruise'),
-      ('19:30', 'Dinner under the stars'),
-    ],
-    experiences: [
-      StayExperience(
-        id: 'drive_am',
-        title: 'Morning game drive',
-        detail:
-            'Out at first light, when lions and wild dog are most active. '
-            'Coffee stop in the bush.',
-        photo: '${_p}day_trip_16_hwange_national_park_full_day_safari.jpg',
-        slots: {DaySlot.morning},
-        duration: '4 hours',
-      ),
-      StayExperience(
-        id: 'walk',
-        title: 'Guided bush walk',
-        detail:
-            'On foot with an armed guide: tracks, trees and the small things '
-            'you miss from a vehicle.',
-        photo: '${_p}activity_3_tour_of_victoria_falls_walking_tour.jpg',
-        slots: {DaySlot.morning},
-        duration: '3 hours',
-        minAge: 16,
-      ),
-      StayExperience(
-        id: 'falls',
-        title: 'Tour of the Falls',
-        detail:
-            'A guided walk along the rainforest paths. Park fees included, '
-            'once per guest.',
-        photo: '${_p}activity_2_helicopter_flight_over_victoria_falls.jpg',
-        slots: {DaySlot.morning, DaySlot.afternoon},
-        duration: '3 hours',
-        oncePerStay: true,
-      ),
-      StayExperience(
-        id: 'fishing',
-        title: 'Fishing on the Zambezi',
-        detail: 'Catch-and-release for tigerfish and bream. Rods supplied.',
-        photo: '${_p}day_trip_15_fishing_trip.jpg',
-        slots: {DaySlot.morning, DaySlot.afternoon},
-        duration: '3 hours',
-      ),
-      StayExperience(
-        id: 'drive_pm',
-        title: 'Afternoon game drive',
-        detail:
-            'Into the evening, with a sundowner stop and a spotlight on the '
-            'way home.',
-        photo: '${_p}activity_9_elephant_encounter.jpg',
-        slots: {DaySlot.afternoon},
-        duration: '3½ hours',
-      ),
-      StayExperience(
-        id: 'cruise',
-        title: 'Sunset river cruise',
-        detail:
-            'Drinks and canapés on the water as the sun goes down. One per '
-            'stay; more when there is space.',
-        photo: '${_p}activity_8_sundowner_cruise_upper_zambezi.jpg',
-        slots: {DaySlot.afternoon},
-        duration: '2½ hours',
-        oncePerStay: true,
-      ),
-      StayExperience(
-        id: 'boma',
-        title: 'Boma dinner by the fire',
-        detail: 'Drums, a fire and a feast under the stars.',
-        photo: '${_p}stay_4_palm_river_lodge.jpg',
-        slots: {DaySlot.evening},
-        duration: 'Evening',
-      ),
-      StayExperience(
-        id: 'stars',
-        title: 'Stargazing on the deck',
-        detail: 'A guide, a telescope and the southern sky.',
-        photo: '${_p}activity_8_sundowner_cruise_upper_zambezi.jpg',
-        slots: {DaySlot.evening},
-        duration: '1 hour',
-      ),
-    ],
-    extras: [
-      StayExtra(
-        id: 'vehicle',
-        title: 'Private safari vehicle',
-        detail:
-            'Your own guide and 4×4 for every night, with one private cruise.',
-        price: 650,
-        unit: ExtraUnit.perNight,
-        icon: Icons.directions_car_filled_outlined,
-        photo: '${_p}day_trip_16_hwange_national_park_full_day_safari.jpg',
-      ),
-      StayExtra(
-        id: 'boat',
-        title: 'Private boat cruise',
-        detail: 'The boat to yourselves, at sunrise or sunset.',
-        price: 380,
-        unit: ExtraUnit.perBooking,
-        icon: Icons.sailing_outlined,
-        photo: '${_p}activity_8_sundowner_cruise_upper_zambezi.jpg',
-        maxCount: 4,
-      ),
-      StayExtra(
-        id: 'heli',
-        title: 'Helicopter arrival over the Falls',
-        detail:
-            'From the airport to the lodge by helicopter, over the Falls. '
-            'Up to four guests.',
-        price: 4200,
-        unit: ExtraUnit.perBooking,
-        icon: Icons.flight_outlined,
-        photo: '${_p}activity_2_helicopter_flight_over_victoria_falls.jpg',
-      ),
-      StayExtra(
-        id: 'angels',
-        title: 'Flight of Angels',
-        detail:
-            'Swap the walking tour for a private tour and a helicopter '
-            'flip over the Falls.',
-        price: 460,
-        unit: ExtraUnit.perPerson,
-        icon: Icons.flight_takeoff_outlined,
-      ),
-      StayExtra(
-        id: 'spa',
-        title: 'Riverside massage',
-        detail: 'Sixty minutes in the treatment sala above the river.',
-        price: 140,
-        unit: ExtraUnit.perPerson,
-        icon: Icons.spa_outlined,
-        maxCount: 3,
-      ),
-      StayExtra(
-        id: 'dinner',
-        title: 'Private bush dinner',
-        detail:
-            'A table for you alone, lanterns, a chef and the house '
-            'champagne.',
-        price: 220,
-        unit: ExtraUnit.perPerson,
-        icon: Icons.local_bar_outlined,
-      ),
-    ],
-    offers: [
-      StayOffer(
-        id: 's3p2',
-        title: 'Stay 3, pay 2',
-        detail: 'In the green season: every third night is on us.',
-        kind: OfferKind.payLess,
-        stay: 3,
-        pay: 2,
-        greenOnly: true,
-      ),
-      StayOffer(
-        id: 's4p3',
-        title: 'Stay 4, pay 3',
-        detail: 'Outside peak season: the fourth night is on us.',
-        kind: OfferKind.payLess,
-        stay: 4,
-        pay: 3,
-        notPeak: true,
-      ),
-      StayOffer(
-        id: 's7p5',
-        title: 'Stay 7, pay 5',
-        detail: 'A week outside peak season, two nights on us.',
-        kind: OfferKind.payLess,
-        stay: 7,
-        pay: 5,
-        notPeak: true,
-      ),
-      StayOffer(
-        id: 'honeymoon',
-        title: 'Honeymoon',
-        detail:
-            'Within six months of your wedding, one of you stays at half the '
-            'rate. Two nights or more.',
-        kind: OfferKind.honeymoon,
-      ),
-    ],
-    goodToKnow: [
-      (
-        'Children',
-        'Welcome at every age. Under 6 stay free with their parents; 6 to '
-            '16 pay half. Walks are for 16 and over.',
-      ),
-      (
-        'Single travellers',
-        'A 50% supplement applies when one person has a River Suite.',
-      ),
-      (
-        'Conservation contribution',
-        'US\$50 an adult and US\$20 a child a night, paid on top. It funds '
-            'the reserve’s anti-poaching and research.',
-      ),
-      ('Minimum stay', 'Two nights.'),
-      (
-        'Not included',
-        'Spa, premium wines and champagne, gratuities, and activities in '
-            'Victoria Falls town.',
-      ),
-    ],
+  /// The Hide's seasons: high June to October, mid April and May, green
+  /// November to March.
+  static const _seasons = [
+    StaySeason('peak', 'High', [(6, 1, 10, 31)]),
+    StaySeason('mid', 'Mid', [(4, 1, 5, 31)]),
+    StaySeason('green', 'Green', [(11, 1, 3, 31)], green: true),
+  ];
+
+  /// US$24 national park fees and US$20 conservation fund an adult a night;
+  /// US$12 and US$10 a child.
+  static const _levyAdult = 44.0;
+  static const _levyChild = 22.0;
+
+  static const _included = [
+    Inclusion(
+      Icons.restaurant_outlined,
+      'All meals and snacks',
+      'Breakfast, lunch, afternoon tea, dinner and bush breakfasts',
+    ),
+    Inclusion(
+      Icons.wine_bar_outlined,
+      'All drinks',
+      'Wines from the cellar, spirits, beers, teas and coffee',
+    ),
+    Inclusion(
+      Icons.landscape_outlined,
+      'All activities',
+      'Game drives, walks, night drives and birding, as many as you like',
+    ),
+    Inclusion(
+      Icons.visibility_outlined,
+      'The Waterhole Hide',
+      'An underground hide at eye level with the elephants',
+    ),
+    Inclusion(
+      Icons.local_laundry_service_outlined,
+      'Laundry',
+      'Washed and returned during your stay',
+    ),
+    Inclusion(Icons.wifi, 'Wi-Fi', 'In the main areas'),
+    Inclusion(
+      Icons.receipt_long_outlined,
+      'Taxes',
+      '15.5% VAT and the 2% tourism levy',
+    ),
+  ];
+
+  static const _rhythm = [
+    ('05:30', 'Tea or coffee brought to your veranda'),
+    ('06:00', 'Out on foot or by vehicle, when the animals are moving'),
+    ('10:30', 'Brunch, or a picnic breakfast in the bush'),
+    ('12:00', 'The pool, a siesta or the Waterhole Hide'),
+    ('15:30', 'Afternoon tea'),
+    ('16:00', 'Afternoon drive, with sundowners'),
+    ('19:30', 'Dinner, then a night drive if you like'),
+  ];
+
+  static const _drive = StayExperience(
+    id: 'drive',
+    title: 'Game drives',
+    detail:
+        'In open vehicles across Zimbabwe’s largest national park, in '
+        'search of lion, wild dog, cheetah and the great herds of elephant.',
+    photo: '${_p}hide_drive.jpg',
+    slots: {DaySlot.morning, DaySlot.afternoon},
+    duration: '3 to 4 hours',
   );
 
-  static const rimal = LuxStay(
-    id: 'sample-rimal',
+  static const _walk = StayExperience(
+    id: 'walk',
+    title: 'Walking safari',
+    detail:
+        'On foot with an armed, professional guide: tracks, termite '
+        'cities, dung beetles and the toothbrush tree, and big game when '
+        'it comes.',
+    photo: '${_p}hide_walk.jpg',
+    slots: {DaySlot.morning},
+    duration: '3 hours',
+  );
+
+  static const _waterhole = StayExperience(
+    id: 'waterhole',
+    title: 'The Waterhole Hide',
+    detail:
+        'Down the steps from the deck, past the wine cellar and along a '
+        'ten-metre tunnel to a window at the water’s edge. No guide needed.',
+    photo: '${_p}hide_waterhole.jpg',
+    slots: {DaySlot.morning, DaySlot.afternoon, DaySlot.evening},
+    duration: 'Any time',
+  );
+
+  static const _birding = StayExperience(
+    id: 'birding',
+    title: 'Birding',
+    detail:
+        'More than 400 species are recorded in Hwange, from lilac-breasted '
+        'rollers to raptors on the open vlei.',
+    photo: '${_p}hide_birding.jpg',
+    slots: {DaySlot.morning, DaySlot.afternoon},
+    duration: '2 to 3 hours',
+  );
+
+  static const _nightDrive = StayExperience(
+    id: 'night',
+    title: 'Night drive',
+    detail:
+        'After dinner, with a spotlight: the nocturnal life you rarely see '
+        'elsewhere, as the concession is private.',
+    photo: '${_p}hide_lions.jpg',
+    slots: {DaySlot.evening},
+    duration: '1½ hours',
+  );
+
+  static const _dovesNest = StayExperience(
+    id: 'doves',
+    title: 'A night in The Dove’s Nest',
+    detail:
+        'A treehouse on the plain ten minutes from camp, for two: dinner '
+        'and drinks on the lookout, an outdoor bath, a radio, and your '
+        'guide back at dawn. Free with a stay of three nights or more.',
+    photo: '${_p}hide_doves_bed.jpg',
+    slots: {DaySlot.evening},
+    duration: 'Overnight',
+    oncePerStay: true,
+  );
+
+  static const _goodToKnowShared = [
+    (
+      'Park and conservation fees',
+      'Paid on top: US\$24 national park fees and US\$20 conservation fund '
+          'an adult a night; US\$12 and US\$10 a child aged 6 to 12. They '
+          'can change without notice.',
+    ),
+    (
+      'Getting there',
+      'Fly into Victoria Falls, then two and a half to three hours by road '
+          'to Hwange Main Camp, where The Hide meets you for a game drive of '
+          'a little over an hour into camp. Or a 35-minute light-aircraft '
+          'flight to Umtshibi airfield, 40 minutes from camp.',
+    ),
+    (
+      'Weather',
+      'May to August is dry, with warm days around 26°C and nights near '
+          '7°C. October is the hottest month, past 40°C. The rains run from '
+          'late November into March, with the green season’s lower rates.',
+    ),
+  ];
+
+  static const mainCamp = LuxStay(
+    id: 'the-hide-main-camp',
+    name: 'The Hide',
+    place: 'Hwange National Park',
+    placePhoto: '${_p}place_hwange.jpg',
+    country: 'Zimbabwe',
+    style: 'Tented safari camp',
+    offeredBy: 'The Hide',
     sample: true,
-    name: 'Rimal Dunes Retreat',
-    place: 'Dubai',
-    placePhoto: '${_p}dest_dubai.jpg',
-    country: 'United Arab Emirates',
-    style: 'Desert resort',
-    offeredBy: 'LuxSav',
-    tagline: 'Forty tented villas in a dune reserve, 50 minutes from Downtown',
+    deposit: 200,
+    tagline: 'Ten tents on a private concession, facing the waterhole',
     promise:
-        'Your villa, every meal, the house cellar and the desert at dawn '
-        'and dusk: chosen once, settled once.',
-    storyTitle: 'Where the city gives way to sand',
-    rhythmTitle: 'The rhythm of the desert',
-    leisure: 'Your pool, the spa, a book in the shade',
-    deposit: 300,
+        'Your tent, every meal and drink, and as many drives and walks as '
+        'you like: one price, chosen once.',
+    storyTitle: 'Where the elephants come to drink',
+    rhythmTitle: 'Shaped around you',
+    leisure: 'The Waterhole Hide, plunge pool, fire pit',
     story:
-        'A low camp of tented villas inside a protected dune reserve, close '
-        'enough to see the skyline at night and far enough to hear nothing. '
-        'Days are shaped by the heat: out on the sand at first light, in the '
-        'shade or the water through the middle of the day, and back among '
-        'the dunes as they turn gold. Every meal, every drink from the house '
-        'cellar and every activity in the reserve is part of your stay.',
+        'The Hide stands on a private five-square-kilometre concession on '
+        'the eastern edge of Hwange National Park, and its waterhole is the '
+        'only permanent water for a long way around. Elephant, giraffe, '
+        'zebra, kudu and waterbuck come down to it all day; lion come in '
+        'from time to time, and wild dog have made kills in full view of '
+        'camp. Long voted Zimbabwe’s best tented safari camp, it is still '
+        'family owned.\n\n'
+        'Coffee arrives at your veranda with the first hornbills. Days are '
+        'yours to shape: a walk at dawn, a drive after breakfast, the pool '
+        'at noon, and after dinner a drive by spotlight. Under the deck, a '
+        'tunnel past the wine cellar leads to a hide at the water’s edge, '
+        'so the elephants are never far away.',
     photos: [
-      '${_p}day_trip_122_dubai_desert_safari.jpg',
-      '${_p}activity_126_the_view_at_the_palm_jumeirah_dubai.jpg',
-      '${_p}dest_dubai.jpg',
-      '${_p}activity_117_burj_khalifa_ticket.jpg',
+      '${_p}hide_main_deck.jpg',
+      '${_p}hide_main_hero.jpg',
+      '${_p}hide_main_firepit.jpg',
+      '${_p}hide_main_tent.jpg',
+      '${_p}hide_main_pool.jpg',
+      '${_p}hide_main_dining.jpg',
+      '${_p}hide_main_lounge.jpg',
     ],
-    seasons: [
-      StaySeason('peak', 'Peak', [(12, 15, 1, 7)]),
-      StaySeason('high', 'High', [(10, 1, 12, 14), (1, 8, 4, 30)]),
-      StaySeason('mid', 'Summer', [(5, 1, 9, 30)], green: true),
-    ],
-    levyAdult: 25,
-    levyChild: 10,
+    seasons: _seasons,
+    levyAdult: _levyAdult,
+    levyChild: _levyChild,
     suites: [
       Suite(
-        id: 'dune',
-        name: 'Dune Pool Villa',
+        id: 'deluxe',
+        name: 'Deluxe Tent',
         summary:
-            'A tented villa facing open dunes, with a temperature-controlled '
-            'pool and a deck for breakfast.',
-        photo: '${_p}day_trip_122_dubai_desert_safari.jpg',
-        photos: ['${_p}activity_126_the_view_at_the_palm_jumeirah_dubai.jpg'],
+            'A spacious tent with a private veranda over the waterhole, '
+            'twin or double beds, and an indoor or outdoor bath.',
+        photo: '${_p}hide_main_tent.jpg',
+        photos: ['${_p}hide_main_firepit.jpg', '${_p}hide_main_deck.jpg'],
         basis: RateBasis.perPerson,
-        rates: {'peak': 1450, 'high': 1150, 'mid': 780},
-        sleeps: 3,
-        maxAdults: 2,
-        size: '95 m²',
-        bed: 'King or twin',
-        units: 34,
+        rates: {'peak': 835, 'mid': 595, 'green': 467},
+        sleeps: 2,
+        bed: 'Twin or double',
         features: [
-          'Private temperature-controlled pool',
-          'Dune-facing deck',
-          'Walk-in rain shower',
-          'Air-conditioning',
-          'Stocked mini-bar',
+          'Private veranda with waterhole views',
+          'Indoor and outdoor bath or shower',
+          'Morning tea or coffee to your tent',
+          'Fan-cooled in summer, hot water bottles in winter',
         ],
         amenities: [
-          ('Sleep', ['King or twin beds', 'Blackout blinds', 'Pillow menu']),
-          ('Bathroom', ['Freestanding bath', 'Twin basins', 'Robes']),
-          ('Outdoors', ['Shaded day bed', 'Telescope on request']),
-          ('Comforts', ['Coffee machine', 'Wi-Fi', 'In-room safe']),
+          ('Sleep', ['Twin or double beds', 'Warm blankets in winter']),
+          ('Bathroom', ['Bath and shower, inside or out']),
+          ('Outdoors', ['Private veranda', 'Waterhole views']),
+        ],
+      ),
+      Suite(
+        id: 'honeymoon',
+        name: 'Honeymoon Deluxe Tent',
+        summary:
+            'The deluxe tent for two, with an outdoor bath and the waterhole '
+            'in front of you.',
+        photo: '${_p}hide_main_firepit.jpg',
+        photos: ['${_p}hide_doves_bath.jpg', '${_p}hide_main_deck.jpg'],
+        basis: RateBasis.perPerson,
+        rates: {'peak': 835, 'mid': 595, 'green': 467},
+        sleeps: 2,
+        bed: 'Double',
+        features: [
+          'Outdoor bath',
+          'Private veranda with waterhole views',
+          'A night in The Dove’s Nest with three nights or more',
         ],
       ),
       Suite(
         id: 'family',
-        name: 'Two-Bedroom Family Villa',
+        name: 'Family Deluxe Tent',
         summary:
-            'Two bedrooms either side of a shared sitting room, a larger '
-            'pool and a ranger for the children.',
-        photo: '${_p}dest_dubai.jpg',
-        photos: ['${_p}day_trip_122_dubai_desert_safari.jpg'],
-        basis: RateBasis.perUnit,
-        rates: {'peak': 5200, 'high': 4300, 'mid': 2900},
-        sleeps: 5,
-        maxAdults: 4,
-        size: '210 m²',
-        bed: 'King + two twins',
-        units: 5,
+            'A larger deluxe tent for two adults and two children aged 10 '
+            'or over.',
+        photo: '${_p}hide_main_deck.jpg',
+        photos: ['${_p}hide_main_pool.jpg'],
+        basis: RateBasis.perPerson,
+        rates: {'peak': 835, 'mid': 595, 'green': 467},
+        sleeps: 4,
+        maxAdults: 2,
+        bed: 'Double and two singles',
         features: [
-          'Two en-suite bedrooms',
-          'Private pool',
-          'Junior ranger programme',
-          'Baby-sitting on request',
-        ],
-        amenities: [
-          ('Sleep', ['King bed', 'Two twin beds', 'Cot or extra bed']),
-          ('Living', ['Sitting room', 'Dining table for six']),
-          ('Outdoors', ['Fenced pool deck', 'Fire bowl']),
-          ('Comforts', ['Games and films', 'Wi-Fi', 'Stocked mini-bar']),
-        ],
-        privileges: ['Private 4×4 and guide for one drive a day'],
-      ),
-      Suite(
-        id: 'residence',
-        name: 'The Majlis Residence',
-        summary:
-            'Three bedrooms around a courtyard, a 20-metre pool and a host '
-            'and chef of your own.',
-        photo: '${_p}activity_116_qasr_al_watan_abu_dhabi.jpg',
-        photos: ['${_p}activity_126_the_view_at_the_palm_jumeirah_dubai.jpg'],
-        basis: RateBasis.perUnit,
-        rates: {'peak': 9800, 'high': 8200, 'mid': 5600},
-        sleeps: 6,
-        maxAdults: 6,
-        size: '520 m²',
-        bed: 'Three bedrooms',
-        units: 1,
-        features: [
-          'Three en-suite bedrooms',
-          'Private 20-metre pool',
-          'Dedicated host and chef',
-          'Private majlis and dining tent',
-        ],
-        amenities: [
-          ('Sleep', ['Three king or twin rooms', 'Air-conditioning']),
-          ('Living', ['Majlis', 'Dining tent', 'Courtyard']),
-          ('Outdoors', ['Pool', 'Fire pit', 'Dune terrace']),
-          ('Service', ['Host', 'Chef', 'Daily housekeeping']),
-        ],
-        privileges: [
-          'Private 4×4 and guide',
-          'Private transfers',
-          'One private dune dinner',
+          'Room for two children aged 10 and over',
+          'Private veranda with waterhole views',
         ],
       ),
     ],
-    included: [
-      Inclusion(
-        Icons.restaurant_outlined,
-        'All meals',
-        'Breakfast, lunch, afternoon tea and dinner',
-      ),
-      Inclusion(
-        Icons.wine_bar_outlined,
-        'House drinks',
-        'Wines, spirits, mocktails and soft drinks',
-      ),
-      Inclusion(
-        Icons.terrain_outlined,
-        'Desert drives',
-        'Dune drives at sunrise and sunset',
-      ),
-      Inclusion(
-        Icons.pets_outlined,
-        'Falconry',
-        'A falcon display and wildlife walks',
-      ),
-      Inclusion(
-        Icons.hiking_outlined,
-        'Camel trek',
-        'A guided trek through the reserve',
-      ),
-      Inclusion(
-        Icons.spa_outlined,
-        'Spa access',
-        'Hammam, steam room and lap pool',
-      ),
-      Inclusion(
-        Icons.airport_shuttle_outlined,
-        'Transfers',
-        'From Dubai airport and city hotels',
-      ),
-      Inclusion(
-        Icons.local_laundry_service_outlined,
-        'Laundry',
-        'Returned the same day',
-      ),
-    ],
-    dayRhythm: [
-      ('05:30', 'Coffee and dates on your deck'),
-      ('06:00', 'Sunrise dune drive or walk'),
-      ('09:00', 'Breakfast in the dune tent'),
-      ('11:00', 'Pool, hammam or a siesta'),
-      ('16:00', 'Afternoon tea'),
-      ('16:45', 'Falconry, camels or the dunes at sunset'),
-      ('20:00', 'Dinner under the stars'),
-    ],
-    experiences: [
-      StayExperience(
-        id: 'dunes_am',
-        title: 'Sunrise dune drive',
-        detail:
-            'Out before the heat with a ranger, to find oryx and gazelle in '
-            'the first light.',
-        photo: '${_p}day_trip_122_dubai_desert_safari.jpg',
-        slots: {DaySlot.morning},
-        duration: '2½ hours',
-      ),
-      StayExperience(
-        id: 'falcon',
-        title: 'Falconry at first light',
-        detail: 'A falconer flies his birds; you may fly one too.',
-        photo: '${_p}activity_126_the_view_at_the_palm_jumeirah_dubai.jpg',
-        slots: {DaySlot.morning, DaySlot.afternoon},
-        duration: '1½ hours',
-      ),
-      StayExperience(
-        id: 'camel',
-        title: 'Camel trek at sunset',
-        detail:
-            'Through the dunes to a carpet, a fire and a cold drink as the '
-            'sun goes. One per stay; more when there is space.',
-        photo: '${_p}day_trip_122_dubai_desert_safari.jpg',
-        slots: {DaySlot.afternoon},
-        duration: '2 hours',
-        minAge: 6,
-        oncePerStay: true,
-      ),
-      StayExperience(
-        id: 'dunes_pm',
-        title: 'Sunset dune drive',
-        detail: 'The dunes as they turn gold, with a sundowner stop.',
-        photo: '${_p}activity_126_the_view_at_the_palm_jumeirah_dubai.jpg',
-        slots: {DaySlot.afternoon},
-        duration: '2½ hours',
-      ),
-      StayExperience(
-        id: 'dinner',
-        title: 'Dinner in the dunes',
-        detail: 'Lanterns, a grill and a table set in the sand.',
-        photo: '${_p}dest_dubai.jpg',
-        slots: {DaySlot.evening},
-        duration: 'Evening',
-      ),
-      StayExperience(
-        id: 'stars',
-        title: 'Stargazing with an astronomer',
-        detail: 'A telescope, a rug and the desert sky.',
-        photo: '${_p}activity_117_burj_khalifa_ticket.jpg',
-        slots: {DaySlot.evening},
-        duration: '1 hour',
-      ),
-    ],
+    included: _included,
+    dayRhythm: _rhythm,
+    experiences: [_drive, _walk, _waterhole, _birding, _nightDrive, _dovesNest],
     extras: [
       StayExtra(
         id: 'vehicle',
-        title: 'Private 4×4 and guide',
-        detail: 'Your own ranger and vehicle, every night of the stay.',
-        price: 520,
+        title: 'Private vehicle and guide',
+        detail: 'Your own vehicle and guide for every activity, a night.',
+        price: 460,
         unit: ExtraUnit.perNight,
         icon: Icons.directions_car_filled_outlined,
-        photo: '${_p}day_trip_122_dubai_desert_safari.jpg',
+        photo: '${_p}hide_drive.jpg',
       ),
       StayExtra(
-        id: 'balloon',
-        title: 'Hot-air balloon at sunrise',
-        detail: 'An hour over the dunes, with breakfast on landing.',
-        price: 380,
-        unit: ExtraUnit.perPerson,
-        icon: Icons.air_outlined,
-      ),
-      StayExtra(
-        id: 'city',
-        title: 'A day in the city, with a driver',
-        detail: 'Downtown and the Burj Khalifa, with tickets to the top.',
-        price: 450,
-        unit: ExtraUnit.perBooking,
-        icon: Icons.location_city_outlined,
-        photo: '${_p}activity_117_burj_khalifa_ticket.jpg',
-      ),
-      StayExtra(
-        id: 'spa',
-        title: 'Hammam ritual',
-        detail: 'Ninety minutes: scrub, steam and massage.',
-        price: 190,
-        unit: ExtraUnit.perPerson,
-        icon: Icons.spa_outlined,
-        maxCount: 3,
-      ),
-      StayExtra(
-        id: 'private_dinner',
-        title: 'Private dune dinner',
-        detail: 'A dune to yourselves, a chef and the house champagne.',
+        id: 'transfer',
+        title: 'Road transfer from Victoria Falls',
+        detail:
+            'Victoria Falls to Hwange Main Camp and back, two or three '
+            'guests. The Hide collects you there.',
         price: 260,
         unit: ExtraUnit.perPerson,
-        icon: Icons.local_bar_outlined,
+        icon: Icons.airport_shuttle_outlined,
       ),
     ],
-    offers: [
-      StayOffer(
-        id: 's3p2',
-        title: 'Stay 3, pay 2',
-        detail: 'In summer: every third night is on us.',
-        kind: OfferKind.payLess,
-        stay: 3,
-        pay: 2,
-        greenOnly: true,
-      ),
-      StayOffer(
-        id: 's4p3',
-        title: 'Stay 4, pay 3',
-        detail: 'Outside peak season: the fourth night is on us.',
-        kind: OfferKind.payLess,
-        stay: 4,
-        pay: 3,
-        notPeak: true,
-      ),
-      StayOffer(
-        id: 'honeymoon',
-        title: 'Honeymoon',
-        detail:
-            'Within six months of your wedding, one of you stays at half the '
-            'rate. Two nights or more.',
-        kind: OfferKind.honeymoon,
-      ),
-    ],
+    offers: [],
     goodToKnow: [
       (
         'Children',
-        'Welcome at every age. Under 6 stay free with their parents; 6 to '
-            '16 pay half. Camel treks are for 6 and over.',
+        'Children 10 and over are welcome in the main camp: 10 to 12 pay '
+            'half the adult rate sharing with adults, and from 13 the full '
+            'rate. Families with younger children stay at Tom’s Little Hide '
+            'or The Private Hide.',
       ),
       (
-        'Single travellers',
-        'A 50% supplement applies when one person has a Dune Pool Villa.',
+        'Travelling alone',
+        'A 25% single supplement in the high season. In the green and mid '
+            'seasons the first single room is free, then 25%.',
       ),
       (
-        'Conservation contribution',
-        'US\$25 an adult and US\$10 a child a night, paid on top. It funds '
-            'the reserve’s wildlife and dune restoration.',
+        'The Dove’s Nest',
+        'A free night in the treehouse for two, with a stay of three nights '
+            'or more. Book it ahead: there is one.',
       ),
-      ('Minimum stay', 'Two nights.'),
-      (
-        'Not included',
-        'Spa treatments, premium wines and champagne, gratuities, and '
-            'outings in the city.',
-      ),
+      ..._goodToKnowShared,
     ],
   );
 
-  static const pwani = LuxStay(
-    id: 'sample-pwani',
+  static const tomsLittleHide = LuxStay(
+    id: 'toms-little-hide',
+    name: 'Tom’s Little Hide',
+    place: 'Hwange National Park',
+    placePhoto: '${_p}place_hwange.jpg',
+    country: 'Zimbabwe',
+    style: 'Exclusive safari house',
+    offeredBy: 'The Hide',
     sample: true,
-    name: 'Pwani Reef Retreat',
-    place: 'Zanzibar',
-    placePhoto: '${_p}dest_zanzibar.jpg',
-    country: 'Tanzania',
-    style: 'Island retreat',
-    offeredBy: 'LuxSav',
-    tagline: 'Twelve beach villas on a quiet lagoon on the east coast',
+    deposit: 200,
+    tagline: 'A safari house for one family, with its own guide and pool',
     promise:
-        'Your villa, every meal, the house cellar, the reef and the dhow at '
-        'sunset: chosen once, settled once.',
-    storyTitle: 'Where the tide sets the day',
-    rhythmTitle: 'The rhythm of the lagoon',
-    leisure: 'The beach, a hammock, your plunge pool',
-    deposit: 250,
+        'The whole house, your own guide and vehicle, every meal and drink '
+        'and every activity, for your family alone.',
+    storyTitle: 'A house of your own in the wild',
+    rhythmTitle: 'Your family’s day, on your time',
+    leisure: 'Splash pool, fire pit, waterhole views',
     story:
-        'Twelve thatched villas on a white beach inside the reef. The tide '
-        'goes out half a mile and comes back turquoise, and the day follows '
-        'it: the reef and the sandbank while the water is in, the village, '
-        'the spice farms and long lunches while it is out. Every meal, '
-        'every drink from the house cellar and every activity on the water '
-        'is part of your stay.',
+        'Built as a tribute to Tom Preston, Tom’s Little Hide is a '
+        'safari house just along from The Hide, and only ever booked by '
+        'one party at a time. Four en-suite rooms open onto a central '
+        'dining room, a veranda, a splash pool and a fire pit, all looking '
+        'out over the waterhole.\n\n'
+        'Children of every age are welcome. Your own guide and vehicle go '
+        'where you want, when you want, and the house keeps your hours: '
+        'a night drive for the children to find bushbabies and the stars, '
+        'and a quiet drink for the grown-ups when they set out with the '
+        'guides.',
     photos: [
-      '${_p}dest_zanzibar.jpg',
-      '${_p}activity_75_chumbe_island_coral_park.jpg',
-      '${_p}activity_74_sunset_dhow_cruise.jpg',
-      '${_p}day_trip_113_scuba_diving_with_orpheus_dive.jpg',
-      '${_p}activity_72_spice_tour.jpg',
+      '${_p}hide_toms_pool.jpg',
+      '${_p}hide_toms_firepit.jpg',
+      '${_p}hide_toms_bedroom.jpg',
+      '${_p}hide_toms_dining.jpg',
+      '${_p}hide_toms_lounge.jpg',
+      '${_p}hide_toms_bath.jpg',
     ],
-    seasons: [
-      StaySeason('peak', 'Peak', [(7, 1, 8, 31), (12, 20, 1, 5)]),
-      StaySeason('high', 'High', [
-        (6, 1, 6, 30),
-        (9, 1, 10, 31),
-        (1, 6, 2, 29),
-      ]),
-      StaySeason('mid', 'Green', [(3, 1, 5, 31), (11, 1, 12, 19)], green: true),
-    ],
-    levyAdult: 15,
-    levyChild: 5,
+    seasons: _seasons,
+    levyAdult: _levyAdult,
+    levyChild: _levyChild,
     suites: [
-      Suite(
-        id: 'beach',
-        name: 'Beach Villa',
-        summary:
-            'Steps from the sand, under thatch, with a plunge pool and an '
-            'outdoor shower in a walled garden.',
-        photo: '${_p}dest_zanzibar.jpg',
-        photos: ['${_p}activity_74_sunset_dhow_cruise.jpg'],
-        basis: RateBasis.perPerson,
-        rates: {'peak': 980, 'high': 820, 'mid': 560},
-        sleeps: 3,
-        maxAdults: 2,
-        size: '110 m²',
-        bed: 'King or twin',
-        units: 9,
-        features: [
-          'Private plunge pool',
-          'Direct beach access',
-          'Outdoor shower garden',
-          'Air-conditioning',
-          'Stocked mini-bar',
-        ],
-        amenities: [
-          ('Sleep', ['King or twin beds', 'Mosquito netting', 'Ceiling fan']),
-          ('Bathroom', ['Stone bath', 'Twin basins', 'Kikoi robes']),
-          ('Outdoors', ['Beach loungers', 'Hammock', 'Dining terrace']),
-          ('Comforts', ['Coffee machine', 'Wi-Fi', 'In-room safe']),
-        ],
-      ),
-      Suite(
-        id: 'family',
-        name: 'Lagoon Family Villa',
-        summary:
-            'Two bedrooms and a shaded sitting room around a larger pool, '
-            'with a nanny on call.',
-        photo: '${_p}activity_75_chumbe_island_coral_park.jpg',
-        photos: ['${_p}dest_zanzibar.jpg'],
-        basis: RateBasis.perUnit,
-        rates: {'peak': 3600, 'high': 3000, 'mid': 2100},
-        sleeps: 5,
-        maxAdults: 4,
-        size: '220 m²',
-        bed: 'King + two twins',
-        units: 2,
-        features: [
-          'Two en-suite bedrooms',
-          'Private pool',
-          'Children’s snorkel kit',
-          'Baby-sitting on request',
-        ],
-        amenities: [
-          ('Sleep', ['King bed', 'Two twin beds', 'Cot or extra bed']),
-          ('Living', ['Open sitting room', 'Dining table for six']),
-          ('Outdoors', ['Fenced pool', 'Beach sala']),
-          ('Comforts', ['Games and books', 'Wi-Fi', 'Stocked mini-bar']),
-        ],
-        privileges: ['One private dhow cruise'],
-      ),
       Suite(
         id: 'house',
-        name: 'The Dhow House',
+        name: 'The whole house',
         summary:
-            'Four bedrooms on their own stretch of beach, with a boat, a '
-            'skipper, a host and a chef.',
-        photo: '${_p}activity_77_zanzibar_palace_museum.jpg',
-        photos: ['${_p}activity_74_sunset_dhow_cruise.jpg'],
-        basis: RateBasis.perUnit,
-        rates: {'peak': 6800, 'high': 5600, 'mid': 3900},
-        sleeps: 8,
-        maxAdults: 8,
-        size: '580 m²',
-        bed: 'Four bedrooms',
-        units: 1,
-        features: [
-          'Four en-suite bedrooms',
-          'Private pool and beach',
-          'Dedicated host and chef',
-          'Your own dhow and skipper',
+            'Four en-suite rooms for up to six adults and four children, or '
+            'eight adults. Booked by one party only.',
+        photo: '${_p}hide_toms_pool.jpg',
+        photos: [
+          '${_p}hide_toms_bedroom.jpg',
+          '${_p}hide_toms_twin.jpg',
+          '${_p}hide_toms_bath.jpg',
         ],
-        amenities: [
-          ('Sleep', ['Four king or twin rooms', 'Air-conditioning']),
-          ('Living', ['Sitting room', 'Rooftop terrace', 'Dining room']),
-          ('Outdoors', ['Pool', 'Beach sala', 'Fire pit']),
-          ('Service', ['Host', 'Chef', 'Daily housekeeping']),
-        ],
-        privileges: [
-          'Private dhow and skipper',
-          'Private transfers',
-          'One private sandbank picnic',
-        ],
-      ),
-    ],
-    included: [
-      Inclusion(
-        Icons.restaurant_outlined,
-        'All meals',
-        'Breakfast, lunch, tea and dinner',
-      ),
-      Inclusion(
-        Icons.wine_bar_outlined,
-        'House drinks',
-        'Wines, spirits, beers and soft drinks',
-      ),
-      Inclusion(
-        Icons.scuba_diving_outlined,
-        'Reef and lagoon',
-        'Snorkelling, kayaks and paddle boards',
-      ),
-      Inclusion(
-        Icons.sailing_outlined,
-        'Dhow cruise',
-        'A sunset cruise under sail',
-      ),
-      Inclusion(Icons.eco_outlined, 'Spice farm', 'A guided visit and tasting'),
-      Inclusion(
-        Icons.soup_kitchen_outlined,
-        'Cooking class',
-        'Swahili dishes with the chef',
-      ),
-      Inclusion(
-        Icons.airport_shuttle_outlined,
-        'Transfers',
-        'From Zanzibar airport and the ferry',
-      ),
-      Inclusion(
-        Icons.local_laundry_service_outlined,
-        'Laundry',
-        'Returned the same day',
-      ),
-    ],
-    dayRhythm: [
-      ('06:30', 'Coffee on the beach as the dhows go out'),
-      ('07:30', 'Snorkel the reef or walk the tide'),
-      ('09:30', 'Breakfast under the palms'),
-      ('12:30', 'Lunch, then the pool or a hammock'),
-      ('15:30', 'Spice farm, village or cooking class'),
-      ('17:30', 'Sunset from a dhow'),
-      ('19:30', 'Dinner on the sand'),
-    ],
-    experiences: [
-      StayExperience(
-        id: 'snorkel',
-        title: 'Snorkel the reef',
-        detail: 'By boat to the coral gardens, with a marine guide.',
-        photo: '${_p}day_trip_113_scuba_diving_with_orpheus_dive.jpg',
-        slots: {DaySlot.morning},
-        duration: '2½ hours',
-        minAge: 6,
-      ),
-      StayExperience(
-        id: 'sandbank',
-        title: 'Sandbank picnic',
-        detail:
-            'A sandbank that appears at low tide, a parasol and lunch from '
-            'the grill. Once per stay.',
-        photo: '${_p}activity_75_chumbe_island_coral_park.jpg',
-        slots: {DaySlot.morning},
-        duration: '4 hours',
-        oncePerStay: true,
-      ),
-      StayExperience(
-        id: 'spice',
-        title: 'Spice farm visit',
-        detail: 'Clove, vanilla and nutmeg on the tree, and a tasting.',
-        photo: '${_p}activity_72_spice_tour.jpg',
-        slots: {DaySlot.morning, DaySlot.afternoon},
-        duration: '3 hours',
-        oncePerStay: true,
-      ),
-      StayExperience(
-        id: 'cooking',
-        title: 'Swahili cooking class',
-        detail: 'Coconut curry and chapati with the chef, then eat it.',
-        photo: '${_p}activity_79_zanzibari_cooking_class.jpg',
-        slots: {DaySlot.morning, DaySlot.afternoon},
-        duration: '2 hours',
-      ),
-      StayExperience(
-        id: 'dhow',
-        title: 'Sunset dhow cruise',
-        detail:
-            'Under sail along the reef with a drink in hand. One per stay; '
-            'more when there is space.',
-        photo: '${_p}activity_74_sunset_dhow_cruise.jpg',
-        slots: {DaySlot.afternoon},
-        duration: '2 hours',
-        oncePerStay: true,
-      ),
-      StayExperience(
-        id: 'barbecue',
-        title: 'Seafood barbecue on the beach',
-        detail: 'The day’s catch over coals, lanterns in the sand.',
-        photo: '${_p}activity_73_forodhani_night_market.jpg',
-        slots: {DaySlot.evening},
-        duration: 'Evening',
-      ),
-      StayExperience(
-        id: 'taarab',
-        title: 'Taarab music evening',
-        detail: 'Zanzibar’s own music, played on the terrace.',
-        photo: '${_p}activity_77_zanzibar_palace_museum.jpg',
-        slots: {DaySlot.evening},
-        duration: '1½ hours',
-      ),
-    ],
-    extras: [
-      StayExtra(
-        id: 'dhow',
-        title: 'Private dhow',
-        detail: 'The dhow to yourselves, at sunrise or sunset.',
-        price: 320,
-        unit: ExtraUnit.perBooking,
-        icon: Icons.sailing_outlined,
-        photo: '${_p}activity_74_sunset_dhow_cruise.jpg',
-        maxCount: 3,
-      ),
-      StayExtra(
-        id: 'fishing',
-        title: 'Deep-sea fishing charter',
-        detail: 'A half day beyond the reef for up to four.',
-        price: 780,
-        unit: ExtraUnit.perBooking,
-        icon: Icons.phishing_outlined,
-        photo: '${_p}day_trip_88_deep_sea_fishing.jpg',
-      ),
-      StayExtra(
-        id: 'dive',
-        title: 'Two-tank scuba dive',
-        detail: 'With a dive master; equipment supplied.',
-        price: 160,
-        unit: ExtraUnit.perPerson,
-        icon: Icons.scuba_diving_outlined,
-      ),
-      StayExtra(
-        id: 'stonetown',
-        title: 'Stone Town, privately guided',
-        detail: 'The old town, the market and lunch on a rooftop.',
-        price: 95,
-        unit: ExtraUnit.perPerson,
-        icon: Icons.account_balance_outlined,
-        photo: '${_p}activity_77_zanzibar_palace_museum.jpg',
-      ),
-      StayExtra(
-        id: 'spa',
-        title: 'Beach massage',
-        detail: 'Sixty minutes in the sala above the tide line.',
-        price: 110,
-        unit: ExtraUnit.perPerson,
-        icon: Icons.spa_outlined,
-        maxCount: 3,
-      ),
-    ],
-    offers: [
-      StayOffer(
-        id: 's3p2',
-        title: 'Stay 3, pay 2',
-        detail: 'In the green season: every third night is on us.',
-        kind: OfferKind.payLess,
-        stay: 3,
-        pay: 2,
-        greenOnly: true,
-      ),
-      StayOffer(
-        id: 's7p5',
-        title: 'Stay 7, pay 5',
-        detail: 'A week outside peak season, two nights on us.',
-        kind: OfferKind.payLess,
-        stay: 7,
-        pay: 5,
-        notPeak: true,
-      ),
-      StayOffer(
-        id: 'honeymoon',
-        title: 'Honeymoon',
-        detail:
-            'Within six months of your wedding, one of you stays at half the '
-            'rate. Two nights or more.',
-        kind: OfferKind.honeymoon,
-      ),
-    ],
-    goodToKnow: [
-      (
-        'Children',
-        'Welcome at every age. Under 6 stay free with their parents; 6 to '
-            '16 pay half. Snorkelling trips are for 6 and over.',
-      ),
-      (
-        'Single travellers',
-        'A 50% supplement applies when one person has a Beach Villa.',
-      ),
-      (
-        'Conservation contribution',
-        'US\$15 an adult and US\$5 a child a night, paid on top. It funds '
-            'the lagoon’s reef and turtle projects.',
-      ),
-      ('Minimum stay', 'Three nights.'),
-      (
-        'Not included',
-        'Diving, spa, premium wines and champagne, gratuities, and outings '
-            'to Stone Town.',
-      ),
-    ],
-    minNights: 3,
-  );
-
-  static const silverkloof = LuxStay(
-    id: 'sample-silverkloof',
-    sample: true,
-    name: 'Silverkloof Wine Estate',
-    place: 'Cape Town',
-    placePhoto: '${_p}dest_capetown.jpg',
-    country: 'South Africa',
-    style: 'Wine estate',
-    offeredBy: 'LuxSav',
-    tagline: 'Ten vineyard suites in the winelands, 45 minutes from the city',
-    promise:
-        'Your suite, every meal, the estate’s own cellar and a day on the '
-        'peninsula: chosen once, settled once.',
-    storyTitle: 'Where the valley narrows',
-    rhythmTitle: 'The rhythm of the estate',
-    leisure: 'The pool, the library, a walk in the vines',
-    deposit: 200,
-    story:
-        'A working wine farm under the mountains, with ten suites in the '
-        'old farm buildings. Mornings are for the vines and the peninsula, '
-        'afternoons for the cellar and the pool, and dinner is four '
-        'courses from the kitchen garden with the wines made a hundred '
-        'metres away. Every meal, every estate wine and every activity on '
-        'the farm is part of your stay.',
-    photos: [
-      '${_p}day_trip_62_cape_winelands_full_day_tour.jpg',
-      '${_p}dest_capetown.jpg',
-      '${_p}activity_59_table_mountain_aerial_cableway.jpg',
-      '${_p}day_trip_58_full_day_cape_peninsula_tour.jpg',
-      '${_p}activity_56_signal_hill_sunset_tour.jpg',
-    ],
-    seasons: [
-      StaySeason('peak', 'Peak', [(12, 15, 1, 15)]),
-      StaySeason('high', 'High', [(10, 1, 12, 14), (1, 16, 4, 30)]),
-      StaySeason('mid', 'Winter', [(5, 1, 9, 30)], green: true),
-    ],
-    levyAdult: 0,
-    levyChild: 0,
-    suites: [
-      Suite(
-        id: 'vineyard',
-        name: 'Vineyard Suite',
-        summary:
-            'In the old cellar building, with a fireplace and a terrace '
-            'that opens straight onto the vines.',
-        photo: '${_p}day_trip_62_cape_winelands_full_day_tour.jpg',
-        photos: ['${_p}activity_56_signal_hill_sunset_tour.jpg'],
         basis: RateBasis.perPerson,
-        rates: {'peak': 720, 'high': 590, 'mid': 420},
-        sleeps: 3,
-        maxAdults: 2,
-        size: '70 m²',
-        bed: 'King or twin',
-        units: 7,
-        features: [
-          'Wood-burning fireplace',
-          'Vineyard terrace',
-          'Bath with a mountain view',
-          'Under-floor heating',
-          'Estate wines in the room',
-        ],
-        amenities: [
-          ('Sleep', ['King or twin beds', 'Percale linen', 'Electric blanket']),
-          ('Bathroom', ['Bath and rain shower', 'Twin basins', 'Robes']),
-          ('Outdoors', ['Terrace with loungers', 'Picnic rug']),
-          ('Comforts', ['Coffee machine', 'Wi-Fi', 'In-room safe']),
-        ],
-      ),
-      Suite(
-        id: 'cottage',
-        name: 'Orchard Cottage',
-        summary:
-            'A two-bedroom cottage in the orchard, with a kitchen, a garden '
-            'and its own plunge pool.',
-        photo: '${_p}activity_55_township_cultural_tour.jpg',
-        photos: ['${_p}day_trip_62_cape_winelands_full_day_tour.jpg'],
-        basis: RateBasis.perUnit,
-        rates: {'peak': 2600, 'high': 2100, 'mid': 1500},
-        sleeps: 4,
-        maxAdults: 4,
-        size: '140 m²',
-        bed: 'King + two twins',
-        units: 2,
-        features: [
-          'Two en-suite bedrooms',
-          'Private plunge pool',
-          'Kitchen and fireplace',
-          'Baby-sitting on request',
-        ],
-        amenities: [
-          ('Sleep', ['King bed', 'Two twin beds', 'Cot on request']),
-          ('Living', ['Sitting room', 'Kitchen', 'Fireplace']),
-          ('Outdoors', ['Walled garden', 'Plunge pool', 'Braai']),
-          ('Comforts', ['Games and books', 'Wi-Fi', 'Estate wines']),
-        ],
-      ),
-      Suite(
-        id: 'manor',
-        name: 'The Manor House',
-        summary:
-            'The farm’s original homestead: four bedrooms, a cellar of its '
-            'own and a host and chef.',
-        photo: '${_p}dest_capetown.jpg',
-        photos: ['${_p}activity_59_table_mountain_aerial_cableway.jpg'],
-        basis: RateBasis.perUnit,
-        rates: {'peak': 5400, 'high': 4500, 'mid': 3200},
-        sleeps: 8,
+        rates: {'peak': 910, 'mid': 662, 'green': 562},
+        sleeps: 10,
         maxAdults: 8,
-        size: '460 m²',
-        bed: 'Four bedrooms',
+        bed: 'Four rooms, double or twin',
         units: 1,
         features: [
-          'Four en-suite bedrooms',
-          'Private pool and garden',
-          'Dedicated host and chef',
-          'Private cellar and tasting room',
+          'Four en-suite, mosquito-proofed rooms',
+          'Central dining room and veranda',
+          'Splash pool and fire pit',
+          'Waterhole views',
         ],
         amenities: [
-          ('Sleep', ['Four king or twin rooms', 'Under-floor heating']),
-          ('Living', ['Drawing room', 'Library', 'Dining room']),
-          ('Outdoors', ['Pool', 'Rose garden', 'Fire pit']),
-          ('Service', ['Host', 'Chef', 'Daily housekeeping']),
+          ('Sleep', ['Double or twin rooms', 'Fans in summer']),
+          ('Living', ['Dining room', 'Veranda', 'Fire pit']),
+          ('Outdoors', ['Splash pool', 'Waterhole views']),
         ],
-        privileges: [
-          'Private driver for the peninsula day',
-          'Private transfers',
-          'One private cellar dinner',
-        ],
+        privileges: ['Private guide and vehicle', 'Private dining and drinks'],
       ),
     ],
     included: [
       Inclusion(
-        Icons.restaurant_outlined,
-        'All meals',
-        'Farm breakfast, lunch, tea and a four-course dinner',
+        Icons.directions_car_filled_outlined,
+        'Private guide and vehicle',
+        'For every activity, on your own timetable',
       ),
-      Inclusion(
-        Icons.wine_bar_outlined,
-        'Estate wines',
-        'The estate’s wines, spirits and soft drinks',
-      ),
-      Inclusion(
-        Icons.liquor_outlined,
-        'Cellar tastings',
-        'With the winemaker, as often as you like',
-      ),
-      Inclusion(
-        Icons.directions_bike_outlined,
-        'Bikes and walks',
-        'E-bikes and guided walks in the vines',
-      ),
-      Inclusion(
-        Icons.map_outlined,
-        'Peninsula day',
-        'A guided day to Cape Point, once per stay',
-      ),
-      Inclusion(
-        Icons.pool_outlined,
-        'Pool and sauna',
-        'Heated pool, sauna and gym',
-      ),
-      Inclusion(
-        Icons.airport_shuttle_outlined,
-        'Transfers',
-        'From Cape Town airport and the city',
-      ),
-      Inclusion(
-        Icons.local_laundry_service_outlined,
-        'Laundry',
-        'Returned the same day',
-      ),
+      ..._included,
     ],
-    dayRhythm: [
-      ('07:30', 'Coffee on your terrace'),
-      ('08:00', 'A walk or ride through the vines'),
-      ('09:30', 'Farm breakfast'),
-      ('11:00', 'Cellar tasting with the winemaker'),
-      ('13:00', 'Lunch from the kitchen garden'),
-      ('15:00', 'The pool, or a picnic on the hill'),
-      ('19:30', 'Four courses and the estate’s wines'),
-    ],
-    experiences: [
-      StayExperience(
-        id: 'walk',
-        title: 'Vineyard walk with the winemaker',
-        detail: 'Through the blocks before the heat, tasting as you go.',
-        photo: '${_p}day_trip_62_cape_winelands_full_day_tour.jpg',
-        slots: {DaySlot.morning},
-        duration: '2 hours',
-      ),
-      StayExperience(
-        id: 'peninsula',
-        title: 'Cape Peninsula day',
-        detail:
-            'Chapman’s Peak, Cape Point and the penguins, with a guide and '
-            'lunch. Once per stay.',
-        photo: '${_p}day_trip_58_full_day_cape_peninsula_tour.jpg',
-        slots: {DaySlot.morning},
-        duration: 'Full day',
-        oncePerStay: true,
-      ),
-      StayExperience(
-        id: 'table',
-        title: 'Table Mountain by cableway',
-        detail: 'A morning on the mountain, tickets and driver included.',
-        photo: '${_p}activity_59_table_mountain_aerial_cableway.jpg',
-        slots: {DaySlot.morning},
-        duration: '4 hours',
-        oncePerStay: true,
-      ),
-      StayExperience(
-        id: 'cellar',
-        title: 'Cellar tour and tasting',
-        detail: 'From the press to the barrel room, then six wines.',
-        photo: '${_p}day_trip_62_cape_winelands_full_day_tour.jpg',
-        slots: {DaySlot.morning, DaySlot.afternoon},
-        duration: '1½ hours',
-        minAge: 18,
-      ),
-      StayExperience(
-        id: 'picnic',
-        title: 'Sunset picnic on the hill',
-        detail: 'A hamper, a rug and the valley turning gold.',
-        photo: '${_p}activity_56_signal_hill_sunset_tour.jpg',
-        slots: {DaySlot.afternoon},
-        duration: '2 hours',
-      ),
-      StayExperience(
-        id: 'chef',
-        title: 'Chef’s table',
-        detail: 'Six courses at the kitchen pass, each with its wine.',
-        photo: '${_p}activity_73_forodhani_night_market.jpg',
-        slots: {DaySlot.evening},
-        duration: 'Evening',
-        minAge: 12,
-      ),
-      StayExperience(
-        id: 'fireside',
-        title: 'Fireside tasting',
-        detail: 'Older vintages from the library cellar, by the fire.',
-        photo: '${_p}dest_capetown.jpg',
-        slots: {DaySlot.evening},
-        duration: '1 hour',
-        minAge: 18,
-      ),
-    ],
+    dayRhythm: _rhythm,
+    experiences: [_drive, _walk, _waterhole, _nightDrive, _birding, _dovesNest],
     extras: [
       StayExtra(
-        id: 'heli',
-        title: 'Helicopter over the peninsula',
-        detail: 'Forty minutes from the estate to Cape Point and back.',
-        price: 340,
-        unit: ExtraUnit.perPerson,
-        icon: Icons.flight_outlined,
-        photo:
-            '${_p}activity_51_helicopter_tour_over_cape_town_and_robben_island.jpg',
-      ),
-      StayExtra(
-        id: 'driver',
-        title: 'Private driver for a day',
-        detail: 'To the other estates, the coast or the city.',
-        price: 380,
-        unit: ExtraUnit.perBooking,
-        icon: Icons.directions_car_filled_outlined,
-        maxCount: 3,
-      ),
-      StayExtra(
-        id: 'safari',
-        title: 'A day on safari',
-        detail: 'A private reserve two hours away, with lunch.',
-        price: 290,
-        unit: ExtraUnit.perPerson,
-        icon: Icons.landscape_outlined,
-        photo: '${_p}day_trip_52_full_day_safari_tour_from_cape_town.jpg',
-      ),
-      StayExtra(
-        id: 'spa',
-        title: 'Vinotherapy massage',
-        detail: 'Seventy-five minutes in the garden treatment room.',
-        price: 120,
-        unit: ExtraUnit.perPerson,
-        icon: Icons.spa_outlined,
-        maxCount: 3,
-      ),
-      StayExtra(
-        id: 'cellar_dinner',
-        title: 'Private cellar dinner',
-        detail: 'A table among the barrels and the winemaker’s reserve.',
-        price: 180,
-        unit: ExtraUnit.perPerson,
-        icon: Icons.local_bar_outlined,
-      ),
-    ],
-    offers: [
-      StayOffer(
-        id: 's3p2',
-        title: 'Stay 3, pay 2',
-        detail: 'In winter: every third night is on us.',
-        kind: OfferKind.payLess,
-        stay: 3,
-        pay: 2,
-        greenOnly: true,
-      ),
-      StayOffer(
-        id: 's4p3',
-        title: 'Stay 4, pay 3',
-        detail: 'Outside peak season: the fourth night is on us.',
-        kind: OfferKind.payLess,
-        stay: 4,
-        pay: 3,
-        notPeak: true,
-      ),
-      StayOffer(
-        id: 'honeymoon',
-        title: 'Honeymoon',
+        id: 'transfer',
+        title: 'Road transfer from Victoria Falls',
         detail:
-            'Within six months of your wedding, one of you stays at half the '
-            'rate. Two nights or more.',
-        kind: OfferKind.honeymoon,
+            'Victoria Falls to Hwange Main Camp and back. The Hide collects '
+            'you there.',
+        price: 260,
+        unit: ExtraUnit.perPerson,
+        icon: Icons.airport_shuttle_outlined,
       ),
     ],
+    offers: [],
+    minNights: 2,
     goodToKnow: [
       (
-        'Children',
-        'Welcome at every age. Under 6 stay free with their parents; 6 to '
-            '16 pay half. Tastings are for 18 and over.',
+        'Rates',
+        'US\$562, 662 or 910 an adult a night for the first four adults '
+            '(green, mid, high); US\$500, 600 or 850 for each adult after. '
+            'Children US\$252, 300 or 425; under 5 stay free. At least four '
+            'paying adults.',
       ),
-      (
-        'Single travellers',
-        'A 50% supplement applies when one person has a Vineyard Suite.',
-      ),
-      ('Minimum stay', 'Two nights.'),
-      (
-        'Not included',
-        'Spa treatments, library vintages, gratuities, and outings beyond '
-            'the peninsula day.',
-      ),
+      ('Children', 'Welcome at every age: the house is yours alone.'),
+      ..._goodToKnowShared,
     ],
   );
 
-  static const nyangani = LuxStay(
-    id: 'sample-nyangani',
-    sample: true,
-    name: 'Nyangani Ridge Lodge',
-    place: 'Nyanga',
-    placePhoto: '${_p}dest_inyanga.jpg',
+  static const privateHide = LuxStay(
+    id: 'the-private-hide',
+    name: 'The Private Hide',
+    place: 'Hwange National Park',
+    placePhoto: '${_p}place_hwange.jpg',
     country: 'Zimbabwe',
-    style: 'Mountain lodge',
-    offeredBy: 'LuxSav',
-    tagline: 'Eight stone suites in the Eastern Highlands, above the falls',
-    promise:
-        'Your suite, every meal, the house cellar, the trout streams and '
-        'the mountain paths: chosen once, settled once.',
-    storyTitle: 'Where the mist lifts late',
-    rhythmTitle: 'The rhythm of the highlands',
-    leisure: 'The fire, the library, a walk to the dam',
+    style: 'Private safari camp',
+    offeredBy: 'The Hide',
+    sample: true,
     deposit: 200,
+    tagline: 'Your own camp at The Hide, with a pool deck and 360° views',
+    promise:
+        'A camp of your own: private dining, lounge and pool, your own guide '
+        'and vehicle, every meal, drink and activity.',
+    storyTitle: 'Where time stands still',
+    rhythmTitle: 'Your camp’s day, your way',
+    leisure: 'Splash pool, sun deck, fire pit',
     story:
-        'Stone and thatch on a ridge in the Eastern Highlands, with trout '
-        'streams below and the country’s highest falls a walk away. The '
-        'air is cool, the fires are lit by four, and the days are spent '
-        'on foot, on horseback or with a rod. Every meal, every drink from '
-        'the house cellar and every activity on the estate is part of '
-        'your stay.',
+        'The Private Hide turns a corner of The Hide into a camp of your '
+        'own. Up to four of the deluxe tents, numbers 4 to 7, are set '
+        'aside for you around a private dining and lounge area, a splash '
+        'pool and a sun deck with views all the way round, and the '
+        'waterhole close by.\n\n'
+        'It suits couples who want the place to themselves, and families '
+        'and friends gathering for a celebration. Children are welcome. '
+        'Your guide and vehicle are yours alone, up to four outings a day, '
+        'and dinner is served where and when you choose.',
     photos: [
-      '${_p}stay_73_pamushana_cottage.jpg',
-      '${_p}dest_inyanga.jpg',
-      '${_p}stay_72_pungwe_drift_cottages.jpg',
-      '${_p}stay_71_mutarazi_cottages.jpg',
+      '${_p}hide_private_deck.jpg',
+      '${_p}hide_private_sunset.jpg',
+      '${_p}hide_private_lounge.jpg',
+      '${_p}hide_private_viewing.jpg',
+      '${_p}hide_private_elephants.jpg',
+      '${_p}hide_private_food.jpg',
     ],
-    seasons: [
-      StaySeason('peak', 'Peak', [(8, 1, 8, 31), (12, 16, 1, 5)]),
-      StaySeason('high', 'High', [(4, 1, 7, 31), (9, 1, 10, 31)]),
-      StaySeason('mid', 'Green', [(11, 1, 12, 15), (1, 6, 3, 31)], green: true),
-    ],
-    levyAdult: 10,
-    levyChild: 5,
+    seasons: _seasons,
+    levyAdult: _levyAdult,
+    levyChild: _levyChild,
     suites: [
       Suite(
-        id: 'ridge',
-        name: 'Ridge Suite',
+        id: 'camp',
+        name: 'The private camp',
         summary:
-            'Stone-walled, with a fireplace, a deep bath and a veranda '
-            'that looks down the valley.',
-        photo: '${_p}stay_72_pungwe_drift_cottages.jpg',
-        photos: ['${_p}dest_inyanga.jpg'],
+            'Deluxe tents 4 to 7 with your own dining, lounge and pool, for '
+            'up to six adults and four children, or eight adults.',
+        photo: '${_p}hide_private_lounge.jpg',
+        photos: [
+          '${_p}hide_main_tent.jpg',
+          '${_p}hide_private_deck.jpg',
+          '${_p}hide_private_bar.jpg',
+        ],
         basis: RateBasis.perPerson,
-        rates: {'peak': 480, 'high': 390, 'mid': 290},
-        sleeps: 3,
-        maxAdults: 2,
-        size: '60 m²',
-        bed: 'King or twin',
-        units: 6,
+        rates: {'peak': 1008, 'mid': 756, 'green': 650},
+        sleeps: 10,
+        maxAdults: 8,
+        bed: 'Deluxe and family tents',
+        units: 1,
         features: [
-          'Wood-burning fireplace',
-          'Valley veranda',
-          'Deep bath',
-          'Hot-water bottles at turndown',
-          'Stocked mini-bar',
+          'Private dining and lounge area',
+          'Splash pool, sun loungers and deck',
+          '360-degree views, waterhole nearby',
+          'Fans in every tent, mosquito-proofed',
         ],
-        amenities: [
-          ('Sleep', ['King or twin beds', 'Wool blankets', 'Electric blanket']),
-          ('Bathroom', ['Bath and shower', 'Heated towel rail', 'Robes']),
-          ('Outdoors', ['Veranda chairs', 'Walking sticks and maps']),
-          ('Comforts', ['Tea and coffee tray', 'Wi-Fi', 'In-room safe']),
-        ],
-      ),
-      Suite(
-        id: 'cottage',
-        name: 'Stone Cottage',
-        summary:
-            'Two bedrooms, a sitting room with a fire and a garden that '
-            'runs down to the stream.',
-        photo: '${_p}stay_73_pamushana_cottage.jpg',
-        photos: ['${_p}stay_71_mutarazi_cottages.jpg'],
-        basis: RateBasis.perUnit,
-        rates: {'peak': 1500, 'high': 1250, 'mid': 900},
-        sleeps: 4,
-        maxAdults: 4,
-        size: '120 m²',
-        bed: 'King + two twins',
-        units: 2,
-        features: [
-          'Two en-suite bedrooms',
-          'Sitting room with a fireplace',
-          'Stream-side garden',
-          'Baby-sitting on request',
-        ],
-        amenities: [
-          ('Sleep', ['King bed', 'Two twin beds', 'Cot on request']),
-          ('Living', ['Sitting room', 'Fireplace', 'Kitchenette']),
-          ('Outdoors', ['Garden', 'Braai', 'Stream bench']),
-          ('Comforts', ['Games and books', 'Wi-Fi', 'Stocked mini-bar']),
+        privileges: [
+          'Private guide and vehicle',
+          'Exclusive dining and drinks',
         ],
       ),
     ],
     included: [
       Inclusion(
-        Icons.restaurant_outlined,
-        'All meals',
-        'Breakfast, lunch, tea and dinner by the fire',
+        Icons.directions_car_filled_outlined,
+        'Private guide and vehicle',
+        'Up to four outings a day',
       ),
-      Inclusion(
-        Icons.wine_bar_outlined,
-        'House drinks',
-        'Wines, spirits, beers and soft drinks',
-      ),
-      Inclusion(
-        Icons.hiking_outlined,
-        'Guided hikes',
-        'Ridge, forest and waterfall trails',
-      ),
-      Inclusion(
-        Icons.phishing_outlined,
-        'Trout fishing',
-        'Rods, flies and a ghillie',
-      ),
-      Inclusion(
-        Icons.water_outlined,
-        'The falls',
-        'Mutarazi Falls and the skywalk, once per stay',
-      ),
-      Inclusion(
-        Icons.bedroom_baby_outlined,
-        'Horse riding',
-        'Out-rides for every level',
-      ),
-      Inclusion(
-        Icons.airport_shuttle_outlined,
-        'Transfers',
-        'From Mutare and the Nyanga airstrip',
-      ),
-      Inclusion(
-        Icons.local_laundry_service_outlined,
-        'Laundry',
-        'Returned the same day',
-      ),
+      ..._included,
     ],
-    dayRhythm: [
-      ('06:30', 'Tea brought to your veranda'),
-      ('07:00', 'A ridge walk as the mist lifts'),
-      ('09:30', 'Breakfast by the window'),
-      ('11:00', 'The stream with a rod, or the falls'),
-      ('13:30', 'Lunch on the lawn'),
-      ('15:30', 'A ride, then tea and scones by the fire'),
-      ('19:30', 'Dinner, and the stars from the ridge'),
-    ],
-    experiences: [
-      StayExperience(
-        id: 'ridge',
-        title: 'Sunrise ridge walk',
-        detail: 'An hour up to the viewpoint, with coffee at the top.',
-        photo: '${_p}stay_71_mutarazi_cottages.jpg',
-        slots: {DaySlot.morning},
-        duration: '2½ hours',
-      ),
-      StayExperience(
-        id: 'falls',
-        title: 'Mutarazi Falls and the skywalk',
-        detail:
-            'The country’s highest falls from a bridge across the gorge. '
-            'Fees included, once per guest.',
-        photo: '${_p}dest_inyanga.jpg',
-        slots: {DaySlot.morning, DaySlot.afternoon},
-        duration: '4 hours',
-        minAge: 8,
-        oncePerStay: true,
-      ),
-      StayExperience(
-        id: 'trout',
-        title: 'Trout fishing',
-        detail: 'On the estate’s stream and dams. Rods and flies supplied.',
-        photo: '${_p}stay_72_pungwe_drift_cottages.jpg',
-        slots: {DaySlot.morning, DaySlot.afternoon},
-        duration: '3 hours',
-      ),
-      StayExperience(
-        id: 'ride',
-        title: 'Afternoon out-ride',
-        detail: 'On horseback through the pines and open moorland.',
-        photo: '${_p}stay_71_mutarazi_cottages.jpg',
-        slots: {DaySlot.afternoon},
-        duration: '2 hours',
-        minAge: 8,
-      ),
-      StayExperience(
-        id: 'fire',
-        title: 'Fireside dinner',
-        detail: 'Trout from the stream and a fire in the hearth.',
-        photo: '${_p}stay_73_pamushana_cottage.jpg',
-        slots: {DaySlot.evening},
-        duration: 'Evening',
-      ),
-      StayExperience(
-        id: 'stars',
-        title: 'Stargazing on the ridge',
-        detail: 'Blankets, a flask and a very dark sky.',
-        photo: '${_p}dest_inyanga.jpg',
-        slots: {DaySlot.evening},
-        duration: '1 hour',
-      ),
-    ],
+    dayRhythm: _rhythm,
+    experiences: [_drive, _walk, _waterhole, _nightDrive, _birding, _dovesNest],
     extras: [
       StayExtra(
-        id: 'zip',
-        title: 'Skyline zip over the gorge',
-        detail: 'Across the Mutarazi gorge, beside the falls.',
-        price: 80,
-        unit: ExtraUnit.perPerson,
-        icon: Icons.paragliding_outlined,
-        photo: '${_p}dest_inyanga.jpg',
-      ),
-      StayExtra(
-        id: 'guide',
-        title: 'Private guide for a day',
-        detail: 'To Mount Nyangani, the forts or the tea estates.',
-        price: 150,
-        unit: ExtraUnit.perBooking,
-        icon: Icons.hiking_outlined,
-        maxCount: 3,
-      ),
-      StayExtra(
-        id: 'picnic',
-        title: 'Private picnic at the falls',
-        detail: 'A hamper carried in, and the view to yourselves.',
-        price: 60,
-        unit: ExtraUnit.perPerson,
-        icon: Icons.local_bar_outlined,
-      ),
-      StayExtra(
-        id: 'spa',
-        title: 'Fireside massage',
-        detail: 'Sixty minutes in your suite, by the fire.',
-        price: 70,
-        unit: ExtraUnit.perPerson,
-        icon: Icons.spa_outlined,
-        maxCount: 3,
-      ),
-    ],
-    offers: [
-      StayOffer(
-        id: 's3p2',
-        title: 'Stay 3, pay 2',
-        detail: 'In the green season: every third night is on us.',
-        kind: OfferKind.payLess,
-        stay: 3,
-        pay: 2,
-        greenOnly: true,
-      ),
-      StayOffer(
-        id: 's4p3',
-        title: 'Stay 4, pay 3',
-        detail: 'Outside peak season: the fourth night is on us.',
-        kind: OfferKind.payLess,
-        stay: 4,
-        pay: 3,
-        notPeak: true,
-      ),
-      StayOffer(
-        id: 'honeymoon',
-        title: 'Honeymoon',
+        id: 'transfer',
+        title: 'Road transfer from Victoria Falls',
         detail:
-            'Within six months of your wedding, one of you stays at half the '
-            'rate. Two nights or more.',
-        kind: OfferKind.honeymoon,
+            'Victoria Falls to Hwange Main Camp and back. The Hide collects '
+            'you there.',
+        price: 260,
+        unit: ExtraUnit.perPerson,
+        icon: Icons.airport_shuttle_outlined,
       ),
     ],
+    offers: [],
     goodToKnow: [
       (
-        'Children',
-        'Welcome at every age. Under 6 stay free with their parents; 6 to '
-            '16 pay half. The skywalk and rides are for 8 and over.',
+        'Rates',
+        'US\$650, 756 or 1,008 an adult a night for the first two adults '
+            '(green, mid, high); US\$500, 600 or 850 for each adult after. '
+            'Children US\$252, 300 or 425; under 5 stay free. At least two '
+            'paying adults.',
       ),
-      (
-        'Single travellers',
-        'A 50% supplement applies when one person has a Ridge Suite.',
-      ),
-      (
-        'Conservation contribution',
-        'US\$10 an adult and US\$5 a child a night, paid on top. It funds '
-            'trail upkeep and the streams’ trout hatchery.',
-      ),
-      ('Minimum stay', 'Two nights.'),
-      (
-        'Not included',
-        'Spa, premium wines and champagne, gratuities, and outings beyond '
-            'the estate.',
-      ),
+      ('Children', 'Welcome at every age: the camp is yours alone.'),
+      ..._goodToKnowShared,
     ],
   );
 
-  static const all = [kalunda, rimal, pwani, silverkloof, nyangani];
+  static const dovesNest = LuxStay(
+    id: 'the-doves-nest',
+    name: 'The Dove’s Nest',
+    place: 'Hwange National Park',
+    placePhoto: '${_p}place_hwange.jpg',
+    country: 'Zimbabwe',
+    style: 'Treehouse sleep-out',
+    offeredBy: 'The Hide',
+    sample: true,
+    deposit: 200,
+    tagline: 'A treehouse on the plain, one night of your stay at The Hide',
+    promise:
+        'Three nights or more at The Hide, every meal, drink and activity, '
+        'and one night of them in the treehouse, for two.',
+    storyTitle: 'A night with only the stars for company',
+    rhythmTitle: 'Your night in the treehouse',
+    leisure: 'Lookout platform, outdoor bath, private dinner',
+    minNights: 3,
+    story:
+        'The Dove’s Nest is a treehouse in a great tree ten minutes from '
+        'The Hide, looking over an open, tree-lined vlei and pan. It is '
+        'The Hide’s gift to guests who stay three nights or more: one of '
+        'those nights, for two, away from everything.\n\n'
+        'After the afternoon game drive your guide brings you out, gives '
+        'you a safety briefing and a radio, and leaves you to dinner and '
+        'drinks on the lookout platform as the animals come to the pan. '
+        'There is an outdoor bath and shower, and a canvas bedroom with '
+        'gauze windows onto the night. At first light your guide collects '
+        'you for breakfast back in camp. Your tent at The Hide stays yours '
+        'throughout.',
+    photos: [
+      '${_p}hide_doves_bed.jpg',
+      '${_p}hide_doves_tree.jpg',
+      '${_p}hide_doves_deck.jpg',
+      '${_p}hide_doves_room.jpg',
+      '${_p}hide_doves_bath.jpg',
+      '${_p}hide_doves_dinner.jpg',
+    ],
+    seasons: _seasons,
+    levyAdult: _levyAdult,
+    levyChild: _levyChild,
+    suites: [
+      Suite(
+        id: 'doves',
+        name: 'Deluxe Tent with a night in The Dove’s Nest',
+        summary:
+            'Your deluxe tent at The Hide for the whole stay, and one night '
+            'of it in the treehouse. Three nights or more, for two.',
+        photo: '${_p}hide_doves_bed.jpg',
+        photos: [
+          '${_p}hide_doves_tree.jpg',
+          '${_p}hide_doves_bath.jpg',
+          '${_p}hide_main_tent.jpg',
+        ],
+        basis: RateBasis.perPerson,
+        rates: {'peak': 835, 'mid': 595, 'green': 467},
+        sleeps: 2,
+        bed: 'Double',
+        features: [
+          'One night in the treehouse, at no extra cost',
+          'Private dinner and drinks on the lookout',
+          'Outdoor bath and shower',
+          'Canvas bedroom with gauze windows',
+          'Radio to camp, and a dawn pick-up for breakfast',
+        ],
+        amenities: [
+          ('The treehouse', ['Lookout platform', 'Canvas bedroom']),
+          ('Bathroom', ['Outdoor bath', 'Outdoor shower']),
+          ('At The Hide', ['Your deluxe tent for the whole stay']),
+        ],
+      ),
+    ],
+    included: [
+      Inclusion(
+        Icons.nights_stay_outlined,
+        'A night in The Dove’s Nest',
+        'With dinner and drinks on the lookout',
+      ),
+      ..._included,
+    ],
+    dayRhythm: [
+      ('16:00', 'Afternoon game drive'),
+      ('18:00', 'To the treehouse: a briefing and a radio'),
+      ('18:30', 'Sundowners on the lookout as the pan comes alive'),
+      ('19:30', 'A private dinner, then the outdoor bath'),
+      ('05:30', 'Your guide collects you at first light'),
+      ('07:00', 'Breakfast back at The Hide'),
+    ],
+    experiences: [_drive, _walk, _waterhole, _nightDrive, _birding],
+    extras: [
+      StayExtra(
+        id: 'transfer',
+        title: 'Road transfer from Victoria Falls',
+        detail:
+            'Victoria Falls to Hwange Main Camp and back, two or three '
+            'guests. The Hide collects you there.',
+        price: 260,
+        unit: ExtraUnit.perPerson,
+        icon: Icons.airport_shuttle_outlined,
+      ),
+    ],
+    offers: [],
+    goodToKnow: [
+      (
+        'How it works',
+        'The Dove’s Nest is free with a stay of three nights or more at '
+            'The Hide: you pay for your deluxe tent only. There is one '
+            'treehouse, so the night depends on availability; we book it '
+            'with your stay.',
+      ),
+      (
+        'Who it suits',
+        'Couples on honeymoon or an anniversary, and travellers alone. Two '
+            'adults at most.',
+      ),
+      ..._goodToKnowShared,
+    ],
+  );
+
+  static const all = [mainCamp, privateHide, tomsLittleHide, dovesNest];
 }

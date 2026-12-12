@@ -27,6 +27,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:get/get.dart';
 import 'package:luxsav_companion/constants/themes.dart';
 import 'package:luxsav_companion/data/catalogue.dart';
+import 'package:luxsav_companion/modules/luxstay/luxstay_feature.dart';
 import 'package:luxsav_companion/data/sample_data.dart';
 import 'package:luxsav_companion/language/app_localizations.dart';
 import 'package:luxsav_companion/logic/controllers/account_controller.dart';
@@ -345,6 +346,14 @@ Widget _page(String page, Destination dest, DateTime placeNow) {
       );
     case 'luxstays':
       return const LuxStaysScreen();
+    case 'luxband':
+      LuxStaysFeature.testStays = [_lodge(), _lodge(), _lodge(), _lodge()];
+      return Scaffold(
+        body: ListView(
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          children: const [LuxStaysFeature()],
+        ),
+      );
     case 'luxstay':
       return LuxStayScreen(stay: _lodge());
     case 'luxsuite':
@@ -415,6 +424,27 @@ Widget _page(String page, Destination dest, DateTime placeNow) {
           destinationId: dest.id,
         ).first,
       );
+    case 'transportlist':
+      return ServiceListScreen(
+        category: ServiceCategory.transport,
+        destinationId: dest.id,
+      );
+    case 'hire':
+      return ServiceDetailScreen(item: _hireShot(dest.id));
+    case 'hirebook':
+      return BookingScreen(
+        title: 'Chauffeur-driven rental',
+        subtitle: 'Victoria Falls, Zimbabwe',
+        item: _hireShot(dest.id),
+      );
+    case 'transfer':
+      return ServiceDetailScreen(item: _transferShot(dest.id));
+    case 'transferbook':
+      return BookingScreen(
+        title: 'Transfers',
+        subtitle: 'Victoria Falls, Zimbabwe',
+        item: _transferShot(dest.id),
+      );
     case 'transport':
       return ServiceDetailScreen(
         item: Catalogue.services(
@@ -474,7 +504,7 @@ LuxStay _lodge() {
   final id = Uri.base.queryParameters['lodge'];
   return LuxStaySample.all.firstWhere(
     (s) => s.id == 'sample-$id',
-    orElse: () => LuxStaySample.kalunda,
+    orElse: () => LuxStaySample.mainCamp,
   );
 }
 
@@ -560,3 +590,69 @@ class _ShowcaseStore extends NoClubStore {
   Future<ClubProduct?> product(String id) async =>
       ClubProduct(id: id, price: 'ZAR 39,99');
 }
+
+
+/// A car with driver as the portal sends one, for the transport pages.
+ServiceItem _hireShot(int dest) => ServiceItem(
+  id: 'transport-901',
+  category: ServiceCategory.transport,
+  subtype: 'chauffeured_car',
+  name: 'Chauffeur-driven rental',
+  destinationId: dest,
+  price: 90,
+  priceUnit: 'per_day',
+  image: 'assets/images/luxsav_onboarding_transport.jpg',
+  description:
+      'A car and your own driver for the day: airport, falls, dinner and '
+      'back, at your pace.',
+  vehicles: const [
+    Vehicle(
+      'Mid SUV',
+      30,
+      4,
+      id: 1,
+      details: '4 passengers + driver · automatic · petrol',
+      photos: [
+        'assets/images/luxsav_onboarding_transport.jpg',
+        'assets/images/splash_victoria_falls.jpg',
+      ],
+    ),
+    Vehicle(
+      'Minibus',
+      80,
+      14,
+      id: 2,
+      details: '14 passengers + driver · manual · diesel',
+    ),
+    Vehicle(
+      'Hatchback',
+      0,
+      1,
+      id: 3,
+      details: '1 passenger + driver · 5 doors · automatic',
+    ),
+  ],
+);
+
+/// Airport and border transfers as the portal sends them.
+ServiceItem _transferShot(int dest) => ServiceItem(
+  id: 'transport-902',
+  category: ServiceCategory.transport,
+  subtype: 'route_transfers',
+  name: 'Transfers',
+  destinationId: dest,
+  price: 85,
+  priceUnit: 'per_person',
+  image: 'assets/images/luxsav_onboarding_transport.jpg',
+  description: 'Private transfers at a set fare, met on arrival.',
+  routes: const [
+    TransferRoute(
+      1,
+      'Victoria Falls → Gwango Heritage Resort',
+      85,
+      note: 'Minimum 2 guests.',
+    ),
+    TransferRoute(2, 'Livingstone → Gwango, Hwange', 115, childPrice: 60),
+    TransferRoute(3, 'Gwango → Local area, up to 20 km', 10),
+  ],
+);

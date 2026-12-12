@@ -24,9 +24,14 @@ class PaymentWaitSheet extends StatefulWidget {
     required this.token,
     required this.steps,
     required this.bookings,
+    this.partOk = false,
   });
 
   final String token;
+
+  /// A part payment finishes it too: a LuxStay's hold fee, with the balance
+  /// due once the stay is confirmed.
+  final bool partOk;
 
   /// The payments to make, in order. The first page is already open.
   final List<PaymentStart> steps;
@@ -37,6 +42,7 @@ class PaymentWaitSheet extends StatefulWidget {
     required String token,
     required List<PaymentStart> steps,
     required List<PortalBooking> bookings,
+    bool partOk = false,
   }) => showModalBottomSheet<List<PortalBooking>>(
     context: context,
     isDismissible: false,
@@ -45,8 +51,12 @@ class PaymentWaitSheet extends StatefulWidget {
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     ),
-    builder: (_) =>
-        PaymentWaitSheet(token: token, steps: steps, bookings: bookings),
+    builder: (_) => PaymentWaitSheet(
+      token: token,
+      steps: steps,
+      bookings: bookings,
+      partOk: partOk,
+    ),
   );
 
   /// How often it asks while open.
@@ -125,7 +135,8 @@ class _PaymentWaitSheetState extends State<PaymentWaitSheet>
         });
         return;
       }
-      if (status.isPaid) {
+      if (status.isPaid ||
+          (widget.partOk && status == BookingStatus.partiallyPaid)) {
         if (_step + 1 >= widget.steps.length) {
           // Paid: the moment Analytics' revenue reports count.
           final all = [for (final b in widget.bookings) _latest[b.code] ?? b];

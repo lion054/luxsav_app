@@ -39,34 +39,28 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('all lodges: search by place, then narrow with a place', (
-    tester,
-  ) async {
+  testWidgets('all lodges: search, then show them all again', (tester) async {
     await show(tester, const LuxStaysScreen(stays: LuxStaySample.all));
-    expect(find.text('5 lodges'), findsOneWidget);
+    expect(find.text('4 lodges'), findsOneWidget);
 
-    await tester.enterText(find.byType(TextField), 'zimbabwe');
+    await tester.enterText(find.byType(TextField), 'treehouse');
     await tester.pumpAndSettle();
-    expect(find.text('2 of 5 lodges'), findsOneWidget);
-    expect(find.text('Kalunda River Reserve'), findsOneWidget);
-    expect(find.text('Rimal Dunes Retreat'), findsNothing);
-
-    expect(find.text('Nyangani Ridge Lodge'), findsOneWidget);
-    await tester.tap(find.text('Victoria Falls'));
-    await tester.pumpAndSettle();
-    expect(find.text('1 of 5 lodges'), findsOneWidget);
-    expect(find.text('Nyangani Ridge Lodge'), findsNothing);
+    expect(find.text('1 of 4 lodges'), findsOneWidget);
+    expect(find.text('The Dove’s Nest'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), 'nowhere');
     await tester.pumpAndSettle();
     expect(find.text('No lodge matches'), findsOneWidget);
     await tester.tap(find.text('SHOW ALL LODGES'));
     await tester.pumpAndSettle();
-    expect(find.text('5 lodges'), findsOneWidget);
+    expect(find.text('4 lodges'), findsOneWidget);
   });
 
   testWidgets('a party too big for the suite cannot continue', (tester) async {
-    await show(tester, const LuxStayReserveScreen(stay: LuxStaySample.kalunda));
+    await show(
+      tester,
+      const LuxStayReserveScreen(stay: LuxStaySample.mainCamp),
+    );
     expect(find.text('Choose a suite that fits your party'), findsNothing);
     for (var i = 0; i < 2; i++) {
       await tester.tap(find.bySemanticsLabel('One more adult'));
@@ -76,54 +70,52 @@ void main() {
   });
 
   StayDraft kalunda() => StayDraft(
-    stay: LuxStaySample.kalunda,
-    suite: LuxStaySample.kalunda.suites.first,
+    stay: LuxStaySample.mainCamp,
+    suite: LuxStaySample.mainCamp.suites.first,
     checkIn: DateTime(2027, 7, 10),
     nights: 2,
     party: const StayParty(),
   );
 
-  testWidgets('review: a deposit or in full goes with the request', (
-    tester,
-  ) async {
+  testWidgets('review: hold it for the fee, or book in full', (tester) async {
     final draft = kalunda();
-    await show(tester, LuxStayCheckoutScreen(draft: draft), height: 3200);
-    // A deposit leaves a balance, due within a day of the lodge confirming.
+    await show(tester, LuxStayCheckoutScreen(draft: draft), height: 3400);
+    // Two peak nights for two: 3,340, and 176 in park fees.
     expect(
-      find.text('deposit now · US\$7,300 after confirmation'),
+      find.text('hold now · US\$3,316 after confirmation'),
       findsOneWidget,
     );
-    expect(find.text('You pay the balance within 24 hours'), findsOneWidget);
-    expect(find.textContaining('before you arrive'), findsNothing);
+    expect(find.text('We secure it for you'), findsOneWidget);
 
-    await tester.tap(find.text('Pay in full'));
+    await tester.tap(find.text('Book in full'));
     await tester.pumpAndSettle();
     expect(draft.payment, StayPayment.full);
-    expect(find.text('in full, with your request'), findsOneWidget);
-    expect(find.text('You pay the balance within 24 hours'), findsNothing);
-    // Paid in full, it still waits for the lodge.
+    expect(
+      find.text('nothing now · within 24 hours of confirmation'),
+      findsOneWidget,
+    );
     expect(find.text('The lodge confirms your dates'), findsOneWidget);
 
-    await tester.tap(find.text('SEND REQUEST'));
+    await tester.tap(find.text('SEND BOOKING'));
     await tester.pumpAndSettle();
     expect(find.text('Request preview'), findsOneWidget);
     expect(find.text('Awaiting confirmation'), findsOneWidget);
-    expect(find.text('US\$7,600 in full'), findsOneWidget);
-    expect(find.text('Balance within 24 hours'), findsNothing);
+    expect(find.text('Nothing yet'), findsOneWidget);
+    expect(find.text('US\$3,516 within 24 hours'), findsOneWidget);
     // A sample lodge says plainly that nothing was sent.
     expect(find.textContaining('was not sent'), findsOneWidget);
   });
 
-  testWidgets('requested with a deposit: the balance is due in 24 hours', (
+  testWidgets('held: the fee is paid and the balance follows confirmation', (
     tester,
   ) async {
     await show(tester, LuxStayRequestedScreen(draft: kalunda()));
-    expect(find.text('With your deposit of US\$300.'), findsOneWidget);
-    expect(find.text('Awaiting confirmation'), findsOneWidget);
-    expect(find.text('Balance within 24 hours'), findsOneWidget);
     expect(
-      find.text('US\$7,300 within 24 hours of confirmation'),
+      find.text('With your hold fee of US\$200, credited to the stay.'),
       findsOneWidget,
     );
+    expect(find.text('We are securing it'), findsOneWidget);
+    expect(find.text('US\$200 hold fee'), findsOneWidget);
+    expect(find.text('US\$3,316 within 24 hours'), findsOneWidget);
   });
 }

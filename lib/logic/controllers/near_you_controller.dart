@@ -187,10 +187,11 @@ class NearYouController extends GetxController {
         : NearYouStatus.ready;
     _recompute();
     _startTicker();
+    // Restaurants come only from LuxSav's own catalogue (added in the
+    // portal), never from OpenStreetMap, so nothing is looked up here.
     foodStatus = FoodStatus.idle;
     food = const [];
     update();
-    loadFood();
   }
 
   /// Restaurants and cafés around the traveller (or the middle of town).

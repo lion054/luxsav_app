@@ -136,10 +136,13 @@ class _LuxStayScreenState extends State<LuxStayScreen> {
   Widget _title(LuxStay s) {
     final b = context.brand;
     final facts = <(IconData, String)>[
-      (Icons.restaurant_outlined, 'Full board'),
+      (
+        Icons.restaurant_outlined,
+        s.hasMealPlans ? 'Room only to full board' : 'Full board',
+      ),
       (
         Icons.king_bed_outlined,
-        '${s.suites.length} suite type${s.suites.length == 1 ? '' : 's'}',
+        '${s.roomTypes.length} room type${s.roomTypes.length == 1 ? '' : 's'}',
       ),
       (Icons.nights_stay_outlined, 'From ${nightsLabel(s.minNights)}'),
       if (s.offeredBy case final by?)
@@ -283,7 +286,7 @@ class _LuxStayScreenState extends State<LuxStayScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         LuxStayHeading(
-          eyebrow: 'A day at ${s.name.split(' ').first}',
+          eyebrow: 'A day at ${s.name}',
           title: s.rhythmTitle,
           subtitle: 'Every day is yours to shape. This is how most begin.',
           onDark: true,
@@ -354,7 +357,7 @@ class _LuxStayScreenState extends State<LuxStayScreen> {
           subtitle: 'Open one to see everything in it, then reserve it.',
         ),
         const SizedBox(height: 18),
-        for (final suite in s.suites)
+        for (final suite in s.roomTypes)
           Padding(
             padding: const EdgeInsets.only(bottom: 16),
             child: SuiteCard(suite: suite, onTap: () => _openSuite(suite)),
@@ -558,47 +561,199 @@ class _ExperienceTile extends StatelessWidget {
   const _ExperienceTile(this.e);
   final StayExperience e;
 
+  void _showPreview(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => _ExperiencePreviewSheet(e),
+    );
+  }
+
   @override
-  Widget build(BuildContext context) => SizedBox(
-    width: 190,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(LuxRadius.card - 2),
-          child: SizedBox(
-            height: 150,
-            width: 190,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                StayPhoto(e.photo),
-                const Positioned(left: 10, top: 10, child: GoldTag('Included')),
-              ],
+  Widget build(BuildContext context) => GestureDetector(
+    onTap: () => _showPreview(context),
+    child: SizedBox(
+      width: 190,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(LuxRadius.card - 2),
+            child: SizedBox(
+              height: 150,
+              width: 190,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  StayPhoto(e.photo),
+                  const Positioned(
+                    left: 10,
+                    top: 10,
+                    child: GoldTag('Included'),
+                  ),
+                  Positioned.fill(
+                    child: Material(
+                      color: Colors.black.withValues(alpha: 0),
+                      child: InkWell(
+                        onTap: () => _showPreview(context),
+                        child: const SizedBox.expand(),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
-        const SizedBox(height: 10),
-        Text(
-          e.title,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyles(
-            context,
-          ).regular().copyWith(fontWeight: FontWeight.w600, fontSize: 15),
-        ),
-        const SizedBox(height: 2),
-        Text(
-          [
-            e.duration,
-            if (e.minAge > 0) '${e.minAge}+',
-            if (e.oncePerStay) 'Once per stay',
-          ].join(' · '),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyles(context).description().copyWith(fontSize: 12.5),
-        ),
-      ],
+          const SizedBox(height: 10),
+          Text(
+            e.title,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyles(
+              context,
+            ).regular().copyWith(fontWeight: FontWeight.w600, fontSize: 15),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            [
+              e.duration,
+              if (e.minAge > 0) '${e.minAge}+',
+              if (e.oncePerStay) 'Once per stay',
+            ].join(' · '),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyles(context).description().copyWith(fontSize: 12.5),
+          ),
+        ],
+      ),
     ),
   );
+}
+
+class _ExperiencePreviewSheet extends StatelessWidget {
+  const _ExperiencePreviewSheet(this.e);
+  final StayExperience e;
+
+  @override
+  Widget build(BuildContext context) {
+    final height = MediaQuery.of(context).size.height;
+    return Container(
+      decoration: BoxDecoration(
+        color: LuxColors.charcoal,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      constraints: BoxConstraints(maxHeight: height * 0.85),
+      child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 20, 24, 0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: Text(
+                      e.title,
+                      style: const TextStyle(
+                        color: LuxColors.white,
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  InkWell(
+                    onTap: () => Navigator.pop(context),
+                    child: const Icon(Icons.close, color: LuxColors.white),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(LuxRadius.card),
+                child: SizedBox(
+                  height: 200,
+                  width: double.infinity,
+                  child: StayPhoto(e.photo),
+                ),
+              ),
+            ),
+            const SizedBox(height: 20),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: LuxColors.gold.withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: const Text(
+                          'Included',
+                          style: TextStyle(
+                            color: LuxColors.gold,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Text(
+                        e.duration,
+                        style: const TextStyle(
+                          color: LuxColors.white,
+                          fontSize: 14,
+                        ),
+                      ),
+                      if (e.minAge > 0) ...[
+                        const SizedBox(width: 10),
+                        Text(
+                          'Age ${e.minAge}+',
+                          style: const TextStyle(
+                            color: LuxColors.muted,
+                            fontSize: 14,
+                          ),
+                        ),
+                      ],
+                      if (e.oncePerStay) ...[
+                        const SizedBox(width: 10),
+                        Text(
+                          'Once per stay',
+                          style: const TextStyle(
+                            color: LuxColors.muted,
+                            fontSize: 14,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    e.detail,
+                    style: const TextStyle(
+                      color: LuxColors.white,
+                      fontSize: 15,
+                      height: 1.6,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 40),
+          ],
+        ),
+      ),
+    );
+  }
 }

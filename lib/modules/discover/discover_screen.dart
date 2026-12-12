@@ -102,7 +102,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
       ),
     ),
     // LuxStays: full-board lodges, on their own deep-green band.
-    const LuxStaysFeature(bleed: 0),
+    LuxStaysFeature(bleed: 0, visit: _visit),
     if (events.isNotEmpty) ...[
       const SizedBox(height: 32),
       SectionHeader(

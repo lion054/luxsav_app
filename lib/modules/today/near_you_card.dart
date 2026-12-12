@@ -18,13 +18,11 @@ import 'package:luxsav_companion/modules/plan/plan_editor_screen.dart';
 import 'package:luxsav_companion/modules/tanova/day/plan_my_day_screen.dart';
 import 'package:luxsav_companion/modules/today/near_you_text.dart';
 import 'package:luxsav_companion/modules/today/restaurant_sheet.dart';
-import 'package:luxsav_companion/models/cuisine_photo.dart';
 import 'package:luxsav_companion/models/restaurant.dart';
 import 'package:luxsav_companion/modules/wallet/wallet_screen.dart';
 import 'package:luxsav_companion/models/geo.dart';
 import 'package:luxsav_companion/services/live_day.dart';
 import 'package:luxsav_companion/services/near_you_service.dart';
-import 'package:luxsav_companion/services/nearby_places_service.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:luxsav_companion/services/weather_service.dart';
 import 'package:luxsav_companion/widgets/common_button.dart';
@@ -56,8 +54,6 @@ class _NearYouCardState extends State<NearYouCard> {
 
   late final NearYouController _c;
 
-  /// "Eat nearby" shows only the places known to be open right now.
-  bool _openOnly = false;
 
   @override
   void initState() {
@@ -104,7 +100,6 @@ class _NearYouCardState extends State<NearYouCard> {
               c.suggestion?.tomorrow ?? false,
             ),
             _tonight(context, c),
-            _eatNearby(context, c),
           ],
           _footer(context),
         ],
@@ -534,173 +529,6 @@ class _NearYouCardState extends State<NearYouCard> {
     );
   }
 
-  /// LuxSav's own restaurants for the place, the ones open now first; with
-  /// [_openOnly], only the open ones.
-  List<Restaurant> _curated(NearYouController c) {
-    final d = c.destination;
-    if (d == null) return const [];
-    final now = c.placeNow.hour * 60 + c.placeNow.minute;
-    final all = Catalogue.restaurantsFor(d.id);
-    final open = all.where((r) => r.isOpenAt(now));
-    if (_openOnly) return open.take(12).toList();
-    final closed = all.where((r) => !r.isOpenAt(now));
-    return [...open, ...closed].take(6).toList();
-  }
-
-  /// Whether the place has restaurants whose hours are known, so "Open now"
-  /// has something to go on.
-  bool _hoursKnown(NearYouController c) {
-    final d = c.destination;
-    return d != null &&
-        Catalogue.restaurantsFor(
-          d.id,
-        ).any((r) => RestaurantText.isOpen(r, c.placeNow) != null);
-  }
-
-  /// Somewhere to eat, sliding sideways: LuxSav's own picks first, then the
-  /// restaurants and cafés nearby from OpenStreetMap.
-  Widget _eatNearby(BuildContext context, NearYouController c) {
-    final height = LuxCarousel.scaled(context, 214, text: 120);
-    final curated = _curated(c);
-    final loading =
-        !_openOnly &&
-        (c.foodStatus == FoodStatus.idle || c.foodStatus == FoodStatus.loading);
-    // Nearby places come without hours, so "Open now" leaves them out.
-    final places = c.foodStatus == FoodStatus.ready && !_openOnly
-        ? c.food
-              .where(
-                (p) => !curated.any(
-                  (r) => r.name.toLowerCase() == p.name.toLowerCase(),
-                ),
-              )
-              .take(8)
-              .toList()
-        : const <NearbyPlace>[];
-
-    final Widget body;
-    if (curated.isNotEmpty || places.isNotEmpty) {
-      final slots = curated.length + places.length + (loading ? 2 : 0);
-      body = Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          LuxCarousel(
-            bleed: 24,
-            height: height,
-            itemCount: slots,
-            itemBuilder: (_, i) {
-              if (i < curated.length) {
-                return _restaurantCard(context, curated[i], c.placeNow);
-              }
-              if (i < curated.length + places.length) {
-                return _placeCard(context, places[i - curated.length]);
-              }
-              return _skeletonCard(context);
-            },
-          ),
-          if (places.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            Text(
-              Loc.alized.nu_places_credit,
-              style: TextStyles(context).description().copyWith(fontSize: 10.5),
-            ),
-          ],
-        ],
-      );
-    } else if (loading) {
-      body = LuxCarousel(
-        bleed: 24,
-        height: height,
-        itemCount: 3,
-        itemBuilder: (_, _) => _skeletonCard(context),
-      );
-    } else if (_openOnly) {
-      body = _body(context, Loc.alized.home_none_open);
-    } else if (c.foodStatus == FoodStatus.failed) {
-      body = Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _body(context, Loc.alized.nu_food_failed),
-          _link(context, Loc.alized.nu_try_again, c.loadFood),
-        ],
-      );
-    } else {
-      body = _body(context, Loc.alized.nu_food_none);
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Expanded(
-              child: SectionHeader(
-                title: Loc.alized.nu_eat_nearby,
-                padding: EdgeInsets.zero,
-              ),
-            ),
-            if (_hoursKnown(c)) _openNowPill(context),
-          ],
-        ),
-        const SizedBox(height: 12),
-        body,
-        const SizedBox(height: 4),
-      ],
-    );
-  }
-
-  /// "Open now": a pill beside the heading, filled while it is on.
-  Widget _openNowPill(BuildContext context) {
-    final b = context.brand;
-    final on = _openOnly;
-    return Semantics(
-      button: true,
-      selected: on,
-      label: Loc.alized.home_open_now,
-      child: ExcludeSemantics(
-        child: InkWell(
-          borderRadius: BorderRadius.circular(20),
-          onTap: () => setState(() => _openOnly = !_openOnly),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 160),
-            height: 34,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            decoration: BoxDecoration(
-              color: on ? b.primary : Colors.transparent,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: on ? b.primary : b.hairline),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  on ? Icons.check : Icons.schedule,
-                  size: 15,
-                  color: on ? b.onPrimary : b.textSecondary,
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  Loc.alized.home_open_now,
-                  style: TextStyles(context).regular().copyWith(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: on ? b.onPrimary : b.text,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _skeletonCard(BuildContext context) => Container(
-    width: 196,
-    decoration: BoxDecoration(
-      color: context.brand.fill,
-      borderRadius: BorderRadius.circular(LuxRadius.card),
-    ),
-  );
 
   Widget _subheading(BuildContext context, String text) => Padding(
     padding: const EdgeInsets.only(bottom: 6),
@@ -813,24 +641,6 @@ class _NearYouCardState extends State<NearYouCard> {
       status: open,
       open: RestaurantText.isOpen(r, now),
       onTap: () => showRestaurantSheet(context, r, placeNow: now),
-    );
-  }
-
-  /// One restaurant or café nearby (OpenStreetMap has no photos). Tap for the
-  /// route.
-  Widget _placeCard(BuildContext context, NearbyPlace p) {
-    final cafe = p.kind == PlaceKind.cafe;
-    final kind = cafe ? Loc.alized.nu_kind_cafe : Loc.alized.nu_kind_restaurant;
-    return DiningCard(
-      color: context.brand.scaffold,
-      name: p.name,
-      icon: DiningIcons.forCuisine(p.cuisine, cafe: cafe),
-      image: CuisinePhoto.of(
-        cafe ? 'cafe ${p.cuisine ?? ''}' : p.cuisine,
-        name: p.name,
-      ).url(width: 500),
-      detail: '${p.cuisine ?? kind} · ${p.distanceLabel}',
-      onTap: () => openMap(p.name, p.location),
     );
   }
 

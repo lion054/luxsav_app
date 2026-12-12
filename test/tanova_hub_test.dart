@@ -119,7 +119,7 @@ void main() {
     expect(find.text('Where to?'), findsOneWidget);
     expect(find.text('Plan my day'), findsOneWidget);
     expect(find.textContaining('Victoria Falls · 24°'), findsOneWidget);
-    expect(find.text('Plan a trip'), findsOneWidget);
+    expect(find.text('What are you planning?'), findsOneWidget);
     expect(find.text('Meet Tanova'), findsNothing);
   });
 
@@ -127,7 +127,7 @@ void main() {
     await open(tester, met: false);
     expect(find.text('Meet Tanova'), findsOneWidget);
 
-    await tester.tap(find.text('Get started'));
+    await tester.tap(find.text('GET STARTED'));
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
     expect(find.text('Meet Tanova'), findsNothing);
@@ -198,7 +198,7 @@ void main() {
     await open(tester, met: true);
     expect(find.text('What’s the occasion?'), findsNothing);
 
-    await tester.tap(find.text('DAY TRIP'));
+    await tester.tap(find.text('Day trip'));
     await tester.pumpAndSettle();
     expect(find.text('What’s the occasion?'), findsOneWidget);
     for (final t in [

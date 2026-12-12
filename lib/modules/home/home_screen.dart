@@ -27,6 +27,7 @@ import 'package:luxsav_companion/services/luxury_club.dart';
 import 'package:luxsav_companion/widgets/dining_card.dart';
 import 'package:luxsav_companion/modules/profile/notifications_screen.dart';
 import 'package:luxsav_companion/modules/tanova/day/plan_my_day_screen.dart';
+import 'package:luxsav_companion/modules/tanova/tanova_controller.dart';
 import 'package:luxsav_companion/modules/today/clubs_card.dart';
 import 'package:luxsav_companion/modules/today/clubs_controller.dart';
 import 'package:luxsav_companion/modules/today/near_you_card.dart';
@@ -89,15 +90,10 @@ class _HomeScreenState extends State<HomeScreen> {
     if (solid != _barSolid.value) _barSolid.value = solid;
   }
 
+  /// "Day trips" opens Tanova's day-trip planner.
   void _toDayTrips() {
-    final c = _dayTripsKey.currentContext;
-    if (c == null) return;
-    Scrollable.ensureVisible(
-      c,
-      duration: const Duration(milliseconds: 650),
-      curve: Curves.easeInOutCubic,
-      alignment: 0.04,
-    );
+    Get.put(TanovaController(), permanent: true).setTripType(TripType.dayTrip);
+    Get.find<ShellController>().select(ShellTab.tanova);
   }
 
   /// The banner's photograph: a different experience each time the home
@@ -308,7 +304,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   _DestinationCard(destination: destinations[i]),
             ),
           ],
-          const LuxStaysFeature(),
+          LuxStaysFeature(visit: _visit),
           if (journeys.isNotEmpty)
             _Shelf(
               eyebrow: Loc.alized.home_eb_journeys,

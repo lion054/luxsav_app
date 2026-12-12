@@ -649,7 +649,7 @@ class _Details extends StatelessWidget {
           title: l.rest_hours,
           child: _Hours(restaurant: r, placeNow: placeNow, use24: use24),
         ),
-        if (r.priceText != null || r.offeredBy != null) ...[
+        if (r.priceText != null) ...[
           const SizedBox(height: 30),
           _Section(
             title: l.rest_good_to_know,
@@ -662,11 +662,6 @@ class _Details extends StatelessWidget {
                   icon: Icons.receipt_long_outlined,
                   text: l.rest_pay_there,
                 ),
-                if (r.offeredBy != null)
-                  _Fact(
-                    icon: Icons.storefront_outlined,
-                    text: l.rest_offered_by(r.offeredBy!),
-                  ),
               ],
             ),
           ),

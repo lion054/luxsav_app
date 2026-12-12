@@ -28,7 +28,7 @@
 	<key>NSCameraUsageDescription</key>
 	<string>LuxSav uses the camera to scan a ticket into your wallet, or a trip a friend shares with you. Nothing is recorded.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>LuxSav uses your approximate location to show the weather and things to do near you. It is not stored.</string>
+	<string>LuxSav uses your location to show the weather and things to do near you, and, if you choose, to set your pick-up point for a transfer. It is not tracked.</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UILaunchStoryboardName</key>

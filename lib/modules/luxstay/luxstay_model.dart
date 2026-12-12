@@ -1,13 +1,31 @@
 import 'package:flutter/material.dart';
 
+/// The icon for a name the portal sends with an inclusion or an extra.
+IconData stayIcon(String name) => switch (name) {
+  'restaurant' => Icons.restaurant_outlined,
+  'wine' => Icons.wine_bar_outlined,
+  'landscape' => Icons.landscape_outlined,
+  'visibility' => Icons.visibility_outlined,
+  'laundry' => Icons.local_laundry_service_outlined,
+  'wifi' => Icons.wifi,
+  'receipt' => Icons.receipt_long_outlined,
+  'car' => Icons.directions_car_filled_outlined,
+  'nights' => Icons.nights_stay_outlined,
+  'transfer' => Icons.airport_shuttle_outlined,
+  'spa' => Icons.spa_outlined,
+  'pool' => Icons.pool_outlined,
+  'flight' => Icons.flight_outlined,
+  _ => Icons.check_circle_outline,
+};
+
 /// A fully inclusive (full board) luxury stay, shaped like the contracts the
 /// lodges send us: seasons, suites priced per person sharing or per unit, a
 /// child policy, a conservation levy, what the rate includes, the
 /// experiences guests choose from each day, paid extras, and offers.
 ///
-/// Design preview only: the template lodges live in the app
-/// ([LuxStaySample]); in phase 2 the portal sends these and this model reads
-/// them.
+/// The portal sends these with each place's catalogue (a stay's `luxstay`)
+/// and prices a booking the same way [StayQuote] does; [LuxStaySample] holds
+/// design samples for tests and screenshots only.
 class LuxStay {
   const LuxStay({
     required this.id,
@@ -32,12 +50,193 @@ class LuxStay {
     required this.storyTitle,
     required this.rhythmTitle,
     this.leisure = 'Pool, spa, your terrace',
-    this.deposit = 300,
+    this.deposit = 0,
+    this.depositPercent = 0,
     this.minNights = 2,
     this.offeredBy,
     this.placePhoto,
     this.sample = false,
+    this.hotelId,
+    this.minChildAge = 0,
+    this.childFreeBelow = 6,
+    this.childHalfTo = 16,
+    this.singleSupplement = 0.5,
   });
+
+  /// A lodge as the portal sends it in a catalogue stay's `luxstay`.
+  factory LuxStay.fromJson(Map<String, dynamic> j) {
+    double n(Object? v, [double or = 0]) => (v as num?)?.toDouble() ?? or;
+    List<Map<String, dynamic>> rows(Object? v) => [
+      for (final e in (v as List? ?? const []))
+        Map<String, dynamic>.from(e as Map),
+    ];
+    List<(String, String)> pairs(Object? v) => [
+      for (final e in (v as List? ?? const []))
+        if (e is List && e.length >= 2) ('${e[0]}', '${e[1]}'),
+    ];
+    Map<String, double> rates(Object? v) => {
+      for (final e in ((v as Map?) ?? const {}).entries)
+        '${e.key}': (e.value as num).toDouble(),
+    };
+    final photos = [for (final p in (j['photos'] as List? ?? const [])) '$p'];
+    final cover = photos.isEmpty ? '' : photos.first;
+    return LuxStay(
+      id: '${j['id']}',
+      hotelId: (j['hotel_id'] as num?)?.toInt(),
+      name: '${j['name'] ?? ''}',
+      place: '${j['place'] ?? ''}',
+      country: '${j['country'] ?? ''}',
+      placePhoto: j['place_photo'] as String?,
+      offeredBy: j['offered_by'] as String?,
+      style: '${j['style'] ?? ''}',
+      tagline: '${j['tagline'] ?? ''}',
+      promise: '${j['promise'] ?? ''}',
+      storyTitle: '${j['story_title'] ?? ''}',
+      story: '${j['story'] ?? ''}',
+      rhythmTitle: '${j['rhythm_title'] ?? ''}',
+      leisure: '${j['leisure'] ?? ''}',
+      photos: photos,
+      seasons: [
+        for (final s in rows(j['seasons']))
+          StaySeason('${s['id']}', '${s['name'] ?? s['id']}', [
+            for (final r in (s['ranges'] as List? ?? const []))
+              if (r is List && r.length == 4)
+                (
+                  (r[0] as num).toInt(),
+                  (r[1] as num).toInt(),
+                  (r[2] as num).toInt(),
+                  (r[3] as num).toInt(),
+                ),
+          ], green: s['green'] == true),
+      ],
+      suites: [
+        for (final r in rows(j['suites']))
+          Suite(
+            id: '${r['id']}',
+            roomId: (r['id'] as num?)?.toInt(),
+            name: '${r['name'] ?? ''}',
+            summary: '${r['summary'] ?? ''}',
+            photo: (r['photo'] as String?) ?? cover,
+            photos: [for (final p in (r['photos'] as List? ?? const [])) '$p'],
+            basis: r['basis'] == 'per_unit'
+                ? RateBasis.perUnit
+                : RateBasis.perPerson,
+            rates: rates(r['rates']),
+            childRates: r['child_rates'] == null
+                ? null
+                : rates(r['child_rates']),
+            extraAdultsAfter: ((r['extra_adults'] as Map?)?['after'] as num?)
+                ?.toInt(),
+            extraAdultRates: rates((r['extra_adults'] as Map?)?['rates']),
+            roomType: (r['room_type'] as String?)?.trim(),
+            plan: (r['plan'] as String?)?.trim(),
+            singleRates: r['single_rates'] == null
+                ? null
+                : rates(r['single_rates']),
+            sleeps: (r['sleeps'] as num?)?.toInt() ?? 2,
+            maxAdults: (r['max_adults'] as num?)?.toInt() ?? 2,
+            size: r['size'] as String?,
+            bed: r['bed'] as String?,
+            units: (r['units'] as num?)?.toInt(),
+            features: [
+              for (final f in (r['features'] as List? ?? const [])) '$f',
+            ],
+            privileges: [
+              for (final f in (r['privileges'] as List? ?? const [])) '$f',
+            ],
+            amenities: [
+              for (final a in (r['amenities'] as List? ?? const []))
+                if (a is List && a.length >= 2)
+                  ('${a[0]}', [for (final i in (a[1] as List)) '$i']),
+            ],
+          ),
+      ],
+      included: [
+        for (final i in rows(j['included']))
+          Inclusion(
+            stayIcon('${i['icon'] ?? ''}'),
+            '${i['title'] ?? ''}',
+            '${i['detail'] ?? ''}',
+          ),
+      ],
+      dayRhythm: pairs(j['day_rhythm']),
+      experiences: [
+        for (final e in rows(j['experiences']))
+          StayExperience(
+            id: '${e['id']}',
+            title: '${e['title'] ?? ''}',
+            detail: '${e['detail'] ?? ''}',
+            photo: (e['photo'] as String?) ?? cover,
+            slots: {
+              for (final s in (e['slots'] as List? ?? const []))
+                ...DaySlot.values.where((d) => d.name == s),
+            },
+            duration: '${e['duration'] ?? ''}',
+            minAge: (e['min_age'] as num?)?.toInt() ?? 0,
+            oncePerStay: e['once_per_stay'] == true,
+          ),
+      ],
+      extras: [
+        for (final e in rows(j['extras']))
+          StayExtra(
+            id: '${e['id']}',
+            title: '${e['title'] ?? ''}',
+            detail: '${e['detail'] ?? ''}',
+            price: n(e['price']),
+            unit: switch (e['unit']) {
+              'per_person' => ExtraUnit.perPerson,
+              'per_night' => ExtraUnit.perNight,
+              'per_booking' => ExtraUnit.perBooking,
+              _ => ExtraUnit.perStay,
+            },
+            icon: stayIcon('${e['icon'] ?? ''}'),
+            photo: e['photo'] as String?,
+            maxCount: (e['max'] as num?)?.toInt() ?? 1,
+          ),
+      ],
+      offers: [
+        for (final o in rows(j['offers']))
+          StayOffer(
+            id: '${o['id'] ?? o['title']}',
+            title: '${o['title'] ?? ''}',
+            detail: '${o['detail'] ?? ''}',
+            kind: o['kind'] == 'honeymoon'
+                ? OfferKind.honeymoon
+                : OfferKind.payLess,
+            stay: (o['stay'] as num?)?.toInt() ?? 0,
+            pay: (o['pay'] as num?)?.toInt() ?? 0,
+            greenOnly: o['green_only'] == true,
+            notPeak: o['not_peak'] == true,
+            perPersonOnly: o['per_person_only'] != false,
+          ),
+      ],
+      goodToKnow: pairs(j['good_to_know']),
+      levyAdult: n(j['levy_adult']),
+      levyChild: n(j['levy_child']),
+      deposit: n(j['deposit']),
+      depositPercent: n(j['deposit_percent']),
+      minNights: (j['min_nights'] as num?)?.toInt() ?? 1,
+      minChildAge: (j['min_child_age'] as num?)?.toInt() ?? 0,
+      childFreeBelow: (j['child_free_below'] as num?)?.toInt() ?? 6,
+      childHalfTo: (j['child_half_to'] as num?)?.toInt() ?? 16,
+      singleSupplement: n(j['single_supplement'], 0.5),
+    );
+  }
+
+  /// The portal's hotel id: what a booking is made against. Null for a
+  /// design sample, which is never booked.
+  final int? hotelId;
+
+  /// The youngest child the lodge takes (0: any age).
+  final int minChildAge;
+
+  /// Children younger than this stay free; up to [childHalfTo] they pay the
+  /// child rate (half, unless the suite has its own); older, as adults.
+  final int childFreeBelow;
+  final int childHalfTo;
+
+  /// What one adult alone pays on top of the per-person rate (0.25 = 25%).
+  final double singleSupplement;
 
   final String id;
   final String name;
@@ -75,9 +274,18 @@ class LuxStay {
   final double levyAdult;
   final double levyChild;
 
-  /// The part payment that can go with a request instead of the whole
-  /// price; the balance is then due soon after the lodge confirms.
+  /// The hold fee: paid now, credited to the stay, while LuxSav secures it
+  /// (or finds the closest alternatives). The balance follows confirmation.
   final double deposit;
+
+  /// The hold as a share of the stay (10 = 10%), used instead of [deposit]
+  /// when set.
+  final double depositPercent;
+
+  /// The hold for a stay costing [total].
+  double holdFor(double total) => depositPercent > 0
+      ? (total * depositPercent / 100 * 100).roundToDouble() / 100
+      : deposit;
   final int minNights;
   final String? offeredBy;
 
@@ -89,6 +297,26 @@ class LuxStay {
       .where((s) => s.basis == RateBasis.perPerson)
       .expand((s) => s.rates.values)
       .fold(double.infinity, (a, b) => b < a ? b : a);
+
+  /// Each room once (a Gwango chalet sold room only, with breakfast or full
+  /// board is one room): the plan priced per person from the least, else
+  /// its first.
+  List<Suite> get roomTypes {
+    final byRoom = <String, List<Suite>>{};
+    for (final x in suites) {
+      (byRoom[x.roomName] ??= []).add(x);
+    }
+    return [
+      for (final plans in byRoom.values)
+        (plans.where((x) => x.basis == RateBasis.perPerson).toList()
+                  ..sort((a, b) => a.fromRate.compareTo(b.fromRate)))
+                .firstOrNull ??
+            plans.first,
+    ];
+  }
+
+  /// Whether rooms here come with a choice of meal plan.
+  bool get hasMealPlans => suites.any((x) => x.plan?.isNotEmpty ?? false);
 
   StaySeason seasonOn(DateTime day) =>
       seasons.firstWhere((s) => s.covers(day), orElse: () => seasons.last);
@@ -148,9 +376,40 @@ class Suite {
     this.privileges = const [],
     this.photos = const [],
     this.amenities = const [],
+    this.roomId,
+    this.childRates,
+    this.extraAdultsAfter,
+    this.extraAdultRates = const {},
+    this.singleRates,
+    this.roomType,
+    this.plan,
   });
 
   final String id;
+
+  /// The portal's room id: what a booking selects.
+  final int? roomId;
+
+  /// Season id → what a child paying the child rate pays a night; null: half.
+  final Map<String, double>? childRates;
+
+  /// Adults after this many pay [extraAdultRates] instead (a house or camp
+  /// priced for its first few adults).
+  final int? extraAdultsAfter;
+  final Map<String, double> extraAdultRates;
+
+  /// What one adult alone pays a night, by season, where the lodge prices a
+  /// single guest itself rather than with the stay's supplement.
+  final Map<String, double>? singleRates;
+
+  /// The room this is and the meal plan it comes with (Gwango's Bush Chalet,
+  /// bed and breakfast): rooms of one type are shown once, their plans as
+  /// options. Null for a suite sold one way only.
+  final String? roomType;
+  final String? plan;
+
+  /// The room a guest sees: its type, else its own name.
+  String get roomName => (roomType?.isNotEmpty ?? false) ? roomType! : name;
   final String name;
   final String summary;
   final String photo;
@@ -320,7 +579,8 @@ class StayQuote {
   final double levy;
   final bool singleSupplement;
 
-  /// False when the party is too big for the suite.
+  /// False when the party is too big for the suite, or a child is younger
+  /// than the lodge takes.
   final bool fits;
 
   double get rooms => nights.fold(0, (a, n) => a + n.amount);
@@ -334,27 +594,38 @@ class StayQuote {
     StayParty party, {
     bool honeymoon = false,
   }) {
-    final adultsPaying = party.adults;
-    final halfChildren = party.childAges.where((a) => a >= 6 && a <= 16).length;
-    final adultChildren = party.childAges.where((a) => a > 16).length;
+    // The same sum as the portal's LuxStayQuote, which the booking charges.
+    final halfChildren = party.childAges
+        .where((a) => a >= stay.childFreeBelow && a <= stay.childHalfTo)
+        .length;
+    final adultChildren = party.childAges
+        .where((a) => a > stay.childHalfTo)
+        .length;
+    final paying = party.adults + adultChildren;
     final single =
         suite.basis == RateBasis.perPerson &&
         party.adults == 1 &&
         halfChildren + adultChildren == 0;
     final fits =
         party.size <= suite.sleeps &&
-        party.adults + adultChildren <= suite.maxAdults;
+        paying <= suite.maxAdults &&
+        party.childAges.every((a) => a >= stay.minChildAge);
+    final after = suite.extraAdultsAfter ?? paying;
 
     final nights = <NightLine>[];
     for (var i = 0; i < nightCount; i++) {
       final d = DateTime(checkIn.year, checkIn.month, checkIn.day + i);
       final s = stay.seasonOn(d);
       final r = suite.rates[s.id] ?? 0;
+      final extra = suite.extraAdultRates[s.id] ?? r;
+      final child = suite.childRates?[s.id] ?? r * 0.5;
       final amount = suite.basis == RateBasis.perUnit
           ? r
           : single
-          ? r * 1.5
-          : r * (adultsPaying + adultChildren) + r * 0.5 * halfChildren;
+          ? (suite.singleRates?[s.id] ?? r * (1 + stay.singleSupplement))
+          : r * (paying < after ? paying : after) +
+                extra * (paying > after ? paying - after : 0) +
+                child * halfChildren;
       nights.add(NightLine(d, s, amount));
     }
 
@@ -408,11 +679,12 @@ class StayQuote {
 /// tell the lodge what to prepare.
 enum StayOccasion { none, honeymoon, anniversary, birthday, proposal, family }
 
-/// What goes with the request: the whole price, or a deposit with the
-/// balance due within [StayDraft.hoursToSettle] hours of the lodge
-/// confirming. Either way the lodge confirms the dates before the stay is
-/// the traveller's.
-enum StayPayment { full, deposit }
+/// How the traveller goes about it. [hold]: the hold fee now, credited to
+/// the stay, while LuxSav does all it can to secure it or find the closest
+/// alternatives. [full]: the request goes through as it is with nothing paid
+/// yet, and the whole stay is paid within [StayDraft.hoursToSettle] hours of
+/// it being confirmed.
+enum StayPayment { full, hold }
 
 /// A stay being put together, carried from one step of the booking path to
 /// the next: dates, party, suite, occasion, each day, extras, how to pay.
@@ -425,7 +697,7 @@ class StayDraft {
     required this.party,
     this.occasion = StayOccasion.none,
     this.note = '',
-    this.payment = StayPayment.deposit,
+    this.payment = StayPayment.hold,
     StayPlan? plan,
   }) : plan = plan ?? StayPlan();
 
@@ -521,16 +793,20 @@ class StayDraft {
     return plan.placed.length;
   }
 
-  /// How long there is to pay a deposit's balance once the lodge confirms.
+  /// How long there is to pay once the stay is confirmed.
   static const hoursToSettle = 24;
 
-  /// What is paid with the request: everything, or the deposit.
-  double get dueWithRequest => payment == StayPayment.full
-      ? total
-      : (stay.deposit < total ? stay.deposit : total);
+  /// Whether a hold is offered: the lodge has a hold fee below the total.
+  bool get canHold => hold > 0 && hold < total;
 
-  /// What a deposit leaves, due within [hoursToSettle] hours of the lodge
-  /// confirming; nothing when the request was paid in full.
+  /// The hold fee for this stay: fixed, or a share of the total.
+  double get hold => stay.holdFor(total);
+
+  /// What is paid now: the hold fee, or nothing for a full request.
+  double get dueWithRequest =>
+      payment == StayPayment.hold && canHold ? hold : 0;
+
+  /// What is paid once the stay is confirmed.
   double get balance => total - dueWithRequest;
 }
 

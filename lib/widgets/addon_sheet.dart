@@ -95,8 +95,9 @@ class _AddonSheetState extends State<AddonSheet> {
     final img = _a.image ?? widget.fallback;
     final sizes = _a.image != null ? _a.imageSizes : widget.fallbackSizes;
     final media = MediaQuery.of(context);
-    // A free pick-one option is what the price includes: it can't be removed.
-    final canRemove = widget.selected && !(_a.chooseOne && _a.price == 0);
+    // A free pick-one option is what the price includes, and a required set
+    // keeps one: it can't be removed, only swapped.
+    final canRemove = widget.selected && !AddonChoice.fixed(_a);
     final action =
         widget.actionLabel ??
         (widget.selected

@@ -833,7 +833,23 @@ void main() {
       await chooseDay(tester);
       expect(find.textContaining('charged in US dollars'), findsNothing);
 
+      // Euros are billed as euros (at par): no note.
       Get.find<CurrencyController>().select(CurrencyController.currencies[1]);
+      await tester.pumpAndSettle();
+      await boot(
+        tester,
+        BookingScreen(
+          title: 'Bamba Tram',
+          subtitle: 'Victoria Falls',
+          item: tour(),
+        ),
+      );
+      expect(find.textContaining('charged in US dollars'), findsNothing);
+
+      // Rand are a guide: the charge is in dollars, and it says so.
+      Get.find<CurrencyController>().select(
+        CurrencyController.currencies.firstWhere((c) => c.code == 'ZAR'),
+      );
       await tester.pumpAndSettle();
       await boot(
         tester,

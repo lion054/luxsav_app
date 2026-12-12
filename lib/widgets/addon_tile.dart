@@ -152,13 +152,22 @@ class AddonChoice {
   AddonChoice._();
 
   /// What is chosen before the guest touches anything: the free pick-one
-  /// option, which is what the base price includes.
+  /// option, which is what the base price includes, or else the first option
+  /// of a required set (park entry by residency).
   static Set<int> defaults(List<ServiceAddon> addons) {
     for (final a in addons) {
       if (a.chooseOne && a.price == 0) return {a.key};
     }
+    for (final a in addons) {
+      if (a.chooseOne && a.required) return {a.key};
+    }
     return {};
   }
+
+  /// A chosen option that can't be taken off, only swapped for another of
+  /// its set: the free pick-one option, or one of a required set.
+  static bool fixed(ServiceAddon a) =>
+      a.chooseOne && (a.price == 0 || a.required);
 
   /// The options after tapping [a]: a pick-one option replaces the other
   /// pick-one options (breakfast, lunch or high tea); any other toggles.
@@ -168,8 +177,9 @@ class AddonChoice {
     ServiceAddon a,
   ) {
     if (chosen.contains(a.key)) {
-      // A free pick-one option is what the price includes: it stays.
-      if (a.chooseOne && a.price == 0) return chosen;
+      // A free pick-one option is what the price includes, and a required
+      // set always keeps one: it stays.
+      if (fixed(a)) return chosen;
       return {...chosen}..remove(a.key);
     }
     if (!a.chooseOne) return {...chosen, a.key};

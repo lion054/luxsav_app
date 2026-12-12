@@ -161,8 +161,9 @@ class ListingCard extends StatelessWidget {
                       ],
                     ),
                   ),
-                // Who runs it, as luxsav.com's cards say.
-                if (item.offeredBy case final by?)
+                // Who runs it, as luxsav.com's cards say (never for restaurants).
+                if (item.offeredBy case final by?
+                    when item.subtype != 'restaurant')
                   Padding(
                     padding: const EdgeInsets.fromLTRB(4, 3, 4, 0),
                     child: Text(

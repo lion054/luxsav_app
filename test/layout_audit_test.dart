@@ -149,8 +149,8 @@ WeatherSnapshot? _forecast;
 
 /// A stay part-way through the LuxStays booking path.
 StayDraft _stay() => StayDraft(
-  stay: LuxStaySample.kalunda,
-  suite: LuxStaySample.kalunda.suites.first,
+  stay: LuxStaySample.mainCamp,
+  suite: LuxStaySample.mainCamp.suites.first,
   checkIn: DateTime(2027, 2, 12),
   nights: 3,
   party: const StayParty(),
@@ -248,15 +248,15 @@ void main() {
     },
     'luxstays: all lodges': () =>
         const LuxStaysScreen(stays: LuxStaySample.all),
-    'luxstays: lodge': () => const LuxStayScreen(stay: LuxStaySample.kalunda),
+    'luxstays: lodge': () => const LuxStayScreen(stay: LuxStaySample.mainCamp),
     'luxstays: lodge, long names': () =>
-        const LuxStayScreen(stay: LuxStaySample.silverkloof),
+        const LuxStayScreen(stay: LuxStaySample.tomsLittleHide),
     'luxstays: suite': () => LuxSuiteScreen(
-      stay: LuxStaySample.kalunda,
-      suite: LuxStaySample.kalunda.suites.last,
+      stay: LuxStaySample.mainCamp,
+      suite: LuxStaySample.mainCamp.suites.last,
     ),
     'luxstays: reserve': () =>
-        const LuxStayReserveScreen(stay: LuxStaySample.kalunda),
+        const LuxStayReserveScreen(stay: LuxStaySample.mainCamp),
     'luxstays: occasion': () => LuxStayOccasionScreen(
       draft: _stay()..occasion = StayOccasion.honeymoon,
     ),
@@ -279,9 +279,9 @@ void main() {
         ),
         minNights: 2,
         shortNote: 'Kalunda River Reserve asks for 2 nights or more.',
-        dayDot: (d) => seasonColor(LuxStaySample.kalunda.seasonOn(d)),
+        dayDot: (d) => seasonColor(LuxStaySample.mainCamp.seasonOn(d)),
         legend: [
-          for (final season in LuxStaySample.kalunda.seasons)
+          for (final season in LuxStaySample.mainCamp.seasons)
             (seasonColor(season), '${season.name} US\$1,850'),
         ],
       ),

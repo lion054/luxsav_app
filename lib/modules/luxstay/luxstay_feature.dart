@@ -1,29 +1,48 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:luxsav_companion/constants/luxsav_brand.dart';
 import 'package:luxsav_companion/data/catalogue.dart';
 import 'package:luxsav_companion/modules/luxstay/luxstay_model.dart';
-import 'package:luxsav_companion/modules/luxstay/luxstay_sample.dart';
 import 'package:luxsav_companion/modules/luxstay/luxstay_screen.dart';
-import 'package:luxsav_companion/modules/luxstay/luxstay_widgets.dart';
 import 'package:luxsav_companion/modules/luxstay/luxstays_screen.dart';
+import 'package:luxsav_companion/modules/luxstay/luxstay_widgets.dart';
 import 'package:luxsav_companion/widgets/lux_ui.dart';
 
 /// LuxStays on Home and Discover: a deep-green band with the brand's gold,
-/// a line about full board, a row of lodges, and "View all".
+/// a line about full board, and a row of lodges.
 class LuxStaysFeature extends StatelessWidget {
-  const LuxStaysFeature({super.key, this.bleed = 24});
+  const LuxStaysFeature({super.key, this.bleed = 24, this.visit = 0});
+
+  /// The page visit's salt: each visit to Home or Discover brings up a new
+  /// five, which hold still while the page is open.
+  final int visit;
 
   /// How far the band reaches past the parent's side padding.
   final double bleed;
 
-  /// Every lodge, in this run's random order like the rows around it.
-  static List<LuxStay> get stays => Catalogue.shuffled(LuxStaySample.all, 21);
+  /// Every lodge LuxSav sells, from the portal, in this run's order. Tests
+  /// and screenshots can put design samples here instead.
+  static List<LuxStay> get stays => testStays ?? Catalogue.luxStays;
+
+  /// Replaced in tests and the screenshot harness.
+  static List<LuxStay>? testStays;
+
+  /// How many lodges the band shows; "View all" opens every one.
+  static const shown = 5;
+
+  /// A random [shown] of the lodges for this visit. Tests keep the order
+  /// they set.
+  static List<LuxStay> pick(List<LuxStay> all, [int visit = 0]) {
+    if (testStays != null || all.length <= shown) {
+      return all.take(shown).toList();
+    }
+    return Catalogue.shuffled(all, 23 + visit).take(shown).toList();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final list = stays;
-    if (list.isEmpty) return const SizedBox.shrink();
+    final all = stays;
+    if (all.isEmpty) return const SizedBox.shrink();
+    final list = pick(all, visit);
     final rule = BorderSide(
       color: LuxColors.gold.withValues(alpha: 0.4),
       width: 0.8,
@@ -44,23 +63,18 @@ class LuxStaysFeature extends StatelessWidget {
             children: [
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 24),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Expanded(
-                      child: LuxStayHeading(
-                        eyebrow: 'LuxStays · Full board',
-                        title: 'Everything included, in one price',
-                        subtitle:
-                            'Lodges and retreats where your suite, every '
-                            'meal and drink, and the best of each place '
-                            'are already taken care of.',
-                        onDark: true,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    _ViewAllLink(onTap: LuxStaysScreen.open),
-                  ],
+                child: LuxStayHeading(
+                  trailing: LuxViewAll(
+                    count: all.length,
+                    onTap: LuxStaysScreen.open,
+                  ),
+                  eyebrow: 'LuxStays · Full board',
+                  title: 'Everything included, in one price',
+                  subtitle:
+                      'Lodges and retreats where your suite, every '
+                      'meal and drink, and the best of each place '
+                      'are already taken care of.',
+                  onDark: true,
                 ),
               ),
               const SizedBox(height: 20),
@@ -83,97 +97,10 @@ class LuxStaysFeature extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(height: 22),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24),
-                child: _ViewAllButton(
-                  count: list.length,
-                  onTap: LuxStaysScreen.open,
-                ),
-              ),
             ],
           ),
         ),
       ),
     );
   }
-}
-
-/// "View all", beside the heading, the way every Home section has it.
-class _ViewAllLink extends StatelessWidget {
-  const _ViewAllLink({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => InkWell(
-    borderRadius: BorderRadius.circular(LuxRadius.small),
-    onTap: onTap,
-    child: const Padding(
-      padding: EdgeInsets.symmetric(horizontal: 4, vertical: 6),
-      child: Text(
-        'View all',
-        style: TextStyle(
-          color: LuxColors.gold,
-          fontWeight: FontWeight.w600,
-          fontSize: 13.5,
-        ),
-      ),
-    ),
-  );
-}
-
-/// The band's call to action: every lodge, on its own page.
-class _ViewAllButton extends StatelessWidget {
-  const _ViewAllButton({required this.count, required this.onTap});
-
-  final int count;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    label: 'View all $count LuxStays',
-    child: ExcludeSemantics(
-      child: Material(
-        color: Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(LuxRadius.control),
-          side: const BorderSide(color: LuxColors.gold),
-        ),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(LuxRadius.control),
-          onTap: () {
-            HapticFeedback.selectionClick();
-            onTap();
-          },
-          child: const SizedBox(
-            height: 48,
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 12),
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      'VIEW ALL LUXSTAYS',
-                      style: TextStyle(
-                        color: LuxColors.gold,
-                        fontWeight: FontWeight.w500,
-                        letterSpacing: 2.1,
-                        fontSize: 14,
-                      ),
-                    ),
-                    SizedBox(width: 10),
-                    Icon(Icons.arrow_forward, color: LuxColors.gold, size: 17),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    ),
-  );
 }
